@@ -760,7 +760,7 @@
           </div>
         </div>
         <button type="button" class="drop-btn" data-module="stok" data-stok-tab="genel">Marka ve Model Tanımları</button>
-        <button type="button" class="drop-btn" data-module="stok" data-stok-tab="genel">Hızlı Stok Kartı Aç</button>
+        <button type="button" class="drop-btn" data-module="stok" data-stok-new="1">Hızlı Stok Kartı Aç</button>
         <div class="drop-item">
           <button type="button" class="drop-btn">Zorunlu Alan Tanımları <span>▸</span></button>
           <div class="sub-dropdown">
@@ -775,18 +775,18 @@
         <div class="drop-item">
           <button type="button" class="drop-btn">İrsaliye <span>▸</span></button>
           <div class="sub-dropdown">
-            <button type="button" class="drop-btn" data-module="irsaliye">Çıkış İrsaliyesi</button>
-            <button type="button" class="drop-btn" data-module="irsaliye">Giriş İrsaliyesi</button>
-            <button type="button" class="drop-btn" data-module="irsaliye">Toptan / Perakende Satış İade İrs.</button>
-            <button type="button" class="drop-btn" data-module="irsaliye">Ön Satış İrsaliyesi</button>
+            <button type="button" class="drop-btn" data-module="irsaliye" data-irs-tip="CIKIS_IRS">Çıkış İrsaliyesi</button>
+            <button type="button" class="drop-btn" data-module="irsaliye" data-irs-tip="GIRIS_IRS">Giriş İrsaliyesi</button>
+            <button type="button" class="drop-btn" data-module="irsaliye" data-irs-tip="GIRIS_IRS">Toptan / Perakende Satış İade İrs.</button>
+            <button type="button" class="drop-btn" data-module="irsaliye" data-irs-tip="TEKLIF">Ön Satış İrsaliyesi</button>
           </div>
         </div>
         <div class="drop-item">
           <button type="button" class="drop-btn">Fatura <span>▸</span></button>
           <div class="sub-dropdown">
-            <button type="button" class="drop-btn" data-module="fatura">Satış Faturası / Satış Fişi (SCFAT)</button>
-            <button type="button" class="drop-btn" data-module="fatura">Alış Faturası</button>
-            <button type="button" class="drop-btn" data-module="fatura">E-Fatura Oluşturma &amp; Gönderme</button>
+            <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="SATIS">Satış Faturası / Satış Fişi (SCFAT)</button>
+            <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="ALIS">Alış Faturası</button>
+            <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="SATIS">E-Fatura Oluşturma &amp; Gönderme</button>
           </div>
         </div>
         <div class="drop-item">
@@ -807,7 +807,7 @@
         <div class="drop-item">
           <button type="button" class="drop-btn">Cari <span>▸</span></button>
           <div class="sub-dropdown">
-            <button type="button" class="drop-btn" data-module="kasa">Alınan / Verilen Çek Bordrosu</button>
+            <button type="button" class="drop-btn" data-module="kasa" data-kas-tur="CEK_AL">Alınan / Verilen Çek Bordrosu</button>
             <button type="button" class="drop-btn" data-module="cari" data-cari-tab="hareketler">Cari Virman &amp; Ekstre</button>
           </div>
         </div>
@@ -1497,8 +1497,8 @@
               <legend>Kalem Ekle (GridKeyNav: Enter ile sonraki alan, Ins ile ekle, Ctrl+S ile onayla)</legend>
               <div style="display:grid;grid-template-columns:2fr 90px 110px 80px 80px auto;gap:8px;align-items:end;" class="erp-line-editor-grid">
                 <label class="lbl">Stok Kartı<select id="fatStok"></select></label>
-                <label class="lbl">İ.Miktar<input type="number" id="fatQty" value="5" min="1" /></label>
-                <label class="lbl">İ.Br.Fiyat<input type="text" id="fatPrice" value="250.00" /></label>
+                <label class="lbl">İ.Miktar<input type="number" id="fatQty" value="1" min="1" /></label>
+                <label class="lbl">İ.Br.Fiyat<input type="text" id="fatPrice" value="210.00" /></label>
                 <label class="lbl">İsk %<input type="number" id="fatIsk" value="0" min="0" max="100" /></label>
                 <label class="lbl">KDV %<input type="number" id="fatKdvOran" value="10" /></label>
                 <button type="button" class="tb-btn primary" id="btnAddDraftLine">[Ins] Kalem Ekle</button>
@@ -1522,6 +1522,7 @@
               <button type="button" class="tb-btn" id="btnF7StockQty">[F7] Stok Miktarları</button>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="tb-btn" id="btnNewBlankInvoice">📄 Yeni Boş Fatura Aç</button>
               <button type="button" class="tb-btn success" id="btnPostInvoice">✔ İşlemi Gerçekleştir (Yevmiye + Stok + Cari)</button>
               <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ Yazdır (A4 Maliyet Gizli)</button>
               <button type="button" class="tb-btn" onclick="document.getElementById('btnCloseMdiWin').click()">↩ Geri Dön</button>
@@ -2693,11 +2694,7 @@
       let state = createBrizzDemoState();
       let activeRole = "ADMIN";
       let currentMod = "stok";
-      let draftLines = [
-        { stokKod: "1033", stokAdi: "ALT BADY 8/16 YAŞ", qty: 5, price: "250.00", isk: 0, kdvOran: 10 },
-        { stokKod: "1015", stokAdi: "ALT 8/16 YAŞ PARÇA LASTİK", qty: 5, price: "170.00", isk: 0, kdvOran: 10 },
-        { stokKod: "1022", stokAdi: "ÜST FERMAN LI 8/16 YAŞ", qty: 1, price: "210.00", isk: 0, kdvOran: 10 }
-      ];
+      let draftLines = [];
 
       function toast(msg, isErr = false) {
         const el = document.getElementById("statusToast");
@@ -2753,6 +2750,14 @@
         document.getElementById("stkSaKdv").value = s.saKdv ?? 10;
         document.getElementById("stkSatFiy").value = SD.fmtPlain(BigInt(s.satFiy2 || "0"));
         document.getElementById("stkAlFiy").value = SD.fmtPlain(BigInt(s.alFiy2 || "0"));
+        if (s.kat1 !== undefined) document.getElementById("stkKat1").value = s.kat1;
+        if (s.kat2 !== undefined) document.getElementById("stkKat2").value = s.kat2;
+        if (s.kat3 !== undefined) document.getElementById("stkKat3").value = s.kat3;
+        if (s.kat4 !== undefined) document.getElementById("stkKat4").value = s.kat4;
+        if (s.kat5 !== undefined) document.getElementById("stkKat5").value = s.kat5;
+        if (s.marka !== undefined) document.getElementById("stkMarka").value = s.marka;
+        if (s.ozelKod !== undefined) document.getElementById("stkOzelKod").value = s.ozelKod;
+        if (s.aciklama !== undefined) document.getElementById("stkAciklama").value = s.aciklama;
         const sum = DomainEngine.getProductStockSummary(state, s.kod);
         document.getElementById("stkGiris").textContent = sum.giris;
         document.getElementById("stkCikis").textContent = sum.cikis;
@@ -2769,6 +2774,10 @@
         document.getElementById("carVd").value = c.vd || "";
         document.getElementById("carVno").value = c.vno || "";
         document.getElementById("carVade").value = c.vade ?? 30;
+        if (c.adres !== undefined) document.getElementById("carAdres").value = c.adres;
+        if (c.tel !== undefined) document.getElementById("carTel").value = c.tel;
+        if (c.mail !== undefined) document.getElementById("carMail").value = c.mail;
+        if (c.unvan1 !== undefined) document.getElementById("carUnvan1").value = c.unvan1;
         const sum = DomainEngine.getPartyLedgerSummary(state, c.kod);
         document.getElementById("carBorc").textContent = SD.fmt2(sum.borc2);
         document.getElementById("carAlacak").textContent = SD.fmt2(sum.alacak2);
@@ -2881,24 +2890,42 @@
       function renderDraftLines() {
         let ara2 = 0n, kdv2 = 0n, qtySum = 0;
         const kur4 = SD.toRate4(document.getElementById("fatDoviz").selectedOptions[0]?.dataset.kur || "1");
-        document.getElementById("fatDraftBody").innerHTML = draftLines.map((l, idx) => {
-          const base2 = SD.mulDiv(BigInt(l.qty) * SD.toMinor2(l.price), kur4, 10000n);
-          const net2 = base2 - SD.mulDiv(base2, BigInt(l.isk || 0), 100n);
-          const lKdv2 = SD.mulDiv(net2, BigInt(l.kdvOran || 10), 100n);
-          ara2 += net2; kdv2 += lKdv2; qtySum += Number(l.qty);
-          return `<tr>
-            <td>${idx + 1}</td><td>${l.stokKod}</td><td>${document.getElementById("fatDepo").value}</td><td>${l.stokAdi}</td>
-            <td class="num">${l.qty}</td><td>ADET</td><td class="num">${l.price}</td><td class="num">${SD.fmt2(lKdv2)}</td>
-            <td class="num">${SD.fmt2(net2 + lKdv2)}</td>
-            <td><button type="button" class="tb-btn danger" onclick="window.__delDraftLine(${idx})">Sil</button></td>
-          </tr>`;
-        }).join("");
+        if (draftLines.length === 0) {
+          document.getElementById("fatDraftBody").innerHTML = `<tr><td colspan="10" style="text-align:center;color:#64748b;padding:12px;">Yeni boş fatura hazır. Yukarıdan Stok Kartı ve İ.Miktar seçip <strong>[Ins] Kalem Ekle</strong> düğmesine basın.</td></tr>`;
+        } else {
+          document.getElementById("fatDraftBody").innerHTML = draftLines.map((l, idx) => {
+            const base2 = SD.mulDiv(BigInt(l.qty) * SD.toMinor2(l.price), kur4, 10000n);
+            const net2 = base2 - SD.mulDiv(base2, BigInt(l.isk || 0), 100n);
+            const lKdv2 = SD.mulDiv(net2, BigInt(l.kdvOran || 10), 100n);
+            ara2 += net2; kdv2 += lKdv2; qtySum += Number(l.qty);
+            return `<tr>
+              <td>${idx + 1}</td><td>${l.stokKod}</td><td>${document.getElementById("fatDepo").value}</td><td>${l.stokAdi}</td>
+              <td class="num">${l.qty}</td><td>ADET</td><td class="num">${l.price}</td><td class="num">${SD.fmt2(lKdv2)}</td>
+              <td class="num">${SD.fmt2(net2 + lKdv2)}</td>
+              <td><button type="button" class="tb-btn danger" onclick="window.__delDraftLine(${idx})">Sil</button></td>
+            </tr>`;
+          }).join("");
+        }
         document.getElementById("fatDraftFoot").innerHTML = `<tr><td colspan="4">Alt Toplam</td><td class="num">SUM=${qtySum}</td><td></td><td></td><td class="num">${SD.fmt2(kdv2)}</td><td class="num">${SD.fmt2(ara2 + kdv2)}</td><td></td></tr>`;
         document.getElementById("fatAra").textContent = SD.fmt2(ara2);
         document.getElementById("fatKdv").textContent = SD.fmt2(kdv2);
         document.getElementById("fatGenel").textContent = SD.fmt2(ara2 + kdv2);
       }
       window.__delDraftLine = (idx) => { draftLines.splice(idx, 1); renderDraftLines(); };
+
+      function prepareBlankInvoice(tur = null) {
+        if (tur) document.getElementById("fatTur").value = tur;
+        document.getElementById("fatNo").value = nextInvoiceNo();
+        document.getElementById("fatBelgeNo").value = String(2709 + state.invoices.length);
+        document.getElementById("fatTarih").value = "2026-11-26";
+        document.getElementById("fatQty").value = "1";
+        document.getElementById("fatIsk").value = "0";
+        draftLines = [];
+        const s = state.stoks.find(x => x.kod === document.getElementById("fatStok")?.value) || state.stoks[0];
+        if (s) document.getElementById("fatPrice").value = SD.fmtPlain(BigInt(s.satFiy2 || "0"));
+        renderDraftLines();
+        updateFatStockBanner();
+      }
 
       function renderListGrid() {
         const q = (document.getElementById("listQuickFilter").value || "").toLowerCase();
@@ -3011,9 +3038,9 @@
 
       function renderAll() {
         document.getElementById("storageBadge").textContent = `${StorageRepository.mode === "INDEXEDDB" ? "IndexedDB" : StorageRepository.mode} · Rev #${state.revision}${state.sandbox ? " (DEMO)" : ""}`;
-        const curStok = state.stoks.find(s => s.kod === document.getElementById("stkKod").value) || state.stoks[0];
+        const curStok = state.stoks.find(s => s.kod === document.getElementById("stkKod").value);
         if (curStok) loadStokIntoForm(curStok);
-        const curCari = state.caris.find(c => c.kod === document.getElementById("carKod").value) || state.caris[0];
+        const curCari = state.caris.find(c => c.kod === document.getElementById("carKod").value);
         if (curCari) loadCariIntoForm(curCari);
 
         const cOpts = state.caris.map(c => `<option value="${c.kod}">${c.kod} - ${c.adi}</option>`).join("");
@@ -3155,6 +3182,10 @@
         };
         document.getElementById("activeModuleName").textContent = names[mod] || mod;
         renderAll();
+        if (mod === "fatura") {
+          prepareBlankInvoice();
+          document.getElementById("mdiWinTitle").textContent = `Yeni Fatura / Satış Fişi (SCFAT) - ${document.getElementById("fatNo").value}`;
+        }
       }
       document.getElementById("btnToggleDesktop").addEventListener("click", () => switchModule("desktop"));
       document.getElementById("btnMenuCloseWindow").addEventListener("click", () => switchModule("desktop"));
@@ -3174,12 +3205,28 @@
           if (!wasOpen) parent.classList.add("open");
         });
       });
-      document.addEventListener("click", () => document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("open")));
-      document.querySelectorAll("[data-module]").forEach(b => b.addEventListener("click", () => {
-        document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("open"));
+      document.addEventListener("click", () => {
+        document.querySelectorAll(".menu-item, .drop-item").forEach(m => m.classList.remove("open"));
+      });
+      document.querySelectorAll(".drop-item > .drop-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const parent = btn.parentElement;
+          const wasOpen = parent.classList.contains("open");
+          parent.parentElement.querySelectorAll(".drop-item").forEach(d => d.classList.remove("open"));
+          if (!wasOpen) parent.classList.add("open");
+        });
+      });
+      document.querySelectorAll("[data-module]").forEach(b => b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".menu-item, .drop-item").forEach(m => m.classList.remove("open"));
         switchModule(b.dataset.module);
         if (b.dataset.stokTab) document.querySelector(`#stokSubTabs [data-sub="${b.dataset.stokTab}"]`)?.click();
         if (b.dataset.cariTab) document.querySelector(`#cariSubTabs [data-csub="${b.dataset.cariTab}"]`)?.click();
+        if (b.dataset.fatTur) prepareBlankInvoice(b.dataset.fatTur);
+        if (b.dataset.irsTip) document.getElementById("irsTip").value = b.dataset.irsTip;
+        if (b.dataset.kasTur) document.getElementById("kasTur").value = b.dataset.kasTur;
+        if (b.dataset.stokNew) document.getElementById("btnNewRecord").click();
       }));
       document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => switchModule(b.dataset.jump)));
       document.getElementById("tabList").addEventListener("click", () => setFormTab(true));
@@ -3332,9 +3379,13 @@
           lines: draftLines
         });
         if (ok) {
-          document.getElementById("fatNo").value = "00000" + (72504 + state.invoices.length);
-          toast("Fatura, Stok Defteri, Cari ve Yevmiye Fişi (Borç=Alacak) işlendi.");
+          prepareBlankInvoice();
+          toast("Fatura, Stok Defteri, Cari ve Yevmiye Fişi (Borç=Alacak) işlendi. Yeni boş fatura hazır.");
         }
+      });
+      document.getElementById("btnNewBlankInvoice")?.addEventListener("click", () => {
+        prepareBlankInvoice();
+        toast("Yeni boş fatura formu açıldı (" + document.getElementById("fatNo").value + ").");
       });
 
       // Print Actions
@@ -3458,26 +3509,48 @@
         if (currentMod === "stok") {
           document.getElementById("stkKod").value = String(3000 + state.stoks.length + 1);
           document.getElementById("stkAdi").value = "";
+          document.getElementById("stkAltAdi").value = "";
+          document.getElementById("stkSatFiy").value = "0.00";
+          document.getElementById("stkAlFiy").value = "0.00";
+          ["stkKat1", "stkKat2", "stkKat3", "stkKat4", "stkKat5", "stkOzelKod", "stkMarka", "stkOzNitelik", "stkAciklama"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+          document.getElementById("stkGiris").textContent = "0";
+          document.getElementById("stkCikis").textContent = "0";
+          document.getElementById("stkKalan").textContent = "0";
+          document.querySelectorAll(".sz-qty").forEach(x => x.value = "0");
+          document.getElementById("sizeBatchTotalBadge").textContent = "Toplam Parti: 0 Adet";
           document.getElementById("stkAdi").focus();
-          toast("Yeni stok kartı formu hazır.");
+          toast("Yeni boş stok kartı formu hazır.");
         } else if (currentMod === "cari") {
           document.getElementById("carKod").value = "120.01.0" + (state.caris.length + 1);
-          document.getElementById("carAdi").value = "";
+          ["carAdi", "carYetkili", "carVd", "carVno", "carUnvan1", "carUnvan2", "carAdres", "carTel", "carMail"].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+          });
+          document.getElementById("carBorc").textContent = "0,00 TL";
+          document.getElementById("carAlacak").textContent = "0,00 TL";
+          document.getElementById("carBakiye").textContent = "0,00 TL";
+          document.getElementById("fifoBakiye").value = "0,00 TL";
           document.getElementById("carAdi").focus();
-          toast("Yeni cari kart formu hazır.");
+          toast("Yeni boş cari kart formu hazır.");
         } else if (currentMod === "fatura") {
-          document.getElementById("fatNo").value = nextInvoiceNo();
-          document.getElementById("fatBelgeNo").value = String(2709 + state.invoices.length);
-          document.getElementById("fatTarih").value = "2026-11-26";
-          draftLines = [];
-          renderDraftLines();
-          updateFatStockBanner();
+          prepareBlankInvoice();
           document.getElementById("fatQty").focus();
-          toast("Yeni fatura açıldı (" + document.getElementById("fatNo").value + "). Kalem ekleyip onaylayın.");
+          toast("Yeni boş fatura açıldı (" + document.getElementById("fatNo").value + "). Kalem ekleyip onaylayın.");
         } else if (currentMod === "kasa") {
           document.getElementById("kasTutar").value = "";
           document.getElementById("kasTutar").focus();
-          toast("Yeni kasa/banka fişi hazır.");
+          toast("Yeni boş kasa/banka fişi hazır.");
+        } else if (currentMod === "irsaliye") {
+          document.getElementById("irsQty").value = "1";
+          document.getElementById("irsQty").focus();
+          toast("Yeni boş irsaliye/sipariş formu hazır.");
+        } else if (currentMod === "uretim") {
+          document.getElementById("urtQty").value = "1";
+          document.getElementById("urtQty").focus();
+          toast("Yeni boş üretim emri formu hazır.");
         } else {
           toast("Yeni kayıt formu hazır.");
         }
