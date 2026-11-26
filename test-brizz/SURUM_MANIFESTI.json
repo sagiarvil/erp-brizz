@@ -1,0 +1,18 @@
+{
+  "project_id": "BRIZZ-KIDS-ERP",
+  "project_name": "Brizz Kids Çocuk Giyim & Tekstil Üretim Yönetim Sistemi",
+  "version": "10.14.22",
+  "build_date": "2026-11-25",
+  "live_url": "https://brizzkids.web.app",
+  "firebase_project": "erp-proje-51aa1",
+  "profile": "DUAL-LIVE-CLOUD-FIRESTORE-SHARDED-AND-SQLITE-WAL-SSE",
+  "cloud_engine": "FirebaseAuth-FirestoreACID-MultiChunk650KB-CostVault-AutoCloudBackup",
+  "database_engine": "Node22-SQLite-WAL-ACID-BigInt",
+  "realtime_sync": "Firestore-onSnapshot-and-SSE-MultiDevice-LiveStream",
+  "auth_security": "FirebaseAuth-FirestoreRules-and-Scrypt-HttpOnly-CSRF-RBAC",
+  "backup_engine": "CloudShardedSHA256-SQLiteOnlineHotBackup-AES256GCM",
+  "einvoice_engine": "GIB-UBL-TR-1.2-OASIS-UBL-2.1-XML",
+  "ecom_import_engine": "Marketplace-CSV-TSV-BulkOrder-AtomicStockReserve",
+  "statement_format": "A4-Fixed-AntiWrap-Official-Ledger",
+  "xprinter_format": "80mm-Thermal-ESCPOS-CP857-CODE128-WebSerial"
+}

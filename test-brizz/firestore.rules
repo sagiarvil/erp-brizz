@@ -1,0 +1,564 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model -- Brizz Kids ERP Production Security Rules
+    // ===============================================================
+    //
+    // Legacy & Multi-Tenant Collections (Backward-Compatible):
+    // 1. /tenants/{tenantId} and /tenants/{tenantId}/{document=**}
+    //    Authenticated users matching custom claim `tenantId` or `role == 'admin'`.
+    // 2. /brizzkids_backups/{backupId}
+    //    Read: `role == 'admin'` or `tenantId == 'brizzkids'`. Write: `role == 'admin'`.
+    // 3. /brizzkids_sync/{docId}
+    //    Read/Create/Update: `tenantId == 'brizzkids'` or `role == 'admin'`. Delete: `admin`.
+    //
+    // Spark-Plan Document-Backed Cloud ERP Collections:
+    // (Initial ADMIN user is seeded via Google Cloud project owner OAuth REST API;
+    //  zero client-side bootstrap loopholes exist.)
+    // 4. /brizzkids_users/{uid}
+    //    Staff directory & RBAC profile (`roleKey` in ADMIN, MUHASEBE, URETIM, DEPO, ETICARET).
+    //    Get: self or active staff. List: active staff. Create/Update/Delete: Cloud ADMIN.
+    // 5. /brizzkids_workspace/{docId}
+    //    Workspace state pointer (`docId == 'meta'`). Read/Create/Update: active staff. Delete: Cloud ADMIN.
+    // 6. /brizzkids_workspace_chunks/{chunkId}
+    //    Chunked ERP state (`index` 0..49, `data` <= 750 KB). Read/Create/Update: active staff. Delete: Cloud ADMIN.
+    // 7. /brizzkids_cost_vault/{docId}
+    //    Sensitive BOM/unit-cost vault. Read/Create/Update: ADMIN or `canSeeCost == true`. Delete: Cloud ADMIN.
+    // 8. /brizzkids_cmd_log/{cmdDocId}
+    //    Append-only audit command log (`actorUid == request.auth.uid`). Update: never. Delete: Cloud ADMIN.
+    // 9. /brizzkids_cloud_backups/{backupId} & /chunks/{chunkId}
+    //    Immutable cloud snapshots. Read: ADMIN or MUHASEBE. Create: active staff. Update: never. Delete: Cloud ADMIN.
+    // 10. /brizzkids_presence/{uid}
+    //    Live session heartbeat (`uid == request.auth.uid`). Read: active staff. Write: self active staff.
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Core & Custom-Claim Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRole(role) {
+      return isAuthenticated() &&
+             ('role' in request.auth.token) &&
+             request.auth.token.role == role;
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function hasTenant(tenantId) {
+      return isAuthenticated() &&
+             ('tenantId' in request.auth.token) &&
+             request.auth.token.tenantId == tenantId;
+    }
+
+    function isTenantAuthorized(tenantId) {
+      return isAuthenticated() && (hasTenant(tenantId) || isAdmin());
+    }
+
+    function isBrizzKidsAuthorized() {
+      return isAuthenticated() && (hasTenant('brizzkids') || isAdmin());
+    }
+
+    function isDepoPratikAuthorized() {
+      return isAuthenticated() && (isAdmin() || request.auth.uid == 'r5eISZoibMYbcA6jXZrJz76zuav1');
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+             (isAuthenticated() && request.resource.data.uid == request.auth.uid) ||
+             isAdmin();
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+             (('uid' in resource.data)
+               ? request.resource.data.uid == resource.data.uid
+               : (isAuthenticated() && request.resource.data.uid == request.auth.uid)) ||
+             isAdmin();
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+             request.resource.data[field].size() >= minLen &&
+             request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidNullableString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+             request.resource.data[field] == null ||
+             (request.resource.data[field] is string &&
+              request.resource.data[field].size() >= minLen &&
+              request.resource.data[field].size() <= maxLen);
+    }
+
+    function isValidUrl(url) {
+      return url is string &&
+             url.size() <= 2048 &&
+             (url.matches("^https://.*") || url.matches("^http://.*"));
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() <= 254 &&
+             email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidDateString(dateStr) {
+      return dateStr is string &&
+             dateStr.size() <= 40 &&
+             dateStr.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$");
+    }
+
+    function isValidTimestampOrIso(val) {
+      return val is timestamp || isValidDateString(val);
+    }
+
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    function isRoleSafeOnCreate(data) {
+      return isAdmin() ||
+             ((!('role' in data) || (data.role is string && data.role != 'admin' && data.role.size() <= 32)) &&
+              (!('isAdmin' in data) || data.isAdmin == false) &&
+              !('permissions' in data));
+    }
+
+    function isRoleSafeOnUpdate() {
+      return isAdmin() || areImmutableFieldsUnchanged(['role', 'permissions', 'isAdmin']);
+    }
+
+    // ===============================================================
+    // Document-Backed Staff RBAC Helper Functions (Spark Plan)
+    // ===============================================================
+
+    function staffDocPath() {
+      return /databases/$(database)/documents/brizzkids_users/$(request.auth.uid);
+    }
+
+    function staffData() {
+      return get(staffDocPath()).data;
+    }
+
+    function isActiveStaff() {
+      return isAuthenticated() &&
+             exists(staffDocPath()) &&
+             ('active' in staffData()) &&
+             staffData().active == true;
+    }
+
+    function isCloudAdmin() {
+      return isActiveStaff() &&
+             ('roleKey' in staffData()) &&
+             staffData().roleKey == 'ADMIN';
+    }
+
+    function canReadCloudCost() {
+      return isActiveStaff() &&
+             ((('roleKey' in staffData()) && staffData().roleKey == 'ADMIN') ||
+              (('canSeeCost' in staffData()) && staffData().canSeeCost == true));
+    }
+
+    function canReadCloudBackups() {
+      return isActiveStaff() &&
+             ('roleKey' in staffData()) &&
+             (staffData().roleKey == 'ADMIN' || staffData().roleKey == 'MUHASEBE');
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidTenantPayload(data, tenantId) {
+      return data is map &&
+             data.keys().size() > 0 &&
+             data.keys().size() <= 100 &&
+             (!('tenantId' in data) || (data.tenantId is string && data.tenantId == tenantId)) &&
+             isValidOptionalString('id', 1, 128) &&
+             isValidOptionalString('uid', 1, 128) &&
+             isValidOptionalString('name', 0, 300) &&
+             isValidOptionalString('code', 0, 120) &&
+             isValidOptionalString('sku', 0, 120) &&
+             isValidOptionalString('notes', 0, 10000) &&
+             isValidOptionalString('dataJson', 0, 950000) &&
+             (!('email' in data) || data.email == '' || isValidEmail(data.email)) &&
+             (!('url' in data) || data.url == '' || isValidUrl(data.url)) &&
+             (!('items' in data) || isValidList(data.items, 500)) &&
+             (!('tags' in data) || isValidList(data.tags, 50)) &&
+             (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
+             (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt));
+    }
+
+    function isValidBackupDoc(data) {
+      return data is map &&
+             data.keys().size() > 0 &&
+             hasOnlyAllowedFields([
+               'id', 'instanceId', 'tenantId', 'uid', 'revision',
+               'createdAt', 'updatedAt', 'staffName', 'checksum',
+               'digest', 'format', 'version', 'raw', 'dataJson', 'vault', 'notes'
+             ]) &&
+             (!('tenantId' in data) || data.tenantId == 'brizzkids') &&
+             (!('revision' in data) || (data.revision is int && data.revision >= 0)) &&
+             (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
+             (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt)) &&
+             isValidOptionalString('id', 1, 128) &&
+             isValidOptionalString('instanceId', 1, 128) &&
+             isValidOptionalString('uid', 1, 128) &&
+             isValidOptionalString('staffName', 1, 120) &&
+             isValidOptionalString('checksum', 8, 128) &&
+             isValidOptionalString('digest', 8, 128) &&
+             isValidOptionalString('format', 1, 40) &&
+             isValidOptionalString('version', 1, 40) &&
+             isValidOptionalString('raw', 2, 950000) &&
+             isValidOptionalString('dataJson', 2, 950000) &&
+             isValidOptionalString('vault', 2, 950000) &&
+             isValidOptionalString('notes', 0, 2000);
+    }
+
+    function isValidSyncSnapshot(data) {
+      return data is map &&
+             hasRequiredFields(['revision', 'updatedAt', 'dataJson']) &&
+             hasOnlyAllowedFields([
+               'revision', 'updatedAt', 'createdAt', 'staffName',
+               'dataJson', 'checksum', 'digest', 'tenantId', 'uid'
+             ]) &&
+             data.revision is int &&
+             data.revision >= 0 &&
+             isValidTimestampOrIso(data.updatedAt) &&
+             (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
+             (!('tenantId' in data) || data.tenantId == 'brizzkids') &&
+             validStringLength('dataJson', 2, 950000) &&
+             isValidOptionalString('staffName', 1, 120) &&
+             isValidOptionalString('checksum', 8, 128) &&
+             isValidOptionalString('digest', 8, 128) &&
+             isValidOptionalString('uid', 1, 128);
+    }
+
+    function isValidStaffUser(data, uid) {
+      return data is map &&
+             hasOnlyAllowedFields([
+               'uid', 'id', 'username', 'email', 'fullName',
+               'role', 'roleKey', 'branch', 'canSeeCost',
+               'canDelete', 'active', 'createdAt', 'updatedAt'
+             ]) &&
+             hasRequiredFields([
+               'uid', 'username', 'fullName', 'role', 'roleKey',
+               'branch', 'canSeeCost', 'canDelete', 'active', 'updatedAt'
+             ]) &&
+             data.uid == uid &&
+             validStringLength('uid', 1, 128) &&
+             isValidNullableString('id', 1, 128) &&
+             validStringLength('username', 1, 80) &&
+             (!('email' in data) || data.email == null || data.email == '' || isValidEmail(data.email)) &&
+             validStringLength('fullName', 1, 160) &&
+             validStringLength('role', 1, 80) &&
+             data.roleKey is string &&
+             data.roleKey in ['ADMIN', 'MUHASEBE', 'URETIM', 'DEPO', 'ETICARET'] &&
+             validStringLength('branch', 0, 120) &&
+             data.canSeeCost is bool &&
+             data.canDelete is bool &&
+             data.active is bool &&
+             (!('createdAt' in data) || data.createdAt == null || isValidTimestampOrIso(data.createdAt)) &&
+             isValidTimestampOrIso(data.updatedAt);
+    }
+
+    function isValidWorkspaceMeta(data) {
+      return data is map &&
+             hasOnlyAllowedFields([
+               'instanceId', 'company', 'revision', 'chunkCount', 'sha256',
+               'lastBackupAt', 'lastBackupRevision', 'lastCmdId', 'lastCmdType',
+               'updatedAt', 'updatedBy', 'updatedByRole'
+             ]) &&
+             hasRequiredFields([
+               'instanceId', 'revision', 'chunkCount', 'sha256', 'updatedAt', 'updatedBy'
+             ]) &&
+             validStringLength('instanceId', 1, 128) &&
+             isValidNullableString('company', 0, 200) &&
+             data.revision is int &&
+             data.revision >= 0 &&
+             data.chunkCount is int &&
+             data.chunkCount >= 1 &&
+             data.chunkCount <= 50 &&
+             validStringLength('sha256', 64, 64) &&
+             (!('lastBackupAt' in data) || data.lastBackupAt == null || data.lastBackupAt == '' || isValidTimestampOrIso(data.lastBackupAt)) &&
+             (!('lastBackupRevision' in data) || data.lastBackupRevision == null || (data.lastBackupRevision is int && data.lastBackupRevision >= 0)) &&
+             isValidNullableString('lastCmdId', 0, 128) &&
+             isValidNullableString('lastCmdType', 0, 120) &&
+             isValidTimestampOrIso(data.updatedAt) &&
+             validStringLength('updatedBy', 1, 160) &&
+             isValidNullableString('updatedByRole', 0, 80);
+    }
+
+    function isValidWorkspaceChunk(data) {
+      return data is map &&
+             hasOnlyAllowedFields(['index', 'revision', 'data', 'updatedAt']) &&
+             hasRequiredFields(['index', 'revision', 'data', 'updatedAt']) &&
+             data.index is int &&
+             data.index >= 0 &&
+             data.index < 50 &&
+             data.revision is int &&
+             data.revision >= 0 &&
+             validStringLength('data', 1, 750000) &&
+             isValidTimestampOrIso(data.updatedAt);
+    }
+
+    function isValidCostVault(data) {
+      return data is map &&
+             hasOnlyAllowedFields(['revision', 'vaultJson', 'sha256', 'updatedAt', 'updatedBy']) &&
+             hasRequiredFields(['revision', 'vaultJson', 'sha256', 'updatedAt']) &&
+             data.revision is int &&
+             data.revision >= 0 &&
+             validStringLength('vaultJson', 2, 900000) &&
+             validStringLength('sha256', 64, 64) &&
+             isValidTimestampOrIso(data.updatedAt) &&
+             isValidNullableString('updatedBy', 0, 160);
+    }
+
+    function isValidCmdLog(data) {
+      return data is map &&
+             hasOnlyAllowedFields([
+               'cmdId', 'cmdType', 'revision', 'actorUid', 'actorUsername',
+               'actorRole', 'payloadJson', 'stateSha256', 'createdAt'
+             ]) &&
+             hasRequiredFields([
+               'cmdId', 'cmdType', 'revision', 'actorUid', 'actorUsername',
+               'actorRole', 'payloadJson', 'stateSha256', 'createdAt'
+             ]) &&
+             validStringLength('cmdId', 1, 128) &&
+             validStringLength('cmdType', 1, 120) &&
+             data.revision is int &&
+             data.revision >= 1 &&
+             data.actorUid is string &&
+             data.actorUid == request.auth.uid &&
+             validStringLength('actorUsername', 1, 80) &&
+             validStringLength('actorRole', 1, 80) &&
+             validStringLength('payloadJson', 0, 500000) &&
+             validStringLength('stateSha256', 64, 64) &&
+             isValidTimestampOrIso(data.createdAt);
+    }
+
+    function isValidCloudBackupMeta(data, backupId) {
+      return data is map &&
+             hasOnlyAllowedFields([
+               'id', 'filename', 'kind', 'revision', 'chunkCount', 'sizeBytes',
+               'sha256', 'hasCostVault', 'createdBy', 'createdByUid', 'createdAt'
+             ]) &&
+             hasRequiredFields([
+               'id', 'filename', 'kind', 'revision', 'chunkCount', 'sizeBytes',
+               'sha256', 'createdBy', 'createdByUid', 'createdAt'
+             ]) &&
+             data.id == backupId &&
+             validStringLength('id', 1, 128) &&
+             validStringLength('filename', 1, 240) &&
+             validStringLength('kind', 1, 60) &&
+             data.revision is int &&
+             data.revision >= 0 &&
+             data.chunkCount is int &&
+             data.chunkCount >= 1 &&
+             data.chunkCount <= 50 &&
+             data.sizeBytes is int &&
+             data.sizeBytes >= 2 &&
+             validStringLength('sha256', 64, 64) &&
+             (!('hasCostVault' in data) || data.hasCostVault is bool) &&
+             validStringLength('createdBy', 1, 160) &&
+             data.createdByUid is string &&
+             data.createdByUid == request.auth.uid &&
+             isValidTimestampOrIso(data.createdAt);
+    }
+
+    function isValidCloudBackupChunk(data) {
+      return data is map &&
+             hasOnlyAllowedFields(['index', 'revision', 'data', 'createdAt']) &&
+             hasRequiredFields(['index', 'revision', 'data', 'createdAt']) &&
+             data.index is int &&
+             data.index >= 0 &&
+             data.index < 50 &&
+             data.revision is int &&
+             data.revision >= 0 &&
+             validStringLength('data', 1, 750000) &&
+             isValidTimestampOrIso(data.createdAt);
+    }
+
+    function isValidPresenceDoc(data, uid) {
+      return data is map &&
+             hasOnlyAllowedFields([
+               'uid', 'username', 'fullName', 'role',
+               'lastSeenAt', 'deviceLabel', 'active'
+             ]) &&
+             hasRequiredFields(['uid', 'username', 'role', 'lastSeenAt', 'active']) &&
+             data.uid == uid &&
+             validStringLength('uid', 1, 128) &&
+             validStringLength('username', 1, 80) &&
+             isValidNullableString('fullName', 0, 160) &&
+             validStringLength('role', 1, 80) &&
+             isValidTimestampOrIso(data.lastSeenAt) &&
+             isValidNullableString('deviceLabel', 0, 160) &&
+             data.active is bool;
+    }
+
+    // ===============================================================
+    // Legacy & Multi-Tenant Collection Match Rules
+    // ===============================================================
+
+    match /tenants/{tenantId} {
+      allow read: if isTenantAuthorized(tenantId);
+      allow create: if isTenantAuthorized(tenantId) &&
+                       isValidTenantPayload(request.resource.data, tenantId) &&
+                       uidUnchanged() &&
+                       isRoleSafeOnCreate(request.resource.data);
+      allow update: if isTenantAuthorized(tenantId) &&
+                       isValidTenantPayload(request.resource.data, tenantId) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['id', 'tenantId', 'createdAt']) &&
+                       isRoleSafeOnUpdate();
+      allow delete: if isTenantAuthorized(tenantId);
+
+      match /{document=**} {
+        allow read: if isTenantAuthorized(tenantId);
+        allow create: if isTenantAuthorized(tenantId) &&
+                         isValidTenantPayload(request.resource.data, tenantId) &&
+                         uidUnchanged() &&
+                         isRoleSafeOnCreate(request.resource.data);
+        allow update: if isTenantAuthorized(tenantId) &&
+                         isValidTenantPayload(request.resource.data, tenantId) &&
+                         uidNotModified() &&
+                         areImmutableFieldsUnchanged(['id', 'tenantId', 'createdAt']) &&
+                         isRoleSafeOnUpdate();
+        allow delete: if isTenantAuthorized(tenantId);
+      }
+    }
+
+    match /brizzkids_backups/{backupId} {
+      allow read: if isBrizzKidsAuthorized();
+      allow create: if isAdmin() &&
+                       isValidBackupDoc(request.resource.data) &&
+                       uidUnchanged();
+      allow update: if isAdmin() &&
+                       isValidBackupDoc(request.resource.data) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['id', 'tenantId', 'createdAt', 'checksum']);
+      allow delete: if isAdmin();
+    }
+
+    match /brizzkids_sync/{docId} {
+      allow read: if isBrizzKidsAuthorized();
+      allow create: if isBrizzKidsAuthorized() &&
+                       isValidSyncSnapshot(request.resource.data) &&
+                       uidUnchanged();
+      allow update: if isBrizzKidsAuthorized() &&
+                       isValidSyncSnapshot(request.resource.data) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['tenantId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Spark-Plan Cloud ERP Collection Match Rules
+    // ===============================================================
+
+    match /brizzkids_users/{uid} {
+      allow get: if (isAuthenticated() && request.auth.uid == uid) || isActiveStaff();
+      allow list: if isActiveStaff();
+      allow create: if isCloudAdmin() &&
+                       isValidStaffUser(request.resource.data, uid);
+      allow update: if isCloudAdmin() &&
+                       isValidStaffUser(request.resource.data, uid) &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isCloudAdmin();
+    }
+
+    match /brizzkids_workspace/{docId} {
+      allow read: if isActiveStaff();
+      allow create, update: if isActiveStaff() &&
+                               docId == 'meta' &&
+                               isValidWorkspaceMeta(request.resource.data);
+      allow delete: if isCloudAdmin();
+    }
+
+    match /brizzkids_workspace_chunks/{chunkId} {
+      allow read: if isActiveStaff();
+      allow create, update: if isActiveStaff() &&
+                               isValidWorkspaceChunk(request.resource.data);
+      allow delete: if isCloudAdmin();
+    }
+
+    match /brizzkids_cost_vault/{docId} {
+      allow read: if canReadCloudCost();
+      allow create, update: if canReadCloudCost() &&
+                               isValidCostVault(request.resource.data);
+      allow delete: if isCloudAdmin();
+    }
+
+    match /brizzkids_cmd_log/{cmdDocId} {
+      allow read: if isActiveStaff();
+      allow create: if isActiveStaff() &&
+                       isValidCmdLog(request.resource.data);
+      allow update: if false;
+      allow delete: if isCloudAdmin();
+    }
+
+    match /brizzkids_cloud_backups/{backupId} {
+      allow read: if canReadCloudBackups();
+      allow create: if isActiveStaff() &&
+                       isValidCloudBackupMeta(request.resource.data, backupId);
+      allow update: if false;
+      allow delete: if isCloudAdmin();
+
+      match /chunks/{chunkId} {
+        allow read: if canReadCloudBackups();
+        allow create: if isActiveStaff() &&
+                         isValidCloudBackupChunk(request.resource.data);
+        allow update: if false;
+        allow delete: if isCloudAdmin();
+      }
+    }
+
+    match /brizzkids_presence/{uid} {
+      allow read: if isActiveStaff();
+      allow create, update: if isActiveStaff() &&
+                               request.auth.uid == uid &&
+                               isValidPresenceDoc(request.resource.data, uid);
+      allow delete: if (isAuthenticated() && request.auth.uid == uid) || isCloudAdmin();
+    }
+
+    // DepoPratik v3 Enterprise LWW-CRDT Sync
+    match /depopratik_sync/{docId} {
+      allow read: if isDepoPratikAuthorized();
+      allow create, update: if isDepoPratikAuthorized() &&
+                               (docId == 'live_state' || docId.matches('^chunk_[0-9]+$'));
+      allow delete: if isAdmin();
+    }
+
+    // Strict deny-by-default fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

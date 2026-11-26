@@ -1,0 +1,32 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# SQLite WAL Production Database & Backups (NEVER COMMIT BUSINESS DATA)
+data/
+backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.hhbak
+
+# Local Secrets & Initial Bootstrap Credentials
+.env
+.env.*
+GIRIS_BILGILERI*.txt
+*.local.txt
+
+# Firebase cache & logs
+.firebase/
+firebase-debug.log*
+firestore-debug.log*
+
+# Node / Dependencies
+node_modules/
+npm-debug.log*
+
+# Temporary files
+*.tmp
+*.bak
+*.zip

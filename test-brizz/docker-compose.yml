@@ -1,0 +1,15 @@
+services:
+  brizzkids-erp:
+    build: .
+    container_name: brizzkids-erp
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      - NODE_ENV=production
+      - PORT=8787
+      - HOST=0.0.0.0
+      - BRIZZKIDS_DATA_DIR=/app/data
+      - BRIZZKIDS_TRUST_PROXY=${BRIZZKIDS_TRUST_PROXY:-0}
+    volumes:
+      - ./data:/app/data
