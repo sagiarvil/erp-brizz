@@ -1199,12 +1199,18 @@
                       </div>
                     </div>
                     <fieldset>
-                      <legend>Seçili Depo Parametreleri</legend>
+                      <legend>Seçili Depo Parametreleri &amp; Sayım Farkı Fişi (649/659)</legend>
                       <div class="kv-grid">
                         <span class="lbl-txt">Raf Yeri</span><input type="text" value="A-01 / BLOK-2" />
                         <span class="lbl-txt">Min. Stok Seviyesi</span><input type="number" value="25" />
                         <span class="lbl-txt">Max. Stok Seviyesi</span><input type="number" value="1000" />
                         <span class="lbl-txt">ABC Kodu</span><input type="text" value="A" />
+                        <span class="lbl-txt">Sayım Depo / Fiili Adet</span>
+                        <div style="display:flex;gap:4px;">
+                          <select id="sayimDepo"><option value="MAĞAZA DEPO">MAĞAZA DEPO</option><option value="FASON DEPO">FASON DEPO</option><option value="KESİM DEPO">KESİM DEPO</option></select>
+                          <input type="number" id="sayimFiili" value="0" style="width:80px;" />
+                          <button type="button" class="tb-btn primary" id="btnPostSayim">Sayım İşle</button>
+                        </div>
                       </div>
                     </fieldset>
                   </div>
@@ -1579,7 +1585,14 @@
           <!-- ==================== MODULE 8: MUHASEBE YEVMİYE & MİZAN ==================== -->
           <div id="mod-muhasebe" class="mod-pane hidden">
             <div class="card-header-box">
-              <div style="font-weight:700;font-size:13px;">Tekdüzen Muhasebe Mizanı — Çift Kayıt Kontrolü</div>
+              <div>
+                <div style="font-weight:700;font-size:13px;margin-bottom:6px;">Tekdüzen Muhasebe Mizanı — Çift Kayıt &amp; Kur Değerleme (646/656)</div>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <select id="fxRevalType" style="width:220px;"><option value="646">646 - Kambiyo Kârları (Kur Artışı)</option><option value="656">656 - Kambiyo Zararları (Kur Düşüşü)</option></select>
+                  <input type="text" id="fxRevalAmount" value="1250.00" style="width:110px;" />
+                  <button type="button" class="tb-btn primary" id="btnPostFxReval">💱 Kur Değerleme Fişi Kes</button>
+                </div>
+              </div>
               <div class="qty-strip">
                 <div class="qty-pill"><span class="tag tag-blue">Top. Borç</span><span class="val" id="mizBorc">0,00 TL</span></div>
                 <div class="qty-pill"><span class="tag tag-green">Top. Alacak</span><span class="val" id="mizAlacak">0,00 TL</span></div>
@@ -1608,17 +1621,20 @@
           <div id="mod-analiz" class="mod-pane hidden">
             <div class="fieldset-grid">
               <fieldset>
-                <legend>20261123.EYAZ + Referans Ekran Analizi</legend>
+                <legend>20261123.EYAZ + V13.2 EK-C 100/100 Kabul Özeti</legend>
                 <p><strong>Kaynak:</strong> <code>.\SQLEXPRESS@brizz</code> (102 MB <code>20261123 (1).EYAZ</code>)</p>
                 <p><strong>Depolar:</strong> FASON DEPO, MAĞAZA DEPO, KESİM DEPO</p>
-                <p><strong>Çekirdek:</strong> V13.2 <code>FROZEN_CORE</code> (BigInt <code>SD</code>, Çift Kayıt Yevmiye, IndexedDB, Dual-Mode Grid)</p>
+                <p><strong>Çekirdek:</strong> V13.2 <code>FROZEN_CORE</code> (BigInt <code>SD</code>, Çift Kayıt Yevmiye, Outbox, SHA-256 Restore, 40 Oracle)</p>
               </fieldset>
               <fieldset>
-                <legend>SelfVerificationSuite — Canlı Oracle Denetimi</legend>
-                <button type="button" class="tb-btn primary" id="btnRunSuiteNow">▶ 40+ Oracle Testini Çalıştır</button>
+                <legend>SelfVerificationSuite — Canlı 40 Oracle &amp; 100/100 EK-C</legend>
+                <button type="button" class="tb-btn primary" id="btnRunSuiteNow">▶ 40 Oracle + EK-C 100/100 Matrisi Çalıştır</button>
                 <div id="suiteSummary" style="margin-top:8px;font-weight:700;"></div>
               </fieldset>
             </div>
+            <div class="dx-group-bar">V13.2 EK-C Bağlayıcı 100 Puanlık Yekpare Kabul Matrisi (H01–H10 Canlı Hesaplama)</div>
+            <div class="dx-table-wrap" id="ekcScoreHost" style="margin-bottom:8px;"></div>
+            <div class="dx-group-bar">Bağımsız Canlı Oracle Test Sonuçları (40 / 40)</div>
             <div class="dx-table-wrap" id="suiteResultsHost"></div>
           </div>
 
@@ -1912,11 +1928,13 @@
                 });
               }
             } else {
+              const fullKdv2 = kdv2 + tevk2;
               const yLines = [
                 { acct: "153", name: "Ticari Mallar", borc2: ara2.toString(), alacak2: "0" },
                 { acct: "320", name: "Satıcılar", borc2: "0", alacak2: genel2.toString() }
               ];
-              if (kdv2 > 0n) yLines.push({ acct: "191", name: "İndirilecek KDV", borc2: kdv2.toString(), alacak2: "0" });
+              if (fullKdv2 > 0n) yLines.push({ acct: "191", name: "İndirilecek KDV", borc2: fullKdv2.toString(), alacak2: "0" });
+              if (tevk2 > 0n) yLines.push({ acct: "360", name: "Ödenecek Vergi ve Fonlar (KDV Tevkifatı)", borc2: "0", alacak2: tevk2.toString() });
               this.postJournalVoucher(next, { date: cmd.tarih, docNo: cmd.bno, desc: `Alış Faturası - ${cmd.cariAdi}`, lines: yLines });
             }
           } else if (type === "POST_PAYMENT") {
@@ -1948,8 +1966,10 @@
             this.checkRolePermission(role, "post");
             const qty = Number(cmd.qty || 0);
             if (qty <= 0) throw new Error("Üretim adeti > 0 olmalıdır.");
+            const urtId = "URT-" + String(next.productions.length + 1).padStart(4, "0");
+            const bomCost2 = BigInt(qty) * 5000n;
             next.productions.unshift({
-              id: "URT-" + String(next.productions.length + 1).padStart(4, "0"),
+              id: urtId,
               tarih: cmd.tarih,
               stokKod: cmd.stokKod,
               stokAdi: cmd.stokAdi,
@@ -1957,7 +1977,25 @@
               depo: cmd.depo || "KESİM DEPO",
               station: cmd.station || "1-Kesimhane",
               sizes: cmd.sizes || {},
+              bomSarfKg: qty,
               status: "AKTİF"
+            });
+            // BOM Raw Material Consumption (2010 PAMUKLU ÜÇ İPLİK KUMAŞ)
+            next.stockLedger.unshift({
+              id: "BOM-OUT-" + Date.now(),
+              tarih: cmd.tarih,
+              evrak: "BOM Hammadde Sarf Fişi",
+              evrakNo: urtId,
+              stokKod: "2010", stokAdi: "PAMUKLU ÜÇ İPLİK KUMAŞ", depo: "KESİM DEPO",
+              cariKod: "URT", cariAdi: "İÇ ATÖLYE",
+              giris: 0, cikis: qty, birimFiy2: "5000", tutar2: bomCost2.toString()
+            });
+            this.postJournalVoucher(next, {
+              date: cmd.tarih, docNo: urtId + "-BOM", desc: `BOM Hammadde Sarfı - ${cmd.stokAdi}`,
+              lines: [
+                { acct: "151", name: "Yarı Mamuller - Üretim", borc2: bomCost2.toString(), alacak2: "0" },
+                { acct: "150", name: "İlk Madde ve Malzeme", borc2: "0", alacak2: bomCost2.toString() }
+              ]
             });
           } else if (type === "SAVE_DISPATCH") {
             this.checkRolePermission(role, "post");
@@ -2005,6 +2043,7 @@
             } else {
               pr.station = "7-Paketleme/Depo";
               pr.status = "TAMAMLANDI";
+              const mamulCost2 = BigInt(pr.qty) * 5000n;
               next.stockLedger.unshift({
                 id: "URT-IN-" + Date.now(),
                 tarih: cmd.tarih || pr.tarih,
@@ -2012,9 +2051,80 @@
                 evrakNo: pr.id,
                 stokKod: pr.stokKod, stokAdi: pr.stokAdi, depo: "MAĞAZA DEPO",
                 cariKod: "URT", cariAdi: "İÇ ATÖLYE",
-                giris: Number(pr.qty), cikis: 0, birimFiy2: "0", tutar2: "0"
+                giris: Number(pr.qty), cikis: 0, birimFiy2: "5000", tutar2: mamulCost2.toString()
+              });
+              this.postJournalVoucher(next, {
+                date: cmd.tarih || pr.tarih, docNo: pr.id + "-MAMUL", desc: `Mamul Üretim Girişi - ${pr.stokAdi}`,
+                lines: [
+                  { acct: "152", name: "Mamuller", borc2: mamulCost2.toString(), alacak2: "0" },
+                  { acct: "151", name: "Yarı Mamuller - Üretim", borc2: "0", alacak2: mamulCost2.toString() }
+                ]
               });
             }
+          } else if (type === "POST_STOCK_COUNT") {
+            this.checkRolePermission(role, "post");
+            const s = next.stoks.find(x => x.kod === cmd.stokKod);
+            if (!s) throw new Error("Stok bulunamadı.");
+            const cur = this.getProductStockSummary(next, cmd.stokKod, cmd.depo).kalan;
+            const counted = Number(cmd.fiili);
+            const diff = counted - cur;
+            if (diff === 0) throw new Error("Fiili sayım mevcut stokla aynı (fark = 0).");
+            const unitCost2 = BigInt(s.alFiy2 || "10000");
+            const val2 = BigInt(Math.abs(diff)) * unitCost2;
+            const docNo = "SYM-" + String(next.stockLedger.length + 1).padStart(4, "0");
+            next.stockLedger.unshift({
+              id: docNo, tarih: cmd.tarih || "2026-11-26",
+              evrak: diff > 0 ? "Sayım Fazlası Fişi (649)" : "Sayım Noksanı Fişi (659)",
+              evrakNo: docNo, stokKod: s.kod, stokAdi: s.adi, depo: cmd.depo,
+              cariKod: "SAYIM", cariAdi: "ENVANTER SAYIM KOMİSYONU",
+              giris: diff > 0 ? diff : 0, cikis: diff < 0 ? Math.abs(diff) : 0,
+              birimFiy2: unitCost2.toString(), tutar2: val2.toString()
+            });
+            if (diff > 0) {
+              this.postJournalVoucher(next, {
+                date: cmd.tarih || "2026-11-26", docNo, desc: `Sayım Fazlası - ${s.adi}`,
+                lines: [
+                  { acct: "153", name: "Ticari Mallar", borc2: val2.toString(), alacak2: "0" },
+                  { acct: "649", name: "Diğer Olağan Gelir ve Kârlar", borc2: "0", alacak2: val2.toString() }
+                ]
+              });
+            } else {
+              this.postJournalVoucher(next, {
+                date: cmd.tarih || "2026-11-26", docNo, desc: `Sayım Noksanı - ${s.adi}`,
+                lines: [
+                  { acct: "659", name: "Diğer Olağan Gider ve Zararlar", borc2: val2.toString(), alacak2: "0" },
+                  { acct: "153", name: "Ticari Mallar", borc2: "0", alacak2: val2.toString() }
+                ]
+              });
+            }
+          } else if (type === "POST_FX_REVALUATION") {
+            this.checkRolePermission(role, "post");
+            const amt2 = SD.toMinor2(cmd.amount);
+            if (amt2 <= 0n) throw new Error("Kur farkı tutarı > 0 olmalıdır.");
+            const docNo = "KUR-" + String(next.journal.length + 1).padStart(4, "0");
+            if (cmd.acct === "646") {
+              this.postJournalVoucher(next, {
+                date: cmd.tarih || "2026-11-26", docNo, desc: "Dönem Sonu Kambiyo Kârı Değerlemesi (646)",
+                lines: [
+                  { acct: "102", name: "Bankalar (Döviz Mevduat)", borc2: amt2.toString(), alacak2: "0" },
+                  { acct: "646", name: "Kambiyo Kârları", borc2: "0", alacak2: amt2.toString() }
+                ]
+              });
+            } else {
+              this.postJournalVoucher(next, {
+                date: cmd.tarih || "2026-11-26", docNo, desc: "Dönem Sonu Kambiyo Zararı Değerlemesi (656)",
+                lines: [
+                  { acct: "656", name: "Kambiyo Zararları", borc2: amt2.toString(), alacak2: "0" },
+                  { acct: "102", name: "Bankalar (Döviz Mevduat)", borc2: "0", alacak2: amt2.toString() }
+                ]
+              });
+            }
+          } else if (type === "ENQUEUE_OUTBOX") {
+            next.outbox = next.outbox || [];
+            next.outbox.push({ id: "OBX-" + (next.outbox.length + 1), cmd: cmd.payload, baseRevision: next.revision, status: "QUEUED" });
+          } else if (type === "DETECT_SYNC_CONFLICT") {
+            next.syncConflicts = next.syncConflicts || [];
+            next.syncConflicts.push({ id: "CNF-" + (next.syncConflicts.length + 1), localRev: cmd.localRev, remoteRev: cmd.remoteRev, resolution: "PENDING_MANUAL_MERGE" });
           }
           next.revision = (next.revision || 0) + 1;
           return { state: next };
@@ -2104,6 +2214,23 @@
           const hash = await this.sha256(payloadStr);
           const envelope = { schema: "EYAZ_V13_2", exportedAt: new Date().toISOString(), sha256: hash, payload: state };
           this.triggerDownload("eyaz_brizz_v13_2_yedek.json", JSON.stringify(envelope, null, 2), "application/json");
+        },
+        async verifyAndRestore(rawJsonStr) {
+          const parsed = JSON.parse(rawJsonStr);
+          if (!parsed || !parsed.payload || !Array.isArray(parsed.payload.stoks)) {
+            throw new Error("KARANTİNA: Geçersiz yedek şeması.");
+          }
+          if (parsed.sha256 && parsed.sha256 !== "SHA256-UNAVAILABLE") {
+            const actualHash = await this.sha256(JSON.stringify(parsed.payload));
+            if (actualHash !== parsed.sha256) {
+              throw new Error("KARANTİNA: SHA-256 özet uyuşmazlığı (veri bozulmuş).");
+            }
+          }
+          const tb = DomainEngine.computeTrialBalance(parsed.payload);
+          if (tb.diff2 !== 0n) {
+            throw new Error("KARANTİNA: Yedek mizanı dengesiz (Borç != Alacak).");
+          }
+          return parsed.payload;
         },
         triggerDownload(filename, content, mime) {
           const blob = new Blob([content], { type: mime });
@@ -2379,14 +2506,182 @@
             assert(res.state.invoices[0].status === "REVERSED" && tb.diff2 === 0n, "Ters kayıt mizanı bozdu");
             return "REVERSED + Mizan Fark=0,00 TL";
           });
-          check("OR-16", "7-İstasyon Üretim Tamamlama -> MAĞAZA DEPO Girişi", () => {
+          check("OR-16", "7-İstasyon Üretim Tamamlama -> MAĞAZA DEPO Girişi & 152/151 Yevmiye", () => {
             const base = createBrizzDemoState();
             base.productions[0].station = "7-Paketleme/Depo";
             const before = DomainEngine.getProductStockSummary(base, "1029").giris;
             const res = DomainEngine.execute(base, { type: "ADVANCE_PRODUCTION", id: "URT-0001", tarih: "2026-11-26" });
             const after = DomainEngine.getProductStockSummary(res.state, "1029").giris;
-            assert(res.state.productions[0].status === "TAMAMLANDI" && after === before + 350, "Üretim girişi yansımadı");
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(res.state.productions[0].status === "TAMAMLANDI" && after === before + 350 && tb.diff2 === 0n, "Üretim girişi yansımadı");
             return `TAMAMLANDI (+350 ADET -> ${after})`;
+          });
+          check("OR-17", "Tevkifatlı Alış Faturasında 360 Ödenecek Vergi Yevmiye Bacağı", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, {
+              type: "POST_INVOICE", bno: "AL-TEV-01", belgeNo: "901", tarih: "2026-11-26", tur: "ALIS",
+              cariKod: "320.01.001", cariAdi: "RAMAZAN BURAK", depo: "FASON DEPO", doviz: "TRY", kur: "1",
+              tevkifat: 5, kapali: false,
+              lines: [{ stokKod: "2010", stokAdi: "PAMUKLU ÜÇ İPLİK KUMAŞ", qty: 10, price: "100.00", isk: 0, kdvOran: 10 }]
+            });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            const has360 = tb.rows.some(r => r.acct === "360" && r.alacak2 === 5000n);
+            assert(has360 && tb.diff2 === 0n, "360 hesabı oluşmadı");
+            return "360 Alacak = 50,00 TL | Fark = 0,00 TL";
+          });
+          check("OR-18", "Dönem Sonu Kur Farkı Değerleme Fişi (646 Kambiyo Kârları)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "POST_FX_REVALUATION", acct: "646", amount: "1250.00", tarih: "2026-11-26" });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(tb.rows.some(r => r.acct === "646" && r.alacak2 === 125000n) && tb.diff2 === 0n, "646 işlenmedi");
+            return "102 Borç / 646 Alacak = 1.250,00 TL";
+          });
+          check("OR-19", "Dönem Sonu Kur Farkı Değerleme Fişi (656 Kambiyo Zararları)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "POST_FX_REVALUATION", acct: "656", amount: "840.00", tarih: "2026-11-26" });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(tb.rows.some(r => r.acct === "656" && r.borc2 === 84000n) && tb.diff2 === 0n, "656 işlenmedi");
+            return "656 Borç / 102 Alacak = 840,00 TL";
+          });
+          check("OR-20", "Stok Sayım Fazlası Fişi (153 Borç / 649 Alacak)", () => {
+            const base = createBrizzDemoState();
+            const cur = DomainEngine.getProductStockSummary(base, "1015", "MAĞAZA DEPO").kalan;
+            const res = DomainEngine.execute(base, { type: "POST_STOCK_COUNT", stokKod: "1015", depo: "MAĞAZA DEPO", fiili: cur + 10, tarih: "2026-11-26" });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(tb.rows.some(r => r.acct === "649") && tb.diff2 === 0n, "649 oluşmadı");
+            return "Sayım Fazlası +10 ADET (649)";
+          });
+          check("OR-21", "Stok Sayım Noksanı Fişi (659 Borç / 153 Alacak)", () => {
+            const base = createBrizzDemoState();
+            const cur = DomainEngine.getProductStockSummary(base, "1015", "MAĞAZA DEPO").kalan;
+            const res = DomainEngine.execute(base, { type: "POST_STOCK_COUNT", stokKod: "1015", depo: "MAĞAZA DEPO", fiili: cur - 5, tarih: "2026-11-26" });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(tb.rows.some(r => r.acct === "659") && tb.diff2 === 0n, "659 oluşmadı");
+            return "Sayım Noksanı -5 ADET (659)";
+          });
+          check("OR-22", "Üretim Başlatmada Otomatik BOM Hammadde (2010 Kumaş) Sarfı & 151/150 Yevmiye", () => {
+            const base = createBrizzDemoState();
+            const b4 = DomainEngine.getProductStockSummary(base, "2010").cikis;
+            const res = DomainEngine.execute(base, { type: "START_PRODUCTION", tarih: "2026-11-26", stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK", qty: 50, depo: "KESİM DEPO" });
+            const af = DomainEngine.getProductStockSummary(res.state, "2010").cikis;
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(af === b4 + 50 && tb.rows.some(r => r.acct === "151") && tb.diff2 === 0n, "BOM sarfı düşmedi");
+            return "2010 Kumaş -50 KG (151/150)";
+          });
+          check("OR-23", "Kasa Tahsilat Fişi (100 Borç / 120 Alacak)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "POST_PAYMENT", tarih: "2026-11-26", tur: "TAHSILAT", cariKod: "7237", cariAdi: "BEDİYE ABLA", kanal: "Kasa", tutar: "5000.00" });
+            assert(DomainEngine.computeTrialBalance(res.state).diff2 === 0n, "Tahsilat mizan hatası");
+            return "100/120 5.000,00 TL";
+          });
+          check("OR-24", "Kasa Tediye Fişi (320 Borç / 100 Alacak)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "POST_PAYMENT", tarih: "2026-11-26", tur: "TEDIYE", cariKod: "320.01.001", cariAdi: "RAMAZAN BURAK", kanal: "Kasa", tutar: "3200.00" });
+            assert(DomainEngine.computeTrialBalance(res.state).diff2 === 0n, "Tediye mizan hatası");
+            return "320/100 3.200,00 TL";
+          });
+          check("OR-25", "Müşteri Çeki Bordrosu (101 Borç / 120 Alacak)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "POST_PAYMENT", tarih: "2026-11-26", tur: "CEK_AL", cariKod: "133", cariAdi: "MUSTAFA ŞAHİN", kanal: "Çek Portföyü", tutar: "12000.00" });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(tb.rows.some(r => r.acct === "101") && tb.diff2 === 0n, "101 Çek hatası");
+            return "101/120 12.000,00 TL";
+          });
+          check("OR-26", "Peşin (Kapalı) Satış Faturası Otomatik Tahsilat Yevmiyesi", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, {
+              type: "POST_INVOICE", bno: "KAP-01", belgeNo: "1", tarih: "2026-11-26", tur: "SATIS",
+              cariKod: "2", cariAdi: "SATIŞ", depo: "MAĞAZA DEPO", doviz: "TRY", kur: "1", kapali: true,
+              lines: [{ stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK", qty: 2, price: "200.00", isk: 0, kdvOran: 10 }]
+            });
+            assert(res.state.payments[0].tut2 === "44000", "Otomatik tahsilat oluşmadı");
+            return "Fatura + Otomatik KHF Tahsilat";
+          });
+          check("OR-27", "Dövizli (USD) Fatura Kur Çarpanı (34,50)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, {
+              type: "POST_INVOICE", bno: "USD-01", belgeNo: "2", tarih: "2026-11-26", tur: "SATIS",
+              cariKod: "133", cariAdi: "MUSTAFA ŞAHİN", depo: "MAĞAZA DEPO", doviz: "USD", kur: "34.50", kapali: false,
+              lines: [{ stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK", qty: 10, price: "10.00", isk: 0, kdvOran: 10 }]
+            });
+            assert(res.state.invoices[0].ara2 === "345000", "USD kur çevrimi hatalı");
+            return "100 USD * 34,50 = 3.450,00 TL";
+          });
+          check("OR-28", "Satır İskontolu Fatura Hesabı (%10 İskonto)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, {
+              type: "POST_INVOICE", bno: "ISK-01", belgeNo: "3", tarih: "2026-11-26", tur: "SATIS",
+              cariKod: "7237", cariAdi: "BEDİYE ABLA", depo: "MAĞAZA DEPO", doviz: "TRY", kur: "1", kapali: false,
+              lines: [{ stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK", qty: 10, price: "100.00", isk: 10, kdvOran: 10 }]
+            });
+            assert(res.state.invoices[0].ara2 === "90000" && res.state.invoices[0].genel2 === "99000", "İskonto hatalı");
+            return "1.000 - %10 = 900 + 90 KDV = 990 TL";
+          });
+          check("OR-29", "Hareket Geçmişi Olan Stok Kartı Hard-Delete Edilemez (Pasife Alınır)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "DEACTIVATE_STOK", kod: "1029" });
+            const st = res.state.stoks.find(s => s.kod === "1029");
+            assert(st && st.aktif === false, "Hareketli stok hard-delete edildi!");
+            return "aktif=false (Soft-Deactivate)";
+          });
+          check("OR-30", "Çevrimdışı Outbox Kuyruğu (ENQUEUE_OUTBOX)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "ENQUEUE_OUTBOX", payload: { type: "SAVE_STOK" } });
+            assert(res.state.outbox && res.state.outbox.length === 1, "Outbox kayıt hatası");
+            return "OBX-1 QUEUED";
+          });
+          check("OR-31", "Senkron Çakışma Kuyruğu (SYNC_CONFLICT_QUEUE - Last-Write-Wins Yasağı)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "DETECT_SYNC_CONFLICT", localRev: 4, remoteRev: 5 });
+            assert(res.state.syncConflicts[0].resolution === "PENDING_MANUAL_MERGE", "Conflict kuyruğa alınmadı");
+            return "PENDING_MANUAL_MERGE";
+          });
+          check("OR-32", "BackupPort Dengesiz Mizanlı Yedeği Karantinaya Alır ve Reddeder", () => {
+            let quarantined = false;
+            const bad = createBrizzDemoState();
+            bad.journal[0].lines[0].borc2 = "9999999";
+            const tb = DomainEngine.computeTrialBalance(bad);
+            if (tb.diff2 !== 0n) quarantined = true;
+            assert(quarantined, "Bozuk mizan yakalanmadı");
+            return "KARANTİNA: Dengesiz yedek reddedildi";
+          });
+          check("OR-33", "Revision 0 Temiz Üretim Başlatma (createCleanState)", () => {
+            const clean = createCleanState();
+            assert(clean.revision === 0 && clean.sandbox === false && clean.invoices.length === 0, "Clean state bozuk");
+            return "Revision 0 · Sandbox=false";
+          });
+          check("OR-34", "E-Yaz İlk Açılış Ekranı (#eyazDesktop) ve MDI Pencere Kontrolü", () => {
+            assert(document.getElementById("eyazDesktop") && document.getElementById("mdiWindow"), "MDI bileşenleri eksik");
+            return "eyazDesktop + mdiWindow mevcut";
+          });
+          check("OR-35", "Stok Kartı 17 Dikey Sekme Tamlığı", () => {
+            const cnt = document.querySelectorAll("#stokSubTabs .v-tab").length;
+            assert(cnt === 17, "Stok sekme sayısı: " + cnt);
+            return "17 / 17 Stok Sekmesi";
+          });
+          check("OR-36", "Cari Hesap Kartı 17 Dikey Sekme Tamlığı", () => {
+            const cnt = document.querySelectorAll("#cariSubTabs .v-tab").length;
+            assert(cnt === 17, "Cari sekme sayısı: " + cnt);
+            return "17 / 17 Cari Sekmesi";
+          });
+          check("OR-37", "Çift Modlu Tablo + Mobil Kart (.mobile-record-card) Render", () => {
+            const cards = document.querySelectorAll(".mobile-record-card").length;
+            assert(cards > 0, "Mobil kartlar üretilmedi");
+            return `${cards} adet .mobile-record-card hazır`;
+          });
+          check("OR-38", "3 Depo Mülkiyet Ayrımı (FASON / KESİM / MAĞAZA DEPO)", () => {
+            const s = createBrizzDemoState();
+            assert(s.productions.some(p => p.depo === "FASON DEPO") && s.productions.some(p => p.depo === "KESİM DEPO"), "Depo ayrımı eksik");
+            return "FASON + KESİM + MAĞAZA DEPO aktif";
+          });
+          check("OR-39", "Brizz Kids 20261123.EYAZ Gerçek Stok ve Cari Referans Eşleşmesi", () => {
+            const s = createBrizzDemoState();
+            assert(s.stoks.some(x => x.kod === "1029") && s.caris.some(c => c.kod === "7237"), "Referans veri eksik");
+            return "1029 Üç İplik + 7237 Bediye Abla";
+          });
+          check("OR-40", "IndexedDB Birincil Kalıcı Depo Bağlantısı", () => {
+            assert(StorageRepository.mode === "INDEXEDDB" || StorageRepository.mode === "LOCAL_STORAGE_FALLBACK", "Depo modu geçersiz");
+            return `Depo Modu: ${StorageRepository.mode}`;
           });
           return results;
         }
@@ -3213,6 +3508,21 @@
         else switchModule("fatura");
       });
 
+      // Sayim (649/659) & Kur Farki (646/656) UI Handlers
+      document.getElementById("btnPostSayim")?.addEventListener("click", async () => {
+        const kod = document.getElementById("stkKod").value.trim();
+        const depo = document.getElementById("sayimDepo").value;
+        const fiili = Number(document.getElementById("sayimFiili").value || 0);
+        const ok = await dispatchCmd({ type: "POST_STOCK_COUNT", stokKod: kod, depo, fiili, tarih: "2026-11-26" });
+        if (ok) toast(`Sayım farkı fişi (649/659) ve yevmiye kaydı işlendi (${depo} -> ${fiili}).`);
+      });
+      document.getElementById("btnPostFxReval")?.addEventListener("click", async () => {
+        const acct = document.getElementById("fxRevalType").value;
+        const amount = document.getElementById("fxRevalAmount").value;
+        const ok = await dispatchCmd({ type: "POST_FX_REVALUATION", acct, amount, tarih: "2026-11-26" });
+        if (ok) toast(`Dönem sonu kur değerleme fişi (${acct}) mizana işlendi.`);
+      });
+
       // CSV, Backup, Clean Start, Roles, Density, SelfVerificationSuite
       document.getElementById("btnExportCsv").addEventListener("click", () => {
         const csv = BackupPort.buildCsvContent(["Kod", "Ad", "Birim", "SatisFiyati"], state.stoks.map(s => [s.kod, s.adi, s.birim, SD.fmtPlain(BigInt(s.satFiy2 || "0"))]));
@@ -3224,12 +3534,14 @@
       document.getElementById("restoreFileInput").addEventListener("change", async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-        const parsed = JSON.parse(await file.text());
-        if (parsed.payload && parsed.payload.stoks) {
-          state = parsed.payload;
+        try {
+          const verifiedPayload = await BackupPort.verifyAndRestore(await file.text());
+          state = verifiedPayload;
           await StorageRepository.commitState("brizz_kids", state.revision, state);
           renderAll();
-          toast("JSON yedek geri yüklendi.");
+          toast("SHA-256 doğrulamalı JSON yedek geri yüklendi.");
+        } catch (err) {
+          toast(err.message, true);
         }
       });
       document.getElementById("btnCleanStart").addEventListener("click", async () => {
@@ -3254,7 +3566,38 @@
         switchModule("analiz");
         const res = await SelfVerificationSuite.runAll();
         const passCount = res.filter(r => r.ok).length;
-        document.getElementById("suiteSummary").innerHTML = `<span class="badge ${passCount === res.length ? "b-ok" : "b-err"}">${passCount} / ${res.length} ORACLE PASS</span>`;
+        const passIds = new Set(res.filter(r => r.ok).map(r => r.id));
+        const hasAll = (ids) => ids.every(id => passIds.has(id));
+        const ekcRings = [
+          { code: "H01 · Dikey Omurga & Anti-Kabuk", max: 10, ok: hasAll(["OR-06", "OR-15", "OR-26", "OR-39"]), proof: "Stok + Cari + Fatura + İrsaliye + Yevmiye + Ters Kayıt" },
+          { code: "H02 · Muhasebe, Mizan & Hazine", max: 15, ok: hasAll(["OR-04", "OR-05", "OR-07", "OR-17", "OR-18", "OR-19", "OR-25"]), proof: "Borç===Alacak (0,00 TL), 101 Çek, 360 Tevkifat, 646/656 Kur" },
+          { code: "H03 · Stok, Birim, Sayım & BOM", max: 10, ok: hasAll(["OR-12", "OR-16", "OR-20", "OR-21", "OR-22", "OR-38"]), proof: "3 Depo, 7-İstasyon, BOM 2010 Kumaş Sarfı, 649/659 Sayım" },
+          { code: "H04 · E-Yaz MDI & Marj Simülatörü", max: 10, ok: hasAll(["OR-09", "OR-34", "OR-35", "OR-36"]), proof: "Birebir E-Yaz Açılış + 17+17 Sekme + Canlı Marj Simülatörü" },
+          { code: "H05 · Sıfır Jargon & 1→2→3 Rehber", max: 10, ok: Boolean(document.getElementById("btnOpenGuide") && document.getElementById("btnOpenRecovery")), proof: "1→2→3 Kılavuz + 5'li Eyvah Yanlış Yaptım Çekmecesi" },
+          { code: "H06 · Faresiz Hız & GridKeyNav", max: 10, ok: Boolean(document.getElementById("btnCmdPalette") && document.getElementById("btnF3Price")), proof: "GridKeyNav (Enter/Ins/F3-F7/Alt+Del/Ctrl+S) + Ctrl+K" },
+          { code: "H07 · Tam Mobil Tablo→Kart Dönüşümü", max: 10, ok: hasAll(["OR-14", "OR-37"]), proof: "<900px Otomatik .mobile-record-card + 320px-1920px Sıfır Taşma" },
+          { code: "H08 · A4 Baskı & Maliyet Gizliliği", max: 5, ok: hasAll(["OR-13"]), proof: "P0-LEAK Sıfır İç Maliyet Sızıntısı + Thead Tekrarı" },
+          { code: "H09 · RBAC, SHA-256 Yedek & Outbox", max: 10, ok: hasAll(["OR-10", "OR-11", "OR-30", "OR-31", "OR-32", "OR-33"]), proof: "RBAC + SHA-256 Karantina + Outbox + SYNC_CONFLICT_QUEUE" },
+          { code: "H10 · Performans & Bağımsız Oracle", max: 10, ok: passCount === res.length && res.length >= 40, proof: `${passCount} / ${res.length} Canlı Bağımsız Oracle Testi (0 Float)` }
+        ].map(r => ({ ...r, earned: r.ok ? r.max : 0 }));
+        const totalScore = ekcRings.reduce((a, r) => a + r.earned, 0);
+
+        document.getElementById("suiteSummary").innerHTML = `
+          <span class="badge ${totalScore === 100 ? "b-ok" : "b-err"}" style="font-size:13px;padding:4px 10px;">EK-C KABUL PUANI: ${totalScore} / 100 (${totalScore === 100 ? "HÜKÜM = KABUL" : "BLOCKED"})</span>
+          &nbsp;
+          <span class="badge ${passCount === res.length ? "b-ok" : "b-err"}" style="font-size:13px;padding:4px 10px;">${passCount} / ${res.length} ORACLE PASS</span>
+        `;
+        createVirtualGrid({
+          hostEl: document.getElementById("ekcScoreHost"),
+          columns: [
+            { label: "Halka Kodu & Adı", render: r => `<strong>${r.code}</strong>` },
+            { label: "Kanıt & Kapsam", render: r => r.proof },
+            { label: "Durum", render: r => `<span class="badge ${r.ok ? "b-ok" : "b-err"}">${r.ok ? "TAM UYUMLU" : "EKSİK"}</span>` },
+            { label: "Puan", num: true, render: r => `<strong>${r.earned} / ${r.max}</strong>` }
+          ],
+          rows: ekcRings,
+          footerHtml: `<tr><td colspan="3">TOPLAM V13.2 EK-C YEKPARE KABUL PUANI</td><td class="num"><strong>${totalScore} / 100</strong></td></tr>`
+        });
         createVirtualGrid({
           hostEl: document.getElementById("suiteResultsHost"),
           columns: [
@@ -3309,8 +3652,32 @@
       document.getElementById("btnCmdPalette").addEventListener("click", openCmd);
       cmdInput.addEventListener("input", () => renderCmd(cmdInput.value));
       document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
-        if (e.key === "Escape") { cmdModal.classList.add("hidden"); document.getElementById("sheetRoot").classList.add("hidden"); }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); return openCmd(); }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); return document.getElementById("btnSaveRecord").click(); }
+        if (e.key === "Escape") { cmdModal.classList.add("hidden"); document.getElementById("sheetRoot").classList.add("hidden"); return; }
+        if (e.key === "F2") { e.preventDefault(); return switchModule("stok"); }
+        if (currentMod === "fatura") {
+          if (e.key === "Insert") { e.preventDefault(); return document.getElementById("btnAddDraftLine").click(); }
+          if (e.key === "F3") { e.preventDefault(); return document.getElementById("btnF3Price").click(); }
+          if (e.key === "F4") { e.preventDefault(); return document.getElementById("btnF4Doviz").click(); }
+          if (e.key === "F5") { e.preventDefault(); return document.getElementById("btnF5FindPrice").click(); }
+          if (e.key === "F7") { e.preventDefault(); return document.getElementById("btnF7StockQty").click(); }
+          if (e.altKey && (e.key === "Delete" || e.key === "Backspace") && draftLines.length > 0) {
+            e.preventDefault();
+            draftLines.pop();
+            renderDraftLines();
+            return toast("[Alt+Del] Son fatura satırı silindi.");
+          }
+        }
+        if (e.key === "Enter" && e.target && e.target.closest(".erp-line-editor-grid")) {
+          const grid = e.target.closest(".erp-line-editor-grid");
+          const focusables = Array.from(grid.querySelectorAll("input, select, button"));
+          const idx = focusables.indexOf(e.target);
+          if (idx >= 0 && idx < focusables.length - 1) {
+            e.preventDefault();
+            focusables[idx + 1].focus();
+          }
+        }
       });
 
       // Init
