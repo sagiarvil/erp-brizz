@@ -685,7 +685,7 @@
       <span>[Kobi ERP] E-Yaz Yazılım A.Ş. &nbsp;|&nbsp; Firma : 1 brizz kids &nbsp;|&nbsp; SQL_DB:.\SQLEXPRESS@brizz</span>
     </div>
     <div class="titlebar-right">
-      <span id="storageBadge" class="db-pill">IndexedDB · Rev #0</span>
+      <span id="storageBadge" class="db-pill">IndexedDB · Rev #1 · CANLI</span>
       <span id="roleBadge" class="db-pill">İstemci Rol Simülasyonu: YÖNETİCİ</span>
       <span>Sürüm: 2026.10.02</span>
     </div>
@@ -2402,7 +2402,7 @@
          ============================================================================ */
       const StorageRepository = {
         mode: "INDEXEDDB",
-        DB_NAME: "eyaz_brizz_v13_3_live_db",
+        DB_NAME: "eyaz_brizz_v13_4_canli_db",
         openDb() {
           return new Promise((res, rej) => {
             if (!("indexedDB" in window)) return rej(new Error("NO_IDB"));
@@ -2568,7 +2568,7 @@
       function createBrizzDemoState() {
         const s = {
           revision: 1,
-          sandbox: true,
+          sandbox: false,
           stoks: [
             { kod: "1029", adi: "ALT ÜÇ İPLİK 8-16 YAŞ", altAdi: "BRZ-1029", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 0, devirCikis: 3037, aktif: true },
             { kod: "2057", adi: "ÜÇ İPLİK 6/10 YAŞ", altAdi: "BRZ-2057", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 500, devirCikis: 3537, aktif: true },
@@ -3506,7 +3506,7 @@
       }
 
       function renderAll() {
-        document.getElementById("storageBadge").textContent = `${StorageRepository.mode === "INDEXEDDB" ? "IndexedDB" : StorageRepository.mode} · Rev #${state.revision}${state.sandbox ? " (DEMO)" : ""}`;
+        document.getElementById("storageBadge").textContent = `${StorageRepository.mode === "INDEXEDDB" ? "IndexedDB" : StorageRepository.mode} · Rev #${state.revision}${state.sandbox ? " (DEMO)" : " · CANLI"}`;
         const curStok = state.stoks.find(s => s.kod === document.getElementById("stkKod").value);
         if (curStok && document.activeElement?.id !== "stkKod") loadStokIntoForm(curStok);
         else renderStokQuickMatchBar(document.getElementById("stkKod")?.value || "");
