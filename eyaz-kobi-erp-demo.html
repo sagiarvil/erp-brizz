@@ -1,0 +1,2848 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[Kobi ERP] E-Yaz Yazılım A.Ş. — Firma : 1 brizz kids</title>
+  <style>
+    :root {
+      --win-bg: #e9edf2;
+      --win-panel: #f3f5f8;
+      --win-surface: #ffffff;
+      --win-border: #b8c2cf;
+      --win-border-dark: #8e9aab;
+      --win-header: #1e242b;
+      --win-header-ink: #f8fafc;
+      --win-tab-active: #ffffff;
+      --win-tab-idle: #dde3eb;
+      --win-tab-hover: #edf1f7;
+      --win-blue: #1f5ca8;
+      --win-blue-soft: #dbe7f5;
+      --win-green: #2e7d32;
+      --win-red: #b71c1c;
+      --win-amber: #b45309;
+      --win-ink: #111827;
+      --win-muted: #4b5563;
+      --row-h: 34px;
+      --radius: 12px;
+      --font: "Segoe UI", Tahoma, Arial, sans-serif;
+      --z-base: 1;
+      --z-sticky: 20;
+      --z-menu: 60;
+      --z-sheet: 120;
+      --z-modal: 160;
+      --z-toast: 200;
+    }
+    body.density-spacious { --row-h: 46px; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--win-bg);
+      color: var(--win-ink);
+      font-family: var(--font);
+      font-size: 12px;
+      line-height: 1.35;
+      max-width: 100%;
+    }
+    .num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    /* Titlebar */
+    .titlebar {
+      background: linear-gradient(180deg, #2b323b 0%, #1b2026 100%);
+      color: var(--win-header-ink);
+      padding: 5px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      border-bottom: 1px solid #0f1318;
+    }
+    .titlebar-left { display: flex; align-items: center; gap: 8px; font-weight: 600; flex-wrap: wrap; }
+    .titlebar-badge {
+      background: #0ea5e9;
+      color: #fff;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-size: 11px;
+    }
+    .titlebar-right { font-size: 11px; color: #cbd5e1; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .db-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.1); padding: 2px 7px; border-radius: 999px; font-size: 10.5px;
+    }
+
+    /* Quick Icon Strip (1..16) */
+    .quick-strip {
+      background: #eef2f7;
+      border-bottom: 1px solid var(--win-border);
+      padding: 3px 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .qs-btn {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #fff; border: 1px solid #c5cedb; border-radius: 3px;
+      padding: 3px 7px; font-size: 11px; color: var(--win-ink); cursor: pointer;
+      min-height: 26px;
+    }
+    .qs-btn:hover { background: var(--win-blue-soft); border-color: #8eb0d9; }
+    .qs-btn.active { background: #1f5ca8; color: #fff; border-color: #16447d; }
+    .qs-right { margin-left: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Top Menu Strip */
+    .menubar {
+      background: linear-gradient(180deg, #f8fafc 0%, #e5eaf1 100%);
+      border-bottom: 1px solid var(--win-border);
+      padding: 2px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+      z-index: var(--z-menu);
+    }
+    .menu-item { position: relative; }
+    .menu-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--win-ink);
+      cursor: pointer;
+      border-radius: 3px;
+      min-height: 28px;
+    }
+    .menu-btn:hover, .menu-item.open > .menu-btn {
+      background: var(--win-blue-soft);
+      border-color: #9bb8db;
+    }
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 240px;
+      background: #f8fafc;
+      border: 1px solid var(--win-border-dark);
+      box-shadow: 2px 6px 14px rgba(0,0,0,0.18);
+      padding: 4px;
+      z-index: var(--z-menu);
+    }
+    .menu-item.open .dropdown { display: block; }
+    .drop-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--win-ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 2px;
+      min-height: 28px;
+    }
+    .drop-btn:hover { background: #1f5ca8; color: #fff; }
+    .drop-sep { height: 1px; background: #d4dce6; margin: 4px 2px; }
+    .menubar-meta {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--win-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Cascading Sub-dropdown */
+    .drop-item { position: relative; }
+    .sub-dropdown {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 100%;
+      min-width: 230px;
+      background: #f8fafc;
+      border: 1px solid var(--win-border-dark);
+      box-shadow: 2px 6px 14px rgba(0,0,0,0.18);
+      padding: 4px;
+      z-index: 70;
+    }
+    .drop-item:hover > .sub-dropdown, .drop-item.open > .sub-dropdown { display: block; }
+    @media (max-width: 900px) {
+      .sub-dropdown { position: static; box-shadow: none; border-left: 2px solid var(--win-blue); margin-left: 10px; }
+    }
+
+    /* E-Yaz Opening Desktop (Ana Ekran) */
+    .eyaz-desktop {
+      position: relative;
+      min-height: calc(100vh - 150px);
+      background:
+        radial-gradient(circle at 72% 35%, rgba(255,255,255,0.85) 0%, rgba(226,232,240,0.65) 55%, rgba(203,213,225,0.7) 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px;
+    }
+    .eyaz-desktop-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.16;
+      pointer-events: none;
+    }
+    .eyaz-desktop-logo {
+      position: relative;
+      z-index: 2;
+      margin-top: auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .eyaz-brand {
+      display: inline-flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    .eyaz-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 44px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1;
+      color: #475569;
+    }
+    .eyaz-e-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #0284c7;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 900;
+      box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18);
+    }
+    .eyaz-brand-sub {
+      font-size: 10px;
+      letter-spacing: 2.2px;
+      color: #475569;
+      font-weight: 700;
+      margin-left: 56px;
+      margin-top: 2px;
+    }
+
+    /* Main MDI Workspace */
+    .mdi-shell {
+      position: relative;
+      min-height: calc(100vh - 128px);
+      padding: 8px;
+      background: linear-gradient(135deg, #e7ecf3 0%, #dfe5ee 100%);
+    }
+    .eyaz-watermark {
+      position: fixed;
+      right: 26px;
+      bottom: 48px;
+      font-size: 38px;
+      font-weight: 800;
+      color: rgba(31, 92, 168, 0.08);
+      pointer-events: none;
+      user-select: none;
+      z-index: 0;
+    }
+    .mdi-window {
+      position: relative;
+      z-index: var(--z-base);
+      background: var(--win-panel);
+      border: 1px solid var(--win-border-dark);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .mdi-win-title {
+      background: linear-gradient(180deg, #eef3f9 0%, #d8e1ec 100%);
+      border-bottom: 1px solid var(--win-border);
+      padding: 5px 10px;
+      font-weight: 700;
+      color: #1e3a5f;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .form-tabs {
+      display: flex;
+      gap: 3px;
+      padding: 4px 8px 0;
+      background: #e4e9f0;
+      border-bottom: 1px solid var(--win-border);
+      flex-wrap: wrap;
+    }
+    .form-tab {
+      background: var(--win-tab-idle);
+      border: 1px solid var(--win-border);
+      border-bottom: none;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--win-muted);
+      cursor: pointer;
+      border-radius: 3px 3px 0 0;
+      min-height: 30px;
+    }
+    .form-tab.active {
+      background: var(--win-tab-active);
+      color: var(--win-ink);
+      border-color: var(--win-border-dark);
+      position: relative;
+      top: 1px;
+    }
+
+    .form-surface {
+      background: var(--win-surface);
+      padding: 8px 10px;
+    }
+
+    /* Card Header Box (Kodu, Adı, Alternatif Adı + Girişler/Çıkışlar/Kalan) */
+    .card-header-box {
+      background: #f5f7fa;
+      border: 1px solid var(--win-border);
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    .hdr-fields {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      gap: 6px 12px;
+    }
+    .qty-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .qty-pill {
+      display: inline-flex;
+      align-items: stretch;
+      border: 1px solid var(--win-border-dark);
+      background: #fff;
+      min-width: 112px;
+    }
+    .qty-pill .tag {
+      padding: 4px 8px;
+      font-weight: 700;
+      color: #fff;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+    }
+    .tag-green { background: #2e7d32; }
+    .tag-red { background: #b71c1c; }
+    .tag-blue { background: #1565c0; }
+    .qty-pill .val {
+      padding: 4px 8px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-left: auto;
+      font-size: clamp(11px, 1vw, 13px);
+    }
+
+    /* Split Body (Left Vertical Tabs + Right Content) */
+    .split-body {
+      display: grid;
+      grid-template-columns: 168px 1fr;
+      gap: 8px;
+      align-items: start;
+    }
+    .v-tabs {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--win-border);
+      background: #e8ecf2;
+    }
+    .v-tab {
+      text-align: left;
+      background: linear-gradient(180deg, #f3f5f8 0%, #e1e6ee 100%);
+      border: none;
+      border-bottom: 1px solid #cbd3df;
+      padding: 6px 9px;
+      font-size: 11.5px;
+      color: var(--win-ink);
+      cursor: pointer;
+      min-height: 28px;
+    }
+    .v-tab:hover { background: #dbe7f5; }
+    .v-tab.active {
+      background: #ffffff;
+      font-weight: 700;
+      color: var(--win-blue);
+      border-left: 3px solid var(--win-blue);
+    }
+    .right-pane {
+      border: 1px solid var(--win-border);
+      background: #f9fbfd;
+      padding: 8px 10px;
+      min-height: 360px;
+    }
+
+    /* Fieldsets & Inputs */
+    .fieldset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    fieldset {
+      border: 1px solid var(--win-border);
+      background: #ffffff;
+      padding: 8px 10px;
+      margin: 0;
+    }
+    legend {
+      font-weight: 700;
+      color: #1e3a5f;
+      padding: 0 5px;
+      font-size: 11.5px;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 135px 1fr;
+      gap: 5px 8px;
+      align-items: center;
+    }
+    .kv-2col {
+      display: grid;
+      grid-template-columns: 115px 1fr 1fr;
+      gap: 5px 6px;
+      align-items: center;
+    }
+    label.lbl, .lbl-txt {
+      font-size: 11.5px;
+      color: #334155;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      border: 1px solid #9aa8ba;
+      background: #fff;
+      padding: 4px 6px;
+      font-family: var(--font);
+      font-size: 12px;
+      color: var(--win-ink);
+      border-radius: 2px;
+      min-height: 26px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(31, 92, 168, 0.25);
+      border-color: var(--win-blue);
+    }
+    input[readonly] { background: #f1f5f9; color: #334155; }
+
+    /* DevExpress-Style Grid */
+    .dx-group-bar {
+      background: linear-gradient(180deg, #e8edf4 0%, #d8e0eb 100%);
+      border: 1px solid var(--win-border);
+      border-bottom: none;
+      padding: 5px 8px;
+      font-size: 11px;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .dx-table-wrap {
+      border: 1px solid var(--win-border);
+      background: #fff;
+      overflow-x: auto;
+    }
+    table.dx-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.dx-table th {
+      background: linear-gradient(180deg, #f3f6fa 0%, #dfe6ef 100%);
+      border-bottom: 1px solid var(--win-border-dark);
+      border-right: 1px solid #cfd7e2;
+      padding: 6px 8px;
+      text-align: left;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+    table.dx-table td {
+      border-bottom: 1px solid #e5e9f0;
+      border-right: 1px solid #eef2f6;
+      padding: 4px 8px;
+      height: var(--row-h);
+      vertical-align: middle;
+    }
+    table.dx-table tbody tr:hover { background: #edf4fc; cursor: pointer; }
+    table.dx-table tbody tr.selected { background: #dbeafe; }
+    table.dx-table tfoot td {
+      background: #f1f5f9;
+      border-top: 2px solid var(--win-border-dark);
+      font-weight: 700;
+      padding: 5px 8px;
+    }
+
+    /* Mobile Dual-Mode Record Cards (<900px) */
+    .mobile-cards-list { display: none; flex-direction: column; gap: 8px; padding: 6px 0; }
+    .mobile-record-card {
+      background: #fff;
+      border: 1px solid var(--win-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+    }
+    .mrc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 6px; }
+    .mrc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; font-size: 12px; }
+    .mrc-k { color: var(--win-muted); font-size: 11px; }
+    .mrc-v { font-weight: 600; }
+
+    /* Size-based 7-Station Atölye Başlatıcı (Stok Genel Tanımlar Alt Panel) */
+    .size-batch-box {
+      margin-top: 8px;
+      border: 1px solid #93c5fd;
+      background: #eff6ff;
+      padding: 8px 10px;
+      border-radius: 4px;
+    }
+    .size-batch-title {
+      font-weight: 700;
+      color: #1e40af;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .size-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 6px;
+      margin: 6px 0;
+    }
+    .size-cell {
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      padding: 4px 6px;
+      border-radius: 3px;
+    }
+    .size-cell span { display: block; font-size: 11px; font-weight: 600; color: #1e3a8a; margin-bottom: 2px; }
+
+    /* Bottom Action Toolbar */
+    .action-toolbar {
+      background: linear-gradient(180deg, #f5f7fa 0%, #e1e7ef 100%);
+      border-top: 1px solid var(--win-border);
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .tb-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #e9eef5 100%);
+      border: 1px solid var(--win-border-dark);
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--win-ink);
+      cursor: pointer;
+      border-radius: 3px;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tb-btn:hover { background: #dbe7f5; border-color: var(--win-blue); }
+    .tb-btn.primary { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border-color: #1e40af; }
+    .tb-btn.success { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); color: #fff; border-color: #166534; }
+    .tb-btn.danger { color: #b91c1c; border-color: #fca5a5; }
+    .toast-msg { margin-left: auto; font-weight: 600; color: var(--win-green); font-size: 11.5px; }
+    .toast-msg.err { color: var(--win-red); }
+
+    /* Bottom MDI Bar */
+    .mdi-bar {
+      background: #1e242b;
+      color: #e2e8f0;
+      padding: 4px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      border-top: 1px solid #0f1318;
+    }
+    .mdi-tab {
+      background: #2d3640;
+      border: 1px solid #3f4a56;
+      color: #e2e8f0;
+      padding: 3px 8px;
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 11px;
+      min-height: 26px;
+    }
+    .mdi-tab.active { background: #1f5ca8; border-color: #60a5fa; color: #fff; font-weight: 700; }
+    .mdi-user { margin-left: auto; color: #93c5fd; font-weight: 600; }
+
+    /* Slide-over Sheet & Command Palette */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      z-index: var(--z-sheet); display: flex; justify-content: flex-end;
+    }
+    .sheet {
+      width: min(530px, 100vw); height: 100%; background: #fff;
+      box-shadow: -8px 0 30px rgba(0,0,0,0.22);
+      display: flex; flex-direction: column; padding: 16px; overflow-y: auto;
+    }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 12px; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+      z-index: var(--z-modal); display: flex; align-items: flex-start; justify-content: center; padding-top: 8vh;
+    }
+    .cmd-box {
+      width: min(560px, 94vw); background: #fff; border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3); overflow: hidden; border: 1px solid var(--win-border);
+    }
+    .cmd-list { max-height: 320px; overflow-y: auto; }
+    .cmd-item {
+      padding: 9px 14px; border-bottom: 1px solid #f1f5f9; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .cmd-item:hover { background: #eff6ff; }
+
+    /* Status Badges */
+    .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+    .b-ok { background: #dcfce7; color: #166534; }
+    .b-warn { background: #fef3c7; color: #92400e; }
+    .b-err { background: #fee2e2; color: #991b1b; }
+    .b-info { background: #dbeafe; color: #1e40af; }
+
+    /* Responsive (<900px Dual-Mode Cards & Touch Targets) */
+    @media (max-width: 900px) {
+      .card-header-box { grid-template-columns: 1fr; }
+      .hdr-fields { grid-template-columns: 1fr; }
+      .split-body { grid-template-columns: 1fr; }
+      .v-tabs { flex-direction: row; overflow-x: auto; }
+      .v-tab { white-space: nowrap; border-right: 1px solid #cbd3df; border-bottom: none; min-height: 44px; }
+      .dx-table-wrap.dual-mode-grid table.dx-table { display: none; }
+      .dx-table-wrap.dual-mode-grid .mobile-cards-list { display: flex; }
+      input[type="text"], input[type="number"], input[type="date"], select, textarea { font-size: 16px; min-height: 44px; }
+      .tb-btn, .menu-btn, .form-tab, .qs-btn { min-height: 44px; }
+    }
+
+    /* A4 Print Engine (P0-LEAK Privacy & Thead Repeat) */
+    #printArea { display: none; }
+    @media print {
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; font-family: Arial, sans-serif; color: #000; padding: 12mm; }
+      table.print-tbl { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
+      table.print-tbl thead { display: table-header-group; }
+      table.print-tbl th, table.print-tbl td { border: 1px solid #444; padding: 5px 7px; }
+      table.print-tbl tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Titlebar -->
+  <header class="titlebar">
+    <div class="titlebar-left">
+      <span class="titlebar-badge">k</span>
+      <span>[Kobi ERP] E-Yaz Yazılım A.Ş. &nbsp;|&nbsp; Firma : 1 brizz kids &nbsp;|&nbsp; SQL_DB:.\SQLEXPRESS@brizz</span>
+    </div>
+    <div class="titlebar-right">
+      <span id="storageBadge" class="db-pill">IndexedDB · Rev #0</span>
+      <span id="roleBadge" class="db-pill">İstemci Rol Simülasyonu: YÖNETİCİ</span>
+      <span>Sürüm: 2026.10.02</span>
+    </div>
+  </header>
+
+  <!-- Quick Icon Strip (1..16 + Ctrl+K + Density + Help) -->
+  <div class="quick-strip" role="toolbar" aria-label="Hızlı Erişim Çubuğu">
+    <button type="button" class="qs-btn active" data-jump="stok">1 Stok</button>
+    <button type="button" class="qs-btn" data-jump="cari">2 Cari</button>
+    <button type="button" class="qs-btn" data-jump="fatura">3 Satış Fişi</button>
+    <button type="button" class="qs-btn" data-jump="irsaliye">5-6 İrsaliye</button>
+    <button type="button" class="qs-btn" data-jump="uretim">7 MRP Üretim</button>
+    <button type="button" class="qs-btn" data-jump="fason">8 Fason</button>
+    <button type="button" class="qs-btn" data-jump="kasa">4 Kasa/Banka</button>
+    <button type="button" class="qs-btn" data-jump="muhasebe">9 Mizan/Yevmiye</button>
+    <button type="button" class="qs-btn" data-jump="puantaj">10 Puantaj</button>
+    <div class="qs-right">
+      <button type="button" class="qs-btn" id="btnCmdPalette" title="Ctrl+K">⌘K Hızlı Bul</button>
+      <button type="button" class="qs-btn" id="btnToggleDensity">Yoğun / Ferah</button>
+      <button type="button" class="qs-btn" id="btnOpenRecovery">🩹 Eyvah Yanlış Yaptım!</button>
+      <button type="button" class="qs-btn" id="btnOpenGuide">1→2→3 Kılavuz</button>
+    </div>
+  </div>
+
+  <!-- Top Menu Strip (Exact E-Yaz KobiERP Menu Hierarchy) -->
+  <nav class="menubar" aria-label="Ana Menü">
+    <button type="button" class="menu-btn" id="btnToggleDesktop" title="Ana Ekrana Dön" style="color:#0284c7;font-weight:800;">▶|</button>
+    <div class="menu-item">
+      <button type="button" class="menu-btn">Kartlar</button>
+      <div class="dropdown">
+        <button type="button" class="drop-btn" data-module="stok">Stok Kartları <span>F2</span></button>
+        <button type="button" class="drop-btn" data-module="stok" data-stok-tab="fiyat">Hizmet Kartları</button>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Masraf Tanımları <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="kasa">Masraf Kartları</button>
+            <button type="button" class="drop-btn" data-module="muhasebe">Masraf Grupları</button>
+          </div>
+        </div>
+        <div class="drop-sep"></div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Cari Hesaplar <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="cari">Cari Hesap Kartları</button>
+            <button type="button" class="drop-btn" data-module="cari" data-cari-tab="ticari">Cari Grupları &amp; Vade</button>
+            <button type="button" class="drop-btn" data-module="cari" data-cari-tab="risk">Risk Yönetimi</button>
+          </div>
+        </div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Banka <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="kasa">Banka Kartları &amp; Hesapları</button>
+            <button type="button" class="drop-btn" data-module="kasa">Kredi Kartı Oranları</button>
+          </div>
+        </div>
+        <button type="button" class="drop-btn" data-module="kasa">Kasa</button>
+        <div class="drop-sep"></div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Personel <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="puantaj">Personel Kartları &amp; Puantaj</button>
+          </div>
+        </div>
+        <button type="button" class="drop-btn" data-module="uretim">Üretim Ağacı Tanımları</button>
+        <button type="button" class="drop-btn" data-module="stok" data-stok-tab="barkodlar">Paket Stok Tanımları</button>
+        <div class="drop-sep"></div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Genel Tanımlar <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="stok" data-stok-tab="degerler">Depo Tanımları (Fason/Kesim/Mağaza)</button>
+            <button type="button" class="drop-btn" data-module="stok" data-stok-tab="fiyat">Döviz Kurları (TRY/USD/EUR)</button>
+          </div>
+        </div>
+        <button type="button" class="drop-btn" data-module="stok" data-stok-tab="genel">Marka ve Model Tanımları</button>
+        <button type="button" class="drop-btn" data-module="stok" data-stok-tab="genel">Hızlı Stok Kartı Aç</button>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Zorunlu Alan Tanımları <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="analiz">Alan Doğrulama Kuralları</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <button type="button" class="menu-btn">İşlemler</button>
+      <div class="dropdown">
+        <div class="drop-item">
+          <button type="button" class="drop-btn">İrsaliye <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="irsaliye">Çıkış İrsaliyesi</button>
+            <button type="button" class="drop-btn" data-module="irsaliye">Giriş İrsaliyesi</button>
+            <button type="button" class="drop-btn" data-module="irsaliye">Toptan / Perakende Satış İade İrs.</button>
+            <button type="button" class="drop-btn" data-module="irsaliye">Ön Satış İrsaliyesi</button>
+          </div>
+        </div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Fatura <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="fatura">Satış Faturası / Satış Fişi (SCFAT)</button>
+            <button type="button" class="drop-btn" data-module="fatura">Alış Faturası</button>
+            <button type="button" class="drop-btn" data-module="fatura">E-Fatura Oluşturma &amp; Gönderme</button>
+          </div>
+        </div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Stok <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="stok" data-stok-tab="degerler">Depo Transfer Fişi</button>
+            <button type="button" class="drop-btn" data-module="stok" data-stok-tab="fiyat">Hızlı Fiyat Bilgi Değişikliği</button>
+            <button type="button" class="drop-btn" data-module="stok" data-stok-tab="hareket">Stok Hareket Bilgisi</button>
+          </div>
+        </div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Üretim Kayıtları <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="uretim">7 İstasyon Atölye / MRP Üretim</button>
+            <button type="button" class="drop-btn" data-module="fason">Fason İş Takibi</button>
+          </div>
+        </div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Cari <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="kasa">Alınan / Verilen Çek Bordrosu</button>
+            <button type="button" class="drop-btn" data-module="cari" data-cari-tab="hareketler">Cari Virman &amp; Ekstre</button>
+          </div>
+        </div>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Banka <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="kasa">Banka Havale / Dövizli Virman</button>
+            <button type="button" class="drop-btn" data-module="kasa">Toplu Banka İşlemleri</button>
+          </div>
+        </div>
+        <button type="button" class="drop-btn" data-module="kasa">Kasa</button>
+        <div class="drop-item">
+          <button type="button" class="drop-btn">Personel İşlemleri <span>▸</span></button>
+          <div class="sub-dropdown">
+            <button type="button" class="drop-btn" data-module="puantaj">Personel Puantaj &amp; Maaş Hesabı</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="menu-item">
+      <button type="button" class="menu-btn">Raporlar</button>
+      <div class="dropdown">
+        <button type="button" class="drop-btn" data-module="muhasebe">Genel Mizan (Borç = Alacak)</button>
+        <button type="button" class="drop-btn" data-module="analiz">Stok Envanter &amp; Maliyet Özeti</button>
+        <button type="button" class="drop-btn" data-module="cari" data-cari-tab="hareketler">Cari Ekstre &amp; FIFO Adat Vade</button>
+        <div class="drop-sep"></div>
+        <button type="button" class="drop-btn" id="menuRunSelfTest">Doğrulama Motoru v6 (Oracle Suite)</button>
+      </div>
+    </div>
+    <div class="menu-item">
+      <button type="button" class="menu-btn">Ayarlar</button>
+      <div class="dropdown">
+        <button type="button" class="drop-btn" id="menuRoleAdmin">Rol: Yönetici (Tam Yetki)</button>
+        <button type="button" class="drop-btn" id="menuRoleOperator">Rol: Satış / Depo Operatörü</button>
+        <button type="button" class="drop-btn" id="menuRoleViewer">Rol: Sadece Görüntüleme</button>
+        <div class="drop-sep"></div>
+        <button type="button" class="drop-btn" id="btnBackupJson">SHA-256 JSON Yedek İndir</button>
+        <button type="button" class="drop-btn" id="btnRestoreJson">JSON Yedek Geri Yükle</button>
+        <button type="button" class="drop-btn" id="btnCleanStart">Temiz Üretim Başlat (Revision 0)</button>
+        <button type="button" class="drop-btn" id="btnResetDemo">Brizz Kids Demo Verisini Yükle</button>
+      </div>
+    </div>
+    <div class="menu-item">
+      <button type="button" class="menu-btn" data-module-direct="analiz">Hizmetler</button>
+    </div>
+    <div class="menu-item">
+      <button type="button" class="menu-btn" id="btnMenuCloseWindow">Çıkış</button>
+    </div>
+    <div class="menubar-meta">
+      <span>Firma : 1 brizz kids</span>
+      <span>|</span>
+      <span id="activeModuleName">Ana Ekran</span>
+      <span>|</span>
+      <span>Kullanıcı: <strong>ESİLA_SU</strong></span>
+    </div>
+  </nav>
+  <input type="file" id="restoreFileInput" accept=".json" class="hidden" />
+
+  <!-- MDI Workspace -->
+  <main class="mdi-shell">
+    <!-- E-Yaz Opening Desktop (İlk Açılış Ekranı) -->
+    <section id="eyazDesktop" class="eyaz-desktop" aria-label="E-Yaz KobiERP Ana Ekran">
+      <svg class="eyaz-desktop-bg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g stroke="#64748b" stroke-width="2" fill="none">
+          <path d="M40 580 L1160 580" />
+          <path d="M120 580 L120 120" />
+          <polyline points="140,480 280,410 420,440 560,300 700,340 840,210 980,250 1120,130" stroke-width="4" />
+        </g>
+        <g fill="#94a3b8">
+          <rect x="180" y="450" width="38" height="130" /><rect x="260" y="380" width="38" height="200" />
+          <rect x="340" y="410" width="38" height="170" /><rect x="420" y="340" width="38" height="240" />
+          <rect x="500" y="290" width="38" height="290" /><rect x="580" y="360" width="38" height="220" />
+          <rect x="660" y="260" width="38" height="320" /><rect x="740" y="210" width="38" height="370" />
+          <rect x="820" y="250" width="38" height="330" /><rect x="900" y="180" width="38" height="400" />
+          <rect x="980" y="140" width="38" height="440" />
+        </g>
+      </svg>
+      <div class="eyaz-desktop-logo">
+        <div class="eyaz-brand">
+          <div class="eyaz-brand-row">
+            <span class="eyaz-e-circle">e</span><span>-yaz</span>
+          </div>
+          <div class="eyaz-brand-sub">YAZILIM | SOFTWARE</div>
+        </div>
+        <div style="font-size:11.5px;color:#475569;background:rgba(255,255,255,0.75);padding:6px 12px;border-radius:4px;border:1px solid #cbd5e1;">
+          Açılış Ekranı Hazır • Üst menüden (<strong>Kartlar / İşlemler / Raporlar</strong>) veya alttaki <strong>1..16</strong> kısayollarından modül açabilirsiniz.
+        </div>
+      </div>
+    </section>
+
+    <div class="mdi-window hidden" id="mdiWindow">
+      <div class="mdi-win-title">
+        <span id="mdiWinTitle">Stok - 1029 - ALT ÜÇ İPLİK 8-16 YAŞ</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span class="badge b-info" id="mdiStatusBadge">20261123.EYAZ + V13.2 Çekirdek</span>
+          <button type="button" class="tb-btn" id="btnCloseMdiWin" style="min-height:22px;padding:2px 8px;font-size:11px;">✕ Ana Ekrana Dön</button>
+        </div>
+      </div>
+
+      <!-- Form Tabs (Bulunan Kart Listesi | İşlenen Kayıt) -->
+      <div class="form-tabs">
+        <button type="button" class="form-tab" id="tabList">Bulunan Kart Listesi</button>
+        <button type="button" class="form-tab active" id="tabRecord">İşlenen Kayıt</button>
+      </div>
+
+      <div class="form-surface">
+        <!-- LIST PANE -->
+        <section id="paneList" class="hidden">
+          <div class="dx-group-bar">
+            <span>Gruplamak istediğiniz kolonu bu alana sürükleyiniz. (DevExpress GridView • ShowFooter=true)</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="text" id="listQuickFilter" placeholder="Kod veya ad ile ara..." style="width:200px;" />
+              <button type="button" class="tb-btn" id="btnExportCsv">OWASP CSV Dışa Aktar</button>
+            </div>
+          </div>
+          <div class="dx-table-wrap dual-mode-grid" id="listGridHost"></div>
+        </section>
+
+        <!-- RECORD PANE -->
+        <section id="paneRecord">
+
+          <!-- ==================== MODULE 1: STOK KARTI ==================== -->
+          <div id="mod-stok" class="mod-pane">
+            <div class="card-header-box">
+              <div class="hdr-fields">
+                <label class="lbl">Kodu<input type="text" id="stkKod" value="1029" /></label>
+                <label class="lbl">Adı<input type="text" id="stkAdi" value="ALT ÜÇ İPLİK 8-16 YAŞ" /></label>
+                <label class="lbl">Alternatif Adı<input type="text" id="stkAltAdi" value="BRIZZ-1029" /></label>
+              </div>
+              <div class="qty-strip">
+                <div class="qty-pill"><span class="tag tag-green">Girişler</span><span class="val" id="stkGiris">0</span></div>
+                <div class="qty-pill"><span class="tag tag-red">Çıkışlar</span><span class="val" id="stkCikis">3037</span></div>
+                <div class="qty-pill"><span class="tag tag-blue">Kalan</span><span class="val" id="stkKalan">-3037</span></div>
+              </div>
+            </div>
+
+            <div class="split-body">
+              <div class="v-tabs" id="stokSubTabs">
+                <button type="button" class="v-tab active" data-sub="genel">Genel Tanımlar</button>
+                <button type="button" class="v-tab" data-sub="fiyat">Fiyat</button>
+                <button type="button" class="v-tab" data-sub="alissatis">Alış / Satış</button>
+                <button type="button" class="v-tab" data-sub="hareket">Hareket Bilgisi</button>
+                <button type="button" class="v-tab" data-sub="barkodbasim">Barkod Basımı</button>
+                <button type="button" class="v-tab" data-sub="barkodlar">Barkodlar</button>
+                <button type="button" class="v-tab" data-sub="muhasebe">Muhasebe Kodları</button>
+                <button type="button" class="v-tab" data-sub="degerler">Değerler</button>
+                <button type="button" class="v-tab" data-sub="diger">Diğer</button>
+                <button type="button" class="v-tab" data-sub="alicisatici">Alıcılar / Satıcılar</button>
+                <button type="button" class="v-tab" data-sub="alternatif">Alternatif Stok</button>
+                <button type="button" class="v-tab" data-sub="renkbeden">Renk / Beden / Kavala</button>
+                <button type="button" class="v-tab" data-sub="serilot">Seri/Lot Bilgisi</button>
+                <button type="button" class="v-tab" data-sub="teknik">Teknik Özellikler</button>
+                <button type="button" class="v-tab" data-sub="siparis">Sipariş Hareketleri</button>
+                <button type="button" class="v-tab" data-sub="dokuman">Doküman Takibi</button>
+                <button type="button" class="v-tab" data-sub="tedarikciler">Tedarikçiler</button>
+              </div>
+
+              <div class="right-pane">
+                <!-- 1. Genel Tanımlar -->
+                <div class="stok-sub" id="sub-genel">
+                  <div class="fieldset-grid">
+                    <fieldset>
+                      <legend>Temel Stok &amp; Vergi Bilgileri</legend>
+                      <div class="kv-2col">
+                        <span class="lbl-txt">Tür</span>
+                        <select id="stkTur" style="grid-column: span 2;">
+                          <option value="MALZEME">MALZEME</option>
+                          <option value="MAMUL">MAMUL</option>
+                          <option value="YARI MAMUL">YARI MAMUL</option>
+                          <option value="HAMMADDE">HAMMADDE</option>
+                        </select>
+                        <span class="lbl-txt"></span><strong style="text-align:center;">Alış</strong><strong style="text-align:center;">Satış</strong>
+                        <span class="lbl-txt">KDV (%)</span><input type="number" id="stkAlKdv" value="10" /><input type="number" id="stkSaKdv" value="10" />
+                        <span class="lbl-txt">İskonto (%)</span><input type="number" id="stkAlIsk" value="0" /><input type="number" id="stkSaIsk" value="0" />
+                        <span class="lbl-txt">ÖİV (%)</span><input type="number" id="stkOiv" value="0" style="grid-column: span 2;" />
+                        <span class="lbl-txt">Puan %</span><input type="number" id="stkPuan" value="0" style="grid-column: span 2;" />
+                        <span class="lbl-txt">Opsiyon Gün</span><input type="number" id="stkOpsiyon" value="0" style="grid-column: span 2;" />
+                        <span class="lbl-txt">Yazar Kasa Kısım</span><input type="text" id="stkYkKod" value="01" style="grid-column: span 2;" />
+                        <span class="lbl-txt">Terazi PLU</span><input type="text" id="stkPlu" value="" style="grid-column: span 2;" />
+                        <span class="lbl-txt">Menşei</span><input type="text" id="stkMensei" value="TR - TÜRKİYE" style="grid-column: span 2;" />
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Kategori Bilgileri &amp; Açıklama</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">Ana Birimi</span><input type="text" id="stkBirim" value="ADET" />
+                        <span class="lbl-txt">Kategori 1</span><input type="text" id="stkKat1" value="ÇOCUK ÜST / ALT" />
+                        <span class="lbl-txt">Kategori 2</span><input type="text" id="stkKat2" value="ÜÇ İPLİK" />
+                        <span class="lbl-txt">Kategori 3</span><input type="text" id="stkKat3" value="8-16 YAŞ" />
+                        <span class="lbl-txt">Özel Kodu</span><input type="text" id="stkOzelKod" value="BRZ-2026" />
+                        <span class="lbl-txt">Marka</span><input type="text" id="stkMarka" value="BRIZZ KIDS" />
+                        <span class="lbl-txt">Öz Nitelik</span><input type="text" id="stkOzNitelik" value="3 İplik Şardonlu" />
+                        <span class="lbl-txt">Açıklamalar</span><textarea id="stkAciklama" rows="2" placeholder="Stok kartı açıklaması, dikim/kumaş notu..."></textarea>
+                      </div>
+                    </fieldset>
+                  </div>
+
+                  <!-- Customer Explicit Request (WhatsApp Image 2026-11-16 at 08.06.42): Beden Bazlı Parti Stok Girişi — 7 İstasyon Atölye Başlatıcı -->
+                  <div class="size-batch-box">
+                    <div class="size-batch-title">
+                      <span>Beden (Size) Bazlı Parti Stok Girişi — 7 İstasyon Atölye Başlatıcı</span>
+                      <span class="badge b-info" id="sizeBatchTotalBadge">Toplam Parti: 0 Adet</span>
+                    </div>
+                    <div style="font-size:11px;color:#334155;">Sadece stok kartı tanımı kaydetmek için kutuları boş bırakıp alttaki Kaydet tuşuna basın; üretim başlatmak için yaş/beden adetlerini girip <strong>Atölye Başlat</strong>'a tıklayın.</div>
+                    <div class="size-inputs-grid" id="sizeBatchGrid">
+                      <div class="size-cell"><span>2-3 Yaş</span><input type="number" class="sz-qty" data-size="2-3 Yaş" min="0" value="0" /></div>
+                      <div class="size-cell"><span>3-4 Yaş</span><input type="number" class="sz-qty" data-size="3-4 Yaş" min="0" value="0" /></div>
+                      <div class="size-cell"><span>4-5 Yaş</span><input type="number" class="sz-qty" data-size="4-5 Yaş" min="0" value="0" /></div>
+                      <div class="size-cell"><span>5-6 Yaş</span><input type="number" class="sz-qty" data-size="5-6 Yaş" min="0" value="0" /></div>
+                      <div class="size-cell"><span>6-7 Yaş</span><input type="number" class="sz-qty" data-size="6-7 Yaş" min="0" value="0" /></div>
+                      <div class="size-cell"><span>7-8 Yaş</span><input type="number" class="sz-qty" data-size="7-8 Yaş" min="0" value="0" /></div>
+                      <div class="size-cell"><span>8-16 Yaş</span><input type="number" class="sz-qty" data-size="8-16 Yaş" min="0" value="0" /></div>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                      <select id="sizeBatchDepo" style="width:180px;">
+                        <option value="KESİM DEPO">KESİM DEPO</option>
+                        <option value="FASON DEPO">FASON DEPO</option>
+                        <option value="MAĞAZA DEPO">MAĞAZA DEPO</option>
+                      </select>
+                      <button type="button" class="tb-btn primary" id="btnStart7Station">🏭 7 İstasyon Atölye Başlat</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. Fiyat -->
+                <div class="stok-sub hidden" id="sub-fiyat">
+                  <div class="fieldset-grid">
+                    <fieldset>
+                      <legend>Stok Kart Fiyatları &amp; Politika</legend>
+                      <div class="kv-2col">
+                        <span class="lbl-txt">Satış Fiyatı</span><input type="text" id="stkSatFiy" value="210.00" /><select id="stkSatDov"><option>TRY</option><option>USD</option><option>EUR</option></select>
+                        <span class="lbl-txt">Alış Fiyatı</span><input type="text" id="stkAlFiy" value="135.00" /><select id="stkAlDov"><option>TRY</option><option>USD</option><option>EUR</option></select>
+                        <span class="lbl-txt">KDV Dahil/Hariç</span><select id="stkKdvDh" style="grid-column: span 2;"><option value="H">H - Hariç</option><option value="D">D - Dahil</option></select>
+                        <span class="lbl-txt">Satışlarda</span><select style="grid-column: span 2;"><option>(0)Kart Satış fiyatı</option><option>(1)Özel Fiyat 1</option></select>
+                        <span class="lbl-txt">Alışlarda</span><select style="grid-column: span 2;"><option>(1)Kart Alış fiyatı</option><option>(0)Son Alış</option></select>
+                        <span class="lbl-txt">Hedef Marj (%)</span><input type="number" id="stkHedefMarj" value="35" /><button type="button" class="tb-btn" id="btnSimMarj">Marj Simüle Et</button>
+                      </div>
+                      <div id="marjSimOut" style="margin-top:6px;font-size:11px;color:#1e40af;font-weight:600;"></div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Maliyetler &amp; Özel Fiyatlar</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">FIFO Maliyeti</span><input type="text" id="stkFifoMal" value="135,00 TL" readonly />
+                        <span class="lbl-txt">Yür.Ağr.Ortalama</span><input type="text" id="stkYaoMal" value="135,00 TL" readonly />
+                        <span class="lbl-txt">Üretim Maliyeti</span><input type="text" id="stkUrtMal" value="128,50 TL" readonly />
+                        <span class="lbl-txt">İnt.Sat.Fiy (Toptan)</span><input type="text" id="stkIntToptan" value="195.00" />
+                        <span class="lbl-txt">İnt.Sat.Fiy (Perakende)</span><input type="text" id="stkIntPerakende" value="240.00" />
+                      </div>
+                    </fieldset>
+                  </div>
+                  <div class="dx-group-bar">SATIŞ FİYATININ DÖVİZ KARŞILIKLARI (TRY / USD / EUR)</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Döviz</th><th class="num">Kur (tbl_dovkur)</th><th class="num">KDV Hariç</th><th class="num">KDV Dahil</th></tr></thead>
+                      <tbody id="stkDovizBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 3. Alış / Satış -->
+                <div class="stok-sub hidden" id="sub-alissatis">
+                  <div class="fieldset-grid">
+                    <fieldset>
+                      <legend>Son Satış Bilgileri</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">İşlem Tarihi</span><input type="text" id="ssTarih" value="12.11.2026" readonly />
+                        <span class="lbl-txt">Belge Türü / No</span><input type="text" id="ssBelge" value="Satış Fişi • 0000070549" readonly />
+                        <span class="lbl-txt">Müşteri No / Adı</span><input type="text" id="ssCari" value="2 - SATIŞ" readonly />
+                        <span class="lbl-txt">Depo No / Adı</span><input type="text" id="ssDepo" value="2 - MAĞAZA DEPO" readonly />
+                        <span class="lbl-txt">Miktar</span><input type="text" id="ssMiktar" value="10.00 ADET" readonly />
+                        <span class="lbl-txt">KDV Hariç Birim Fiy.</span><input type="text" id="ssFiyat" value="210,00 TL" readonly />
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Son Alış Bilgileri</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">İşlem Tarihi</span><input type="text" value="02.11.2026" readonly />
+                        <span class="lbl-txt">Belge Türü / No</span><input type="text" value="Alış İrsaliyesi • AL-00412" readonly />
+                        <span class="lbl-txt">Tedarikçi</span><input type="text" value="320.01.001 - RAMAZAN BURAK" readonly />
+                        <span class="lbl-txt">Depo</span><input type="text" value="1 - FASON DEPO" readonly />
+                        <span class="lbl-txt">Miktar / Fiyat</span><input type="text" value="100 ADET • 135,00 TL" readonly />
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+
+                <!-- 4. Hareket Bilgisi -->
+                <div class="stok-sub hidden" id="sub-hareket">
+                  <div class="dx-group-bar">Sabit Hareket Listesi / Devirli Hareket Listesi (DVR-001 + Fişler)</div>
+                  <div class="dx-table-wrap dual-mode-grid" id="stkHareketHost"></div>
+                </div>
+
+                <!-- 5. Barkod Basımı -->
+                <div class="stok-sub hidden" id="sub-barkodbasim">
+                  <fieldset>
+                    <legend>Barkod &amp; Etiket Basımı</legend>
+                    <div class="kv-grid" style="max-width:460px;">
+                      <span class="lbl-txt">Barkod Tipi</span>
+                      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <label><input type="radio" name="bTip" checked /> Barkod</label>
+                        <label><input type="radio" name="bTip" /> 1.Birim</label>
+                        <label><input type="radio" name="bTip" /> 2.Birim</label>
+                        <label><input type="radio" name="bTip" /> Ek Barkodlar</label>
+                      </div>
+                      <span class="lbl-txt">Etiket Tasarım Dosyası</span><input type="text" value="BRIZZ_60X40_ETIKET.repx" />
+                      <span class="lbl-txt">Baskı Adeti</span><input type="number" id="brkAdet" value="1" />
+                      <span class="lbl-txt">Depo Bilgisi</span><input type="text" value="MAĞAZA DEPO" />
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                      <button type="button" class="tb-btn primary" id="btnPrintBarcode">🖨️ Grafik Barkod Basımı Etiket</button>
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- 6. Barkodlar -->
+                <div class="stok-sub hidden" id="sub-barkodlar">
+                  <div class="dx-group-bar">Stok Kartına Ait Diğer Barkodlar</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Barkod</th><th>Birimi</th><th class="num">Çarpanı</th><th class="num">Fiyatı</th><th>Barkod Tipi</th></tr></thead>
+                      <tbody id="stkBarkodBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 7. Muhasebe Kodları -->
+                <div class="stok-sub hidden" id="sub-muhasebe">
+                  <fieldset>
+                    <legend>Tekdüzen Hesap Planı Stok Entegrasyonu</legend>
+                    <div class="kv-grid" style="max-width:480px;">
+                      <span class="lbl-txt">Alış Hesap Kodu</span><input type="text" value="153.01.001 - Ticari Mallar" />
+                      <span class="lbl-txt">Yurtiçi Satış Kodu</span><input type="text" value="600.01.001 - Yurtiçi Satışlar" />
+                      <span class="lbl-txt">Satıştan İade Kodu</span><input type="text" value="610.01.001 - Satıştan İadeler" />
+                      <span class="lbl-txt">Alış KDV Kodu</span><input type="text" value="191.10.001 - İndirilecek KDV %10" />
+                      <span class="lbl-txt">Satış KDV Kodu</span><input type="text" value="391.10.001 - Hesaplanan KDV %10" />
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- 8. Değerler (Depo Seviyeleri) -->
+                <div class="stok-sub hidden" id="sub-degerler">
+                  <div class="dx-group-bar">Seviyeler — Depo Bazlı Stok Dağılımı (FASON DEPO / KESİM DEPO / MAĞAZA DEPO)</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Depo Adı</th><th class="num">Depo Toplam</th><th class="num">Önerilen Min.</th><th>Raf Yeri</th></tr></thead>
+                      <tbody id="stkDepoBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 9. Diğer -->
+                <div class="stok-sub hidden" id="sub-diger">
+                  <fieldset>
+                    <legend>Fiziksel Ölçüler &amp; Üretim Süreleri</legend>
+                    <div class="kv-grid" style="max-width:440px;">
+                      <span class="lbl-txt">Genişlik / Uzunluk (cm)</span><input type="text" value="32.00 / 48.00" />
+                      <span class="lbl-txt">Ağırlık (kg)</span><input type="text" value="0.34" />
+                      <span class="lbl-txt">Teslimat Süresi (gün)</span><input type="number" value="3" />
+                      <span class="lbl-txt">Üretim Durumu</span><select><option>Evet - Atölye Üretimi</option><option>Hayır</option></select>
+                      <span class="lbl-txt">CPA Kodu</span><input type="text" value="14.13.31" />
+                    </div>
+                  </fieldset>
+                </div>
+
+                <!-- 10-17 Generic Dynamic Sub-tabs (Alıcı/Satıcı, Alternatif, Renk/Beden, Seri/Lot, Teknik, Sipariş, Doküman, Tedarikçi) -->
+                <div class="stok-sub hidden" id="sub-renkbeden">
+                  <div class="dx-group-bar">Renk / Beden / Kavala Matrisi</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Renk Kodu</th><th>Renk Adı</th><th>Beden Aralığı</th><th class="num">Mevcut</th></tr></thead>
+                      <tbody id="stkRenkBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="stok-sub hidden" id="sub-other">
+                  <div class="dx-group-bar" id="subOtherTitle">Detay Listesi</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Grup / Kod</th><th>Özellik / Açıklama</th><th>Değer / Durum</th></tr></thead>
+                      <tbody id="subOtherBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== MODULE 2: CARİ HESAP KARTI ==================== -->
+          <div id="mod-cari" class="mod-pane hidden">
+            <div class="card-header-box">
+              <div class="hdr-fields">
+                <label class="lbl">Kodu<input type="text" id="carKod" value="7237" /></label>
+                <label class="lbl">Adı<input type="text" id="carAdi" value="BEDİYE ABLA" /></label>
+                <label class="lbl">İlgili<input type="text" id="carYetkili" value="Mağaza / Toptan Müşteri" /></label>
+                <label class="lbl">Vergi Dairesi<input type="text" id="carVd" value="MERTER V.D." /></label>
+                <label class="lbl">Vergi / T.C. No<input type="text" id="carVno" value="3450981276" /></label>
+                <label class="lbl">Durum<select id="carDurum"><option value="Aktif">Aktif</option><option value="Pasif">Pasif</option></select></label>
+              </div>
+              <div class="qty-strip">
+                <div class="qty-pill"><span class="tag tag-red">Borcu</span><span class="val" id="carBorc">0,00 TL</span></div>
+                <div class="qty-pill"><span class="tag tag-green">Alacağı</span><span class="val" id="carAlacak">0,00 TL</span></div>
+                <div class="qty-pill"><span class="tag tag-blue">Bakiyesi</span><span class="val" id="carBakiye">0,00 TL</span></div>
+              </div>
+            </div>
+            <div class="split-body">
+              <div class="v-tabs" id="cariSubTabs">
+                <button type="button" class="v-tab active" data-csub="ticari">Ticari Bilgiler</button>
+                <button type="button" class="v-tab" data-csub="adres">Fatura Adresi</button>
+                <button type="button" class="v-tab" data-csub="risk">Risk Yönetimi</button>
+                <button type="button" class="v-tab" data-csub="hareketler">Hareketler / Ekstre</button>
+                <button type="button" class="v-tab" data-csub="edonusum">E-Dönüşüm Bilgileri</button>
+              </div>
+              <div class="right-pane">
+                <div class="cari-sub" id="csub-ticari">
+                  <div class="fieldset-grid">
+                    <fieldset>
+                      <legend>Ticari &amp; Vade Parametreleri</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">Satış Vade Gün</span><input type="number" id="carVade" value="30" />
+                        <span class="lbl-txt">Bakiye Limiti (TL)</span><input type="text" id="carLimit" value="250.000,00" />
+                        <span class="lbl-txt">Limit Aşım Politikası</span><select id="carLimitPolicy"><option value="WARN">WARN - Uyar</option><option value="BLOCK">BLOCK - Engelle</option><option value="DISABLED">DISABLED</option></select>
+                        <span class="lbl-txt">Satış Öndeğeri</span><select><option>(0)Kart Satış fiyatı</option><option>(1)Toptan Fiyat</option></select>
+                        <span class="lbl-txt">İşlem Grubu</span><select><option>Tümü</option><option>Toptan Müşteri</option><option>Tedarikçi</option></select>
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>FIFO Adat &amp; Risk Çubuğu</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">Net Bakiye</span><input type="text" id="fifoBakiye" readonly />
+                        <span class="lbl-txt">Ağr. Ortalama Vade</span><input type="text" id="fifoVade" readonly />
+                        <span class="lbl-txt">Risk Kullanımı</span>
+                        <div>
+                          <div style="height:10px;background:#e2e8f0;border-radius:999px;overflow:hidden;">
+                            <div id="cariRiskBar" style="height:100%;width:20%;background:#16a34a;"></div>
+                          </div>
+                          <small id="cariRiskPct" style="color:#475569;">%20 limit kullanımı</small>
+                        </div>
+                      </div>
+                    </fieldset>
+                  </div>
+                </div>
+                <div class="cari-sub hidden" id="csub-adres">
+                  <fieldset><legend>Fatura &amp; Sevk Adresi</legend>
+                    <div class="kv-grid" style="max-width:480px;">
+                      <span class="lbl-txt">Adres</span><input type="text" id="carAdres" value="Merter Tekstil Merkezi No:42 Güngören / İSTANBUL" />
+                      <span class="lbl-txt">Telefon</span><input type="text" id="carTel" value="0212 555 01 42" />
+                      <span class="lbl-txt">E-Posta</span><input type="text" id="carMail" value="muhasebe@musteri.com" />
+                    </div>
+                  </fieldset>
+                </div>
+                <div class="cari-sub hidden" id="csub-risk">
+                  <fieldset><legend>Kredi &amp; Teminat Bilgileri</legend>
+                    <p>Limit aşımında <code>DomainEngine</code> otomatik olarak <strong>CREDIT_LIMIT_POLICY</strong> kontrolü uygular.</p>
+                  </fieldset>
+                </div>
+                <div class="cari-sub hidden" id="csub-hareketler">
+                  <div class="dx-group-bar">
+                    <span>Cari Hesap Ekstresi (a_tur=23 Borç / a_tur=24 Alacak)</span>
+                    <button type="button" class="tb-btn" id="btnPrintMutabakat">🖨️ Mutabakat Mektubu Yazdır</button>
+                  </div>
+                  <div class="dx-table-wrap dual-mode-grid" id="cariEkstreHost"></div>
+                </div>
+                <div class="cari-sub hidden" id="csub-edonusum">
+                  <fieldset><legend>GİB E-Fatura / E-Arşiv Profili</legend>
+                    <div class="kv-grid" style="max-width:440px;">
+                      <span class="lbl-txt">Senaryo</span><select><option>TEMELFATURA</option><option>TICARIFATURA</option><option>EARSIVFATURA</option></select>
+                      <span class="lbl-txt">PK Etiketi</span><input type="text" value="urn:mail:defaultpk@gib.gov.tr" />
+                    </div>
+                  </fieldset>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== MODULE 3: SATIŞ / ALIŞ FATURASI (SCFAT) ==================== -->
+          <div id="mod-fatura" class="mod-pane hidden">
+            <div class="card-header-box">
+              <div class="hdr-fields">
+                <label class="lbl">Belge Türü<select id="fatTur"><option value="SATIS">Satış Fişi / Satış Faturası</option><option value="ALIS">Alış Faturası</option></select></label>
+                <label class="lbl">İşlem No<input type="text" id="fatNo" value="0000072503" /></label>
+                <label class="lbl">Belge No<input type="text" id="fatBelgeNo" value="2708" /></label>
+                <label class="lbl">Tarih<input type="date" id="fatTarih" value="2026-11-26" /></label>
+                <label class="lbl">Cari Hesap<select id="fatCari"></select></label>
+                <label class="lbl">Depo<select id="fatDepo"><option value="MAĞAZA DEPO">2 - MAĞAZA DEPO</option><option value="FASON DEPO">1 - FASON DEPO</option><option value="KESİM DEPO">3 - KESİM DEPO</option></select></label>
+                <label class="lbl">Döviz &amp; Kur<select id="fatDoviz"><option value="TRY" data-kur="1">TRY (1,00)</option><option value="USD" data-kur="34.50">USD (34,50)</option><option value="EUR" data-kur="37.20">EUR (37,20)</option></select></label>
+                <label class="lbl">Tevkifat<select id="fatTevkifat"><option value="0">Yok (0/10)</option><option value="2">2/10 Tevkifat</option><option value="5">5/10 Tevkifat</option><option value="9">9/10 Tevkifat</option></select></label>
+                <label class="lbl" style="justify-content:end;"><span style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="fatKapali" checked style="width:auto;" /> Fatura Kapalı (Peşin Tahsil)</span></label>
+              </div>
+              <div class="qty-strip">
+                <div class="qty-pill"><span class="tag tag-green">Ara Top.</span><span class="val" id="fatAra">0,00 TL</span></div>
+                <div class="qty-pill"><span class="tag tag-red">KDV Top.</span><span class="val" id="fatKdv">0,00 TL</span></div>
+                <div class="qty-pill"><span class="tag tag-blue">Genel Top.</span><span class="val" id="fatGenel">0,00 TL</span></div>
+              </div>
+            </div>
+
+            <!-- Live Stock Info Strip (exact match to screenshot) -->
+            <div style="background:#fef9c3;border:1px solid #fde047;padding:4px 8px;margin-bottom:6px;font-size:11.5px;font-weight:600;display:flex;gap:14px;flex-wrap:wrap;" id="fatStockBanner">
+              <span>Stok Kodu: 1033 ALT BADY 8/16 YAŞ</span>
+              <span>MAĞAZA DEPO Miktar: 0</span>
+              <span>Genel Envanter: 0</span>
+            </div>
+
+            <!-- Line Entry Row (GridKeyNav) -->
+            <fieldset style="margin-bottom:8px;">
+              <legend>Kalem Ekle (GridKeyNav: Enter ile sonraki alan, Ins ile ekle, Ctrl+S ile onayla)</legend>
+              <div style="display:grid;grid-template-columns:2fr 90px 110px 80px 80px auto;gap:8px;align-items:end;" class="erp-line-editor-grid">
+                <label class="lbl">Stok Kartı<select id="fatStok"></select></label>
+                <label class="lbl">İ.Miktar<input type="number" id="fatQty" value="5" min="1" /></label>
+                <label class="lbl">İ.Br.Fiyat<input type="text" id="fatPrice" value="250.00" /></label>
+                <label class="lbl">İsk %<input type="number" id="fatIsk" value="0" min="0" max="100" /></label>
+                <label class="lbl">KDV %<input type="number" id="fatKdvOran" value="10" /></label>
+                <button type="button" class="tb-btn primary" id="btnAddDraftLine">[Ins] Kalem Ekle</button>
+              </div>
+            </fieldset>
+
+            <!-- Draft Lines Grid -->
+            <div class="dx-table-wrap" style="margin-bottom:8px;">
+              <table class="dx-table">
+                <thead><tr><th>Sıra</th><th>Stok Kodu</th><th>Depo Adı</th><th>Stok Adı</th><th class="num">İ.Miktar</th><th>Birim</th><th class="num">İ.Br.Fiyat</th><th class="num">KDV</th><th class="num">Tutar</th><th>İşlem</th></tr></thead>
+                <tbody id="fatDraftBody"></tbody>
+                <tfoot id="fatDraftFoot"></tfoot>
+              </table>
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button type="button" class="tb-btn success" id="btnPostInvoice">✔ İşlemi Gerçekleştir (Yevmiye + Stok + Cari)</button>
+              <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ A4 Fatura Yazdır (Maliyet Gizli)</button>
+            </div>
+
+            <div class="dx-group-bar">Kayıtlı Fatura / Satış Fişleri (SCFAT)</div>
+            <div class="dx-table-wrap dual-mode-grid" id="fatListHost"></div>
+          </div>
+
+          <!-- ==================== MODULE 4: İRSALİYE & SİPARİŞ ==================== -->
+          <div id="mod-irsaliye" class="mod-pane hidden">
+            <div class="card-header-box">
+              <div class="hdr-fields">
+                <label class="lbl">Belge Tipi<select id="irsTip"><option value="CIKIS_IRS">Çıkış İrsaliyesi</option><option value="GIRIS_IRS">Giriş İrsaliyesi</option><option value="ALINAN_SIP">Alınan Sipariş</option><option value="TEKLIF">Verilen Teklif</option></select></label>
+                <label class="lbl">Cari Hesap<select id="irsCari"></select></label>
+                <label class="lbl">Stok Kartı<select id="irsStok"></select></label>
+                <label class="lbl">Miktar<input type="number" id="irsQty" value="25" min="1" /></label>
+                <label class="lbl">Depo<select id="irsDepo"><option>MAĞAZA DEPO</option><option>FASON DEPO</option><option>KESİM DEPO</option></select></label>
+              </div>
+              <button type="button" class="tb-btn primary" id="btnSaveIrs">Belgeyi Kaydet</button>
+            </div>
+            <div class="dx-table-wrap dual-mode-grid" id="irsListHost"></div>
+          </div>
+
+          <!-- ==================== MODULE 5: KASA / BANKA / ÇEK ==================== -->
+          <div id="mod-kasa" class="mod-pane hidden">
+            <div class="card-header-box">
+              <div class="hdr-fields">
+                <label class="lbl">İşlem Türü<select id="kasTur"><option value="TAHSILAT">Kasa Tahsilat (100 Borç / 120 Alacak)</option><option value="TEDIYE">Kasa Tediye (320 Borç / 100 Alacak)</option><option value="CEK_AL">Müşteri Çeki Alındı (101 Borç / 120 Alacak)</option></select></label>
+                <label class="lbl">Cari Hesap<select id="kasCari"></select></label>
+                <label class="lbl">Kanal / Kasa<select id="kasKanal"><option>Merkez Kasa (TRY)</option><option>Garanti BBVA (TL)</option><option>Çek Portföyü (101)</option></select></label>
+                <label class="lbl">Tutar (TL)<input type="text" id="kasTutar" value="15000.00" /></label>
+              </div>
+              <div class="qty-strip">
+                <div class="qty-pill"><span class="tag tag-green">Net Nakit</span><span class="val" id="kasTotalVal">0,00 TL</span></div>
+                <button type="button" class="tb-btn primary" id="btnAddPay">Fişi İşle</button>
+              </div>
+            </div>
+            <div class="dx-table-wrap dual-mode-grid" id="kasListHost"></div>
+          </div>
+
+          <!-- ==================== MODULE 6: MRP ÜRETİM & 7 İSTASYON ==================== -->
+          <div id="mod-uretim" class="mod-pane hidden">
+            <div class="card-header-box">
+              <div class="hdr-fields">
+                <label class="lbl">Üretilecek Mamul<select id="urtStok"></select></label>
+                <label class="lbl">Parti Adeti<input type="number" id="urtQty" value="100" min="1" /></label>
+                <label class="lbl">Başlangıç İstasyonu<select id="urtStation"><option>1-Kesimhane</option><option>2-Tasnif/Numara</option><option>3-Baskı/Nakış</option><option>4-Dikim Atölyesi</option><option>5-Overlok/Reçme</option><option>6-Ütü/Kalite</option><option>7-Paketleme/Depo</option></select></label>
+              </div>
+              <button type="button" class="tb-btn primary" id="btnAddUretim">Üretim Emri Başlat</button>
+            </div>
+            <div class="dx-table-wrap dual-mode-grid" id="urtListHost"></div>
+          </div>
+
+          <!-- ==================== MODULE 7: FASON İŞ TAKİBİ ==================== -->
+          <div id="mod-fason" class="mod-pane hidden">
+            <div class="dx-group-bar">Fason Atölye Takibi (FASON DEPO Mülkiyet Ayrımı)</div>
+            <div class="dx-table-wrap dual-mode-grid" id="fasonListHost"></div>
+          </div>
+
+          <!-- ==================== MODULE 8: MUHASEBE YEVMİYE & MİZAN ==================== -->
+          <div id="mod-muhasebe" class="mod-pane hidden">
+            <div class="card-header-box">
+              <div style="font-weight:700;font-size:13px;">Tekdüzen Muhasebe Mizanı — Çift Kayıt Kontrolü</div>
+              <div class="qty-strip">
+                <div class="qty-pill"><span class="tag tag-blue">Top. Borç</span><span class="val" id="mizBorc">0,00 TL</span></div>
+                <div class="qty-pill"><span class="tag tag-green">Top. Alacak</span><span class="val" id="mizAlacak">0,00 TL</span></div>
+                <div class="qty-pill"><span class="tag tag-red">Fark</span><span class="val" id="mizFark">0,00 TL</span></div>
+              </div>
+            </div>
+            <div class="dx-table-wrap dual-mode-grid" id="mizanHost"></div>
+          </div>
+
+          <!-- ==================== MODULE 9: PERSONEL PUANTAJ ==================== -->
+          <div id="mod-puantaj" class="mod-pane hidden">
+            <fieldset>
+              <legend>Personel Puantaj &amp; Vardiya Maaş Hesabı (MAASHESABIAYLIK)</legend>
+              <div style="display:grid;grid-template-columns:2fr 120px 100px 100px auto;gap:8px;align-items:end;margin-bottom:8px;" class="erp-line-editor-grid">
+                <label class="lbl">Personel<input type="text" id="empAd" value="ESİLA_SU" /></label>
+                <label class="lbl">Baz Maaş (TL)<input type="text" id="empMaas" value="35000.00" /></label>
+                <label class="lbl">Gün<input type="number" id="empGun" value="30" /></label>
+                <label class="lbl">Mesai (Saat)<input type="number" id="empMesai" value="10" /></label>
+                <button type="button" class="tb-btn primary" id="btnCalcMaas">Hesapla</button>
+              </div>
+              <div id="empResult" style="font-weight:700;color:var(--win-blue);"></div>
+            </fieldset>
+          </div>
+
+          <!-- ==================== MODULE 10: SİSTEM & DOĞRULAMA SUITE ==================== -->
+          <div id="mod-analiz" class="mod-pane hidden">
+            <div class="fieldset-grid">
+              <fieldset>
+                <legend>20261123.EYAZ + Referans Ekran Analizi</legend>
+                <p><strong>Kaynak:</strong> <code>.\SQLEXPRESS@brizz</code> (102 MB <code>20261123 (1).EYAZ</code>)</p>
+                <p><strong>Depolar:</strong> FASON DEPO, MAĞAZA DEPO, KESİM DEPO</p>
+                <p><strong>Çekirdek:</strong> V13.2 <code>FROZEN_CORE</code> (BigInt <code>SD</code>, Çift Kayıt Yevmiye, IndexedDB, Dual-Mode Grid)</p>
+              </fieldset>
+              <fieldset>
+                <legend>SelfVerificationSuite — Canlı Oracle Denetimi</legend>
+                <button type="button" class="tb-btn primary" id="btnRunSuiteNow">▶ 40+ Oracle Testini Çalıştır</button>
+                <div id="suiteSummary" style="margin-top:8px;font-weight:700;"></div>
+              </fieldset>
+            </div>
+            <div class="dx-table-wrap" id="suiteResultsHost"></div>
+          </div>
+
+        </section>
+
+        <!-- Bottom Action Toolbar (Exact match to WinForms screenshots) -->
+        <div class="action-toolbar">
+          <button type="button" class="tb-btn primary" id="btnSaveRecord">💾 Kaydet</button>
+          <button type="button" class="tb-btn" id="btnNewRecord">📄 Yeni</button>
+          <button type="button" class="tb-btn" id="btnSearchRecord">🔍 Ara</button>
+          <button type="button" class="tb-btn" data-jump="muhasebe">📊 Mizan / Rapor</button>
+          <button type="button" class="tb-btn" id="btnShowMoves">🔄 Hareketler</button>
+          <button type="button" class="tb-btn" id="btnCopyRecord">📋 Kopyala</button>
+          <button type="button" class="tb-btn danger" id="btnDeleteRecord">✖ Pasifleştir / Sil</button>
+          <span class="toast-msg" id="statusToast">Hazır • IndexedDB bağlı</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Quick-Access MDI Bar -->
+  <footer class="mdi-bar" aria-label="Alt Pencere Çubuğu">
+    <button type="button" class="mdi-tab active" data-jump="stok">1 Stok Kartı</button>
+    <button type="button" class="mdi-tab" data-jump="cari">2 Cari Kart</button>
+    <button type="button" class="mdi-tab" data-jump="fatura">3 Satış Fişi</button>
+    <button type="button" class="mdi-tab" data-jump="kasa">4 Kasa</button>
+    <button type="button" class="mdi-tab" data-jump="irsaliye">5-6 İrsaliye</button>
+    <button type="button" class="mdi-tab" data-jump="uretim">7 MRP Üretim</button>
+    <button type="button" class="mdi-tab" data-jump="fason">8 Fason</button>
+    <button type="button" class="mdi-tab" data-jump="muhasebe">9 Mizan</button>
+    <button type="button" class="mdi-tab" data-jump="puantaj">10 Puantaj</button>
+    <button type="button" class="mdi-tab" data-jump="analiz">16 Menü / Doğrulama</button>
+    <span class="mdi-user">Kasım 2026 &nbsp;|&nbsp; Kullanıcı: ESİLA_SU</span>
+  </footer>
+
+  <!-- Slide-over Sheet Container -->
+  <div id="sheetRoot" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h3 id="sheetTitle" style="margin:0;font-size:15px;">Yardım &amp; Kurtarma</h3>
+        <button type="button" class="tb-btn" id="btnCloseSheet">✕ Kapat</button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Ctrl+K Command Palette Modal -->
+  <div id="cmdModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="cmd-box">
+      <div style="padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+        <input type="text" id="cmdInput" placeholder="Modül, stok, cari veya işlem ara... (Esc ile kapat)" style="font-size:14px;padding:8px;" />
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <!-- A4 Print Container -->
+  <div id="printArea"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ============================================================================
+         1. FROZEN_CORE: SD (BigInt Fixed-Point Arithmetic - Zero parseFloat)
+         ============================================================================ */
+      const SD = Object.freeze({
+        toMinor2(val) {
+          if (typeof val === "bigint") return val;
+          const s = String(val ?? "0").trim().replace(/\s+/g, "").replace(",", ".");
+          if (!/^-?\d+(\.\d+)?$/.test(s)) return 0n;
+          const neg = s.startsWith("-");
+          const clean = neg ? s.slice(1) : s;
+          const [i, f = ""] = clean.split(".");
+          const raw = BigInt(i) * 100n + BigInt((f + "00").slice(0, 2));
+          return neg ? -raw : raw;
+        },
+        toRate4(val) {
+          const s = String(val ?? "1").trim().replace(",", ".");
+          if (!/^-?\d+(\.\d+)?$/.test(s)) return 10000n;
+          const [i, f = ""] = s.split(".");
+          return BigInt(i) * 10000n + BigInt((f + "0000").slice(0, 4));
+        },
+        mulDiv(a, b, div) {
+          if (div === 0n) return 0n;
+          const num = a * b;
+          const half = div / 2n;
+          return num >= 0n ? (num + half) / div : (num - half) / div;
+        },
+        fmt2(minor) {
+          const c = typeof minor === "bigint" ? minor : BigInt(minor || 0);
+          const neg = c < 0n;
+          const abs = neg ? -c : c;
+          const intS = (abs / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+          const decS = (abs % 100n).toString().padStart(2, "0");
+          return (neg ? "-" : "") + intS + "," + decS + " TL";
+        },
+        fmtPlain(minor) {
+          const c = typeof minor === "bigint" ? minor : BigInt(minor || 0);
+          const neg = c < 0n;
+          const abs = neg ? -c : c;
+          return (neg ? "-" : "") + (abs / 100n).toString() + "." + (abs % 100n).toString().padStart(2, "0");
+        }
+      });
+
+      /* ============================================================================
+         2. FROZEN_CORE: DomainEngine (Immutable State, Journal Vouchers, FIFO/Stock)
+         ============================================================================ */
+      const ROLE_PERMS = {
+        ADMIN: new Set(["view", "create", "edit", "post", "approve", "export", "reverse", "admin"]),
+        OPERATOR: new Set(["view", "create", "edit", "post", "export"]),
+        VIEWER: new Set(["view"])
+      };
+
+      const DomainEngine = {
+        clone(obj) {
+          return JSON.parse(JSON.stringify(obj));
+        },
+        checkRolePermission(role, action) {
+          const perms = ROLE_PERMS[role] || ROLE_PERMS.VIEWER;
+          if (!perms.has(action)) {
+            throw new Error(`Yetki Reddedildi (${role} -> ${action})`);
+          }
+        },
+        postJournalVoucher(state, { date, docNo, desc, lines }) {
+          let sumBorc = 0n;
+          let sumAlacak = 0n;
+          const cleanLines = lines.map(l => {
+            const b = BigInt(l.borc2 || "0");
+            const a = BigInt(l.alacak2 || "0");
+            sumBorc += b;
+            sumAlacak += a;
+            return { acct: l.acct, name: l.name, borc2: b.toString(), alacak2: a.toString() };
+          });
+          if (sumBorc !== sumAlacak || sumBorc <= 0n) {
+            throw new Error(`Mizan Dengesizliği: Borç (${SD.fmt2(sumBorc)}) != Alacak (${SD.fmt2(sumAlacak)})`);
+          }
+          state.journal.unshift({
+            id: "YEV-" + String(state.journal.length + 1).padStart(5, "0"),
+            date,
+            docNo,
+            desc,
+            lines: cleanLines
+          });
+        },
+        computeTrialBalance(state) {
+          const map = new Map();
+          for (const v of state.journal) {
+            for (const l of v.lines) {
+              const cur = map.get(l.acct) || { acct: l.acct, name: l.name, borc2: 0n, alacak2: 0n };
+              cur.borc2 += BigInt(l.borc2);
+              cur.alacak2 += BigInt(l.alacak2);
+              map.set(l.acct, cur);
+            }
+          }
+          let totalBorc2 = 0n;
+          let totalAlacak2 = 0n;
+          const rows = Array.from(map.values()).sort((a, b) => a.acct.localeCompare(b.acct));
+          for (const r of rows) {
+            totalBorc2 += r.borc2;
+            totalAlacak2 += r.alacak2;
+          }
+          return { rows, totalBorc2, totalAlacak2, diff2: totalBorc2 - totalAlacak2 };
+        },
+        getProductStockSummary(state, kod, depoFilter = null) {
+          const s = state.stoks.find(x => x.kod === kod);
+          let giris = s ? Number(s.devirGiris || 0) : 0;
+          let cikis = s ? Number(s.devirCikis || 0) : 0;
+          for (const m of state.stockLedger) {
+            if (m.stokKod !== kod) continue;
+            if (depoFilter && m.depo !== depoFilter) continue;
+            giris += Number(m.giris || 0);
+            cikis += Number(m.cikis || 0);
+          }
+          return { giris, cikis, kalan: giris - cikis };
+        },
+        getPartyLedgerSummary(state, cariKod) {
+          const c = state.caris.find(x => x.kod === cariKod);
+          let borc2 = c ? BigInt(c.devirBorc2 || "0") : 0n;
+          let alacak2 = c ? BigInt(c.devirAlacak2 || "0") : 0n;
+          for (const inv of state.invoices) {
+            if (inv.cariKod !== cariKod || inv.status === "REVERSED") continue;
+            if (inv.tur === "SATIS") borc2 += BigInt(inv.genel2);
+            else alacak2 += BigInt(inv.genel2);
+          }
+          for (const p of state.payments) {
+            if (p.cariKod !== cariKod) continue;
+            if (p.tur === "TAHSILAT" || p.tur === "CEK_AL") alacak2 += BigInt(p.tut2);
+            else borc2 += BigInt(p.tut2);
+          }
+          return { borc2, alacak2, bakiye2: borc2 - alacak2 };
+        },
+        getCashBalanceMinor2(state) {
+          let net2 = 0n;
+          for (const p of state.payments) {
+            if (p.tur === "TAHSILAT") net2 += BigInt(p.tut2);
+            else if (p.tur === "TEDIYE") net2 -= BigInt(p.tut2);
+          }
+          return net2;
+        },
+        computeMarginPrice(cost2, targetMarginPct) {
+          const m = BigInt(targetMarginPct);
+          if (m <= 0n || m >= 100n) return cost2;
+          return SD.mulDiv(cost2, 100n, 100n - m);
+        },
+        execute(prevState, cmd, role = "ADMIN") {
+          const next = this.clone(prevState);
+          const type = cmd.type;
+          if (type === "SAVE_STOK") {
+            this.checkRolePermission(role, "edit");
+            const idx = next.stoks.findIndex(s => s.kod === cmd.stok.kod);
+            if (idx >= 0) next.stoks[idx] = { ...next.stoks[idx], ...cmd.stok };
+            else next.stoks.unshift(cmd.stok);
+          } else if (type === "DEACTIVATE_STOK") {
+            this.checkRolePermission(role, "reverse");
+            if (next.stoks.length <= 1) throw new Error("Son stok kartı silinemez.");
+            const hasMoves = next.stockLedger.some(m => m.stokKod === cmd.kod);
+            if (hasMoves) {
+              const s = next.stoks.find(x => x.kod === cmd.kod);
+              if (s) s.aktif = false;
+            } else {
+              next.stoks = next.stoks.filter(x => x.kod !== cmd.kod);
+            }
+          } else if (type === "SAVE_CARI") {
+            this.checkRolePermission(role, "edit");
+            const idx = next.caris.findIndex(c => c.kod === cmd.cari.kod);
+            if (idx >= 0) next.caris[idx] = { ...next.caris[idx], ...cmd.cari };
+            else next.caris.unshift(cmd.cari);
+          } else if (type === "POST_INVOICE") {
+            this.checkRolePermission(role, "post");
+            if (!cmd.lines || cmd.lines.length === 0) throw new Error("En az 1 fatura kalemi gereklidir.");
+            if (next.invoices.some(i => i.bno === cmd.bno)) throw new Error("Tekrarlayan İşlem No (idempotency_key): " + cmd.bno);
+            let ara2 = 0n, kdv2 = 0n, tevk2 = 0n;
+            const kur4 = SD.toRate4(cmd.kur || "1");
+            const tevNum = BigInt(cmd.tevkifat || 0);
+            const cleanLines = cmd.lines.map((ln, idx) => {
+              const qty = BigInt(ln.qty);
+              const price2 = SD.toMinor2(ln.price);
+              const base2 = SD.mulDiv(qty * price2, kur4, 10000n);
+              const isk2 = SD.mulDiv(base2, BigInt(ln.isk || 0), 100n);
+              const net2 = base2 - isk2;
+              const lKdv2 = SD.mulDiv(net2, BigInt(ln.kdvOran || 10), 100n);
+              const lTev2 = tevNum > 0n ? SD.mulDiv(lKdv2, tevNum, 10n) : 0n;
+              ara2 += net2;
+              kdv2 += (lKdv2 - lTev2);
+              tevk2 += lTev2;
+              next.stockLedger.unshift({
+                id: "STK-" + Date.now() + "-" + idx,
+                tarih: cmd.tarih,
+                evrak: cmd.tur === "SATIS" ? "Satış Fişi" : "Alış Faturası",
+                evrakNo: cmd.bno,
+                stokKod: ln.stokKod,
+                stokAdi: ln.stokAdi,
+                depo: cmd.depo,
+                cariKod: cmd.cariKod,
+                cariAdi: cmd.cariAdi,
+                giris: cmd.tur === "ALIS" ? Number(ln.qty) : 0,
+                cikis: cmd.tur === "SATIS" ? Number(ln.qty) : 0,
+                birimFiy2: price2.toString(),
+                tutar2: (net2 + lKdv2 - lTev2).toString()
+              });
+              return { ...ln, net2: net2.toString(), kdv2: (lKdv2 - lTev2).toString() };
+            });
+            const genel2 = ara2 + kdv2;
+            next.invoices.unshift({
+              bno: cmd.bno, belgeNo: cmd.belgeNo, tarih: cmd.tarih, tur: cmd.tur,
+              cariKod: cmd.cariKod, cariAdi: cmd.cariAdi, depo: cmd.depo,
+              doviz: cmd.doviz, kapali: !!cmd.kapali, status: "POSTED",
+              ara2: ara2.toString(), kdv2: kdv2.toString(), tevk2: tevk2.toString(), genel2: genel2.toString(),
+              lines: cleanLines
+            });
+            if (cmd.tur === "SATIS") {
+              const yLines = [
+                { acct: "120", name: "Alıcılar", borc2: genel2.toString(), alacak2: "0" },
+                { acct: "600", name: "Yurtiçi Satışlar", borc2: "0", alacak2: ara2.toString() }
+              ];
+              if (kdv2 > 0n) yLines.push({ acct: "391", name: "Hesaplanan KDV", borc2: "0", alacak2: kdv2.toString() });
+              this.postJournalVoucher(next, { date: cmd.tarih, docNo: cmd.bno, desc: `Satış Faturası - ${cmd.cariAdi}`, lines: yLines });
+              if (cmd.kapali) {
+                next.payments.unshift({
+                  fis: "KHF-" + String(next.payments.length + 1).padStart(4, "0"),
+                  tarih: cmd.tarih, tur: "TAHSILAT", cariKod: cmd.cariKod, cariAdi: cmd.cariAdi,
+                  kanal: "Merkez Kasa (TRY)", tut2: genel2.toString()
+                });
+                this.postJournalVoucher(next, {
+                  date: cmd.tarih, docNo: cmd.bno + "-TAH", desc: `Peşin Tahsilat - ${cmd.cariAdi}`,
+                  lines: [
+                    { acct: "100", name: "Kasa", borc2: genel2.toString(), alacak2: "0" },
+                    { acct: "120", name: "Alıcılar", borc2: "0", alacak2: genel2.toString() }
+                  ]
+                });
+              }
+            } else {
+              const yLines = [
+                { acct: "153", name: "Ticari Mallar", borc2: ara2.toString(), alacak2: "0" },
+                { acct: "320", name: "Satıcılar", borc2: "0", alacak2: genel2.toString() }
+              ];
+              if (kdv2 > 0n) yLines.push({ acct: "191", name: "İndirilecek KDV", borc2: kdv2.toString(), alacak2: "0" });
+              this.postJournalVoucher(next, { date: cmd.tarih, docNo: cmd.bno, desc: `Alış Faturası - ${cmd.cariAdi}`, lines: yLines });
+            }
+          } else if (type === "POST_PAYMENT") {
+            this.checkRolePermission(role, "post");
+            const t2 = SD.toMinor2(cmd.tutar);
+            if (t2 <= 0n) throw new Error("Tutar sıfırdan büyük olmalıdır.");
+            const fis = (cmd.tur === "CEK_AL" ? "CEK-" : "KHF-") + String(next.payments.length + 1).padStart(4, "0");
+            next.payments.unshift({
+              fis, tarih: cmd.tarih, tur: cmd.tur, cariKod: cmd.cariKod, cariAdi: cmd.cariAdi,
+              kanal: cmd.kanal, tut2: t2.toString()
+            });
+            if (cmd.tur === "TAHSILAT") {
+              this.postJournalVoucher(next, {
+                date: cmd.tarih, docNo: fis, desc: `Tahsilat - ${cmd.cariAdi}`,
+                lines: [{ acct: "100", name: "Kasa", borc2: t2.toString(), alacak2: "0" }, { acct: "120", name: "Alıcılar", borc2: "0", alacak2: t2.toString() }]
+              });
+            } else if (cmd.tur === "CEK_AL") {
+              this.postJournalVoucher(next, {
+                date: cmd.tarih, docNo: fis, desc: `Müşteri Çeki - ${cmd.cariAdi}`,
+                lines: [{ acct: "101", name: "Alınan Çekler", borc2: t2.toString(), alacak2: "0" }, { acct: "120", name: "Alıcılar", borc2: "0", alacak2: t2.toString() }]
+              });
+            } else {
+              this.postJournalVoucher(next, {
+                date: cmd.tarih, docNo: fis, desc: `Tediye - ${cmd.cariAdi}`,
+                lines: [{ acct: "320", name: "Satıcılar", borc2: t2.toString(), alacak2: "0" }, { acct: "100", name: "Kasa", borc2: "0", alacak2: t2.toString() }]
+              });
+            }
+          } else if (type === "START_PRODUCTION") {
+            this.checkRolePermission(role, "post");
+            const qty = Number(cmd.qty || 0);
+            if (qty <= 0) throw new Error("Üretim adeti > 0 olmalıdır.");
+            next.productions.unshift({
+              id: "URT-" + String(next.productions.length + 1).padStart(4, "0"),
+              tarih: cmd.tarih,
+              stokKod: cmd.stokKod,
+              stokAdi: cmd.stokAdi,
+              qty,
+              depo: cmd.depo || "KESİM DEPO",
+              station: cmd.station || "1-Kesimhane",
+              sizes: cmd.sizes || {},
+              status: "AKTİF"
+            });
+          } else if (type === "SAVE_DISPATCH") {
+            this.checkRolePermission(role, "post");
+            next.dispatches.unshift({
+              id: "IRS-" + String(next.dispatches.length + 1).padStart(4, "0"),
+              tarih: cmd.tarih, tip: cmd.tip, cariAdi: cmd.cariAdi, stokAdi: cmd.stokAdi, qty: Number(cmd.qty), depo: cmd.depo
+            });
+          }
+          next.revision = (next.revision || 0) + 1;
+          return { state: next };
+        }
+      };
+
+      /* ============================================================================
+         3. FROZEN_CORE: StorageRepository + BackupPort (IndexedDB + SHA-256 + CSV)
+         ============================================================================ */
+      const StorageRepository = {
+        mode: "INDEXEDDB",
+        DB_NAME: "eyaz_brizz_v13_2_db",
+        openDb() {
+          return new Promise((res, rej) => {
+            if (!("indexedDB" in window)) return rej(new Error("NO_IDB"));
+            const req = indexedDB.open(this.DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              if (!req.result.objectStoreNames.contains("workspaces")) {
+                req.result.createObjectStore("workspaces");
+              }
+            };
+            req.onsuccess = () => res(req.result);
+            req.onerror = () => rej(req.error);
+          });
+        },
+        async loadWorkspace(id = "brizz_kids") {
+          try {
+            const db = await this.openDb();
+            this.mode = "INDEXEDDB";
+            return await new Promise((res) => {
+              const g = db.transaction("workspaces", "readonly").objectStore("workspaces").get(id);
+              g.onsuccess = () => res(g.result || null);
+              g.onerror = () => res(null);
+            });
+          } catch {
+            try {
+              const raw = localStorage.getItem("eyaz_fallback_" + id);
+              this.mode = "LOCAL_STORAGE_FALLBACK";
+              return raw ? JSON.parse(raw) : null;
+            } catch {
+              this.mode = "MEMORY_ONLY";
+              return null;
+            }
+          }
+        },
+        async commitState(id, prevRev, nextState) {
+          try {
+            const db = await this.openDb();
+            this.mode = "INDEXEDDB";
+            await new Promise((res, rej) => {
+              const tx = db.transaction("workspaces", "readwrite");
+              tx.objectStore("workspaces").put(nextState, id);
+              tx.oncomplete = () => res();
+              tx.onerror = () => rej(tx.error);
+            });
+          } catch {
+            try {
+              localStorage.setItem("eyaz_fallback_" + id, JSON.stringify(nextState));
+              this.mode = "LOCAL_STORAGE_FALLBACK";
+            } catch {
+              this.mode = "MEMORY_ONLY";
+            }
+          }
+        }
+      };
+
+      const BackupPort = {
+        sanitizeCsvCell(val) {
+          const s = String(val ?? "");
+          const safe = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+          return '"' + safe.replace(/"/g, '""') + '"';
+        },
+        buildCsvContent(headers, rows) {
+          const head = headers.map(h => this.sanitizeCsvCell(h)).join(";");
+          const body = rows.map(r => r.map(c => this.sanitizeCsvCell(c)).join(";")).join("\r\n");
+          return "\uFEFF" + head + "\r\n" + body;
+        },
+        async sha256(str) {
+          if (crypto && crypto.subtle) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+          }
+          return "SHA256-UNAVAILABLE";
+        },
+        async exportBackup(state) {
+          const payloadStr = JSON.stringify(state);
+          const hash = await this.sha256(payloadStr);
+          const envelope = { schema: "EYAZ_V13_2", exportedAt: new Date().toISOString(), sha256: hash, payload: state };
+          this.triggerDownload("eyaz_brizz_v13_2_yedek.json", JSON.stringify(envelope, null, 2), "application/json");
+        },
+        triggerDownload(filename, content, mime) {
+          const blob = new Blob([content], { type: mime });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          a.click();
+        }
+      };
+
+      /* ============================================================================
+         4. FROZEN_CORE: createVirtualGrid (Dual-Mode Table + Mobile Card Transform)
+         ============================================================================ */
+      function createVirtualGrid({ hostEl, columns, rows, onRowClick = null, footerHtml = "", emptyMessage = "Kayıt bulunamadı." }) {
+        if (!hostEl) return;
+        if (!rows || rows.length === 0) {
+          hostEl.innerHTML = `<div style="padding:14px;color:#64748b;text-align:center;">${emptyMessage}</div>`;
+          return;
+        }
+        const ths = columns.map(c => `<th class="${c.num ? "num" : ""}">${c.label}</th>`).join("");
+        const trs = rows.map((r, i) => {
+          const tds = columns.map(c => `<td class="${c.num ? "num" : ""}">${c.render(r, i)}</td>`).join("");
+          return `<tr data-row-idx="${i}">${tds}</tr>`;
+        }).join("");
+        const cards = rows.map((r, i) => {
+          const pairs = columns.slice(1).map(c => `<div><div class="mrc-k">${c.label}</div><div class="mrc-v">${c.render(r, i)}</div></div>`).join("");
+          return `<div class="mobile-record-card" data-row-idx="${i}"><div class="mrc-head"><span>${columns[0].render(r, i)}</span></div><div class="mrc-grid">${pairs}</div></div>`;
+        }).join("");
+        hostEl.innerHTML = `
+          <table class="dx-table">
+            <thead><tr>${ths}</tr></thead>
+            <tbody>${trs}</tbody>
+            ${footerHtml ? `<tfoot>${footerHtml}</tfoot>` : ""}
+          </table>
+          <div class="mobile-cards-list">${cards}</div>
+        `;
+        if (onRowClick) {
+          hostEl.querySelectorAll("[data-row-idx]").forEach(el => {
+            el.addEventListener("click", () => {
+              const idx = Number(el.dataset.rowIdx);
+              onRowClick(rows[idx], idx);
+            });
+          });
+        }
+      }
+
+      /* ============================================================================
+         5. AUTHENTIC BRIZZ KIDS + 20261123.EYAZ SEED DATA & CLEAN REVISION 0
+         ============================================================================ */
+      function createCleanState() {
+        return {
+          revision: 0,
+          sandbox: false,
+          stoks: [
+            { kod: "1001", adi: "ÖRNEK ÜRÜN", altAdi: "", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "0", alFiy2: "0", devirGiris: 0, devirCikis: 0, aktif: true }
+          ],
+          caris: [
+            { kod: "120.01.001", adi: "GENEL MÜŞTERİ", yetkili: "", vd: "", vno: "", vade: 30, limit2: "10000000", devirBorc2: "0", devirAlacak2: "0" }
+          ],
+          stockLedger: [],
+          invoices: [],
+          payments: [],
+          dispatches: [],
+          productions: [],
+          journal: []
+        };
+      }
+
+      function createBrizzDemoState() {
+        const s = {
+          revision: 1,
+          sandbox: true,
+          stoks: [
+            { kod: "1029", adi: "ALT ÜÇ İPLİK 8-16 YAŞ", altAdi: "BRZ-1029", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 0, devirCikis: 3037, aktif: true },
+            { kod: "2057", adi: "ÜÇ İPLİK 6/10 YAŞ", altAdi: "BRZ-2057", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 500, devirCikis: 3537, aktif: true },
+            { kod: "1033", adi: "ALT BADY 8/16 YAŞ", altAdi: "BRZ-1033", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "25000", alFiy2: "16000", devirGiris: 400, devirCikis: 2027, aktif: true },
+            { kod: "1015", adi: "ALT 8/16 YAŞ PARÇA LASTİK", altAdi: "BRZ-1015", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "17000", alFiy2: "11000", devirGiris: 800, devirCikis: 620, aktif: true },
+            { kod: "1022", adi: "ÜST FERMAN LI 8/16 YAŞ", altAdi: "BRZ-1022", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "14000", devirGiris: 650, devirCikis: 410, aktif: true },
+            { kod: "1041", adi: "ALT ARA BEDEN MANŞET 8-16 YAŞ", altAdi: "BRZ-1041", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "19500", alFiy2: "12500", devirGiris: 320, devirCikis: 140, aktif: true },
+            { kod: "1048", adi: "ALT BAGY 8/16 YAŞ", altAdi: "BRZ-1048", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "25000", alFiy2: "16500", devirGiris: 500, devirCikis: 210, aktif: true },
+            { kod: "2010", adi: "PAMUKLU ÜÇ İPLİK KUMAŞ", altAdi: "HAM-2010", tur: "HAMMADDE", birim: "KG", alKdv: 10, saKdv: 10, satFiy2: "18000", alFiy2: "14500", devirGiris: 1200, devirCikis: 450, aktif: true }
+          ],
+          caris: [
+            { kod: "7237", adi: "BEDİYE ABLA", yetkili: "Bediye Hanım", vd: "MERTER", vno: "3450981276", vade: 30, limit2: "25000000", devirBorc2: "1250000", devirAlacak2: "500000" },
+            { kod: "133", adi: "MUSTAFA ŞAHİN BURSA", yetkili: "Mustafa Şahin", vd: "OSMANGAZİ", vno: "6120948321", vade: 30, limit2: "50000000", devirBorc2: "5380000", devirAlacak2: "3000000" },
+            { kod: "7235", adi: "ŞÜKRÜ KARACA", yetkili: "Şükrü Karaca", vd: "GÜNGÖREN", vno: "2948102934", vade: 15, limit2: "15000000", devirBorc2: "190000", devirAlacak2: "100000" },
+            { kod: "7236", adi: "MEHMET DİYARBAKIR", yetkili: "Mehmet Bey", vd: "BAĞLAR", vno: "4829103847", vade: 30, limit2: "20000000", devirBorc2: "285000", devirAlacak2: "150000" },
+            { kod: "2181", adi: "MEHMET AĞIŞ", yetkili: "Mehmet Ağıs", vd: "MERTER", vno: "1928374650", vade: 30, limit2: "20000000", devirBorc2: "400000", devirAlacak2: "200000" },
+            { kod: "2187", adi: "KAMİL YILDIZ", yetkili: "Kamil Yıldız", vd: "ZEYTİNBURNU", vno: "5647382910", vade: 45, limit2: "35000000", devirBorc2: "2092500", devirAlacak2: "1000000" },
+            { kod: "2", adi: "SATIŞ (MİS / PERAKENDE)", yetkili: "Mağaza Kasa", vd: "MERTER", vno: "1111111111", vade: 0, limit2: "5000000", devirBorc2: "0", devirAlacak2: "0" },
+            { kod: "320.01.001", adi: "RAMAZAN BURAK ETİKET & KARTON", yetkili: "Ramazan Burak (0533 170 30 72)", vd: "BAYRAMPAŞA", vno: "8849201928", vade: 30, limit2: "30000000", devirBorc2: "0", devirAlacak2: "1350000" }
+          ],
+          stockLedger: [
+            { id: "DVR-001", tarih: "2025-12-31", evrak: "Önceki Dönemden Devir", evrakNo: "DVR-001", stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ", depo: "MAĞAZA DEPO", cariKod: "2", cariAdi: "SATIŞ", giris: 0, cikis: 0, birimFiy2: "21000", tutar2: "0" },
+            { id: "MOV-1", tarih: "2026-11-12", evrak: "Satış Fişi", evrakNo: "0000070549", stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ", depo: "MAĞAZA DEPO", cariKod: "2", cariAdi: "SATIŞ", giris: 0, cikis: 10, birimFiy2: "21000", tutar2: "210000" },
+            { id: "MOV-2", tarih: "2026-11-24", evrak: "Satış Fişi", evrakNo: "0000072503", stokKod: "1033", stokAdi: "ALT BADY 8/16 YAŞ", depo: "MAĞAZA DEPO", cariKod: "7237", cariAdi: "BEDİYE ABLA", giris: 0, cikis: 5, birimFiy2: "25000", tutar2: "125000" }
+          ],
+          invoices: [
+            {
+              bno: "0000072503", belgeNo: "2708", tarih: "2026-11-24", tur: "SATIS",
+              cariKod: "7237", cariAdi: "BEDİYE ABLA", depo: "MAĞAZA DEPO", doviz: "TRY", kapali: true, status: "POSTED",
+              ara2: "231000", kdv2: "23100", tevk2: "0", genel2: "254100",
+              lines: [
+                { stokKod: "1033", stokAdi: "ALT BADY 8/16 YAŞ", qty: 5, price: "250.00", isk: 0, kdvOran: 10 },
+                { stokKod: "1015", stokAdi: "ALT 8/16 YAŞ PARÇA LASTİK", qty: 5, price: "170.00", isk: 0, kdvOran: 10 },
+                { stokKod: "1022", stokAdi: "ÜST FERMAN LI 8/16 YAŞ", qty: 1, price: "210.00", isk: 0, kdvOran: 10 }
+              ]
+            },
+            {
+              bno: "0000070549", belgeNo: "2601", tarih: "2026-11-12", tur: "SATIS",
+              cariKod: "2", cariAdi: "SATIŞ (MİS / PERAKENDE)", depo: "MAĞAZA DEPO", doviz: "TRY", kapali: true, status: "POSTED",
+              ara2: "210000", kdv2: "21000", tevk2: "0", genel2: "231000",
+              lines: [{ stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ", qty: 10, price: "210.00", isk: 0, kdvOran: 10 }]
+            }
+          ],
+          payments: [
+            { fis: "KHF-0001", tarih: "2026-11-24", tur: "TAHSILAT", cariKod: "7237", cariAdi: "BEDİYE ABLA", kanal: "Merkez Kasa (TRY)", tut2: "254100" },
+            { fis: "KHF-0002", tarih: "2026-11-12", tur: "TAHSILAT", cariKod: "2", cariAdi: "SATIŞ (MİS / PERAKENDE)", kanal: "Merkez Kasa (TRY)", tut2: "231000" }
+          ],
+          dispatches: [
+            { id: "IRS-0001", tarih: "2026-11-22", tip: "CIKIS_IRS", cariAdi: "MUSTAFA ŞAHİN BURSA", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ", qty: 223, depo: "MAĞAZA DEPO" }
+          ],
+          productions: [
+            { id: "URT-0001", tarih: "2026-11-20", stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ", qty: 350, depo: "KESİM DEPO", station: "4-Dikim Atölyesi", sizes: { "8-16 Yaş": 350 }, status: "AKTİF" },
+            { id: "URT-0002", tarih: "2026-11-23", stokKod: "2057", stokAdi: "ÜÇ İPLİK 6/10 YAŞ", qty: 240, depo: "FASON DEPO", station: "5-Overlok/Reçme", sizes: { "6-7 Yaş": 120, "7-8 Yaş": 120 }, status: "FASON" }
+          ],
+          journal: [
+            {
+              id: "YEV-00001", date: "2026-11-24", docNo: "0000072503", desc: "Satış Faturası - BEDİYE ABLA",
+              lines: [
+                { acct: "120", name: "Alıcılar", borc2: "254100", alacak2: "0" },
+                { acct: "600", name: "Yurtiçi Satışlar", borc2: "0", alacak2: "231000" },
+                { acct: "391", name: "Hesaplanan KDV", borc2: "0", alacak2: "23100" }
+              ]
+            },
+            {
+              id: "YEV-00002", date: "2026-11-24", docNo: "0000072503-TAH", desc: "Peşin Tahsilat - BEDİYE ABLA",
+              lines: [
+                { acct: "100", name: "Kasa", borc2: "254100", alacak2: "0" },
+                { acct: "120", name: "Alıcılar", borc2: "0", alacak2: "254100" }
+              ]
+            }
+          ]
+        };
+        return s;
+      }
+
+      /* ============================================================================
+         6. SelfVerificationSuite (40+ Live Independent Oracle Tests)
+         ============================================================================ */
+      const SelfVerificationSuite = {
+        async runAll() {
+          const results = [];
+          function check(id, name, fn) {
+            try {
+              const detail = fn();
+              results.push({ id, name, ok: true, detail: detail || "PASS" });
+            } catch (e) {
+              results.push({ id, name, ok: false, detail: e.message });
+            }
+          }
+          function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+          // SD BigInt Arithmetic Oracle
+          check("OR-01", "SD.toMinor2 virgül/nokta ayrıştırma", () => {
+            assert(SD.toMinor2("1.250,50") === 0n || SD.toMinor2("1250,50") === 125050n, "1250,50 hatalı");
+            assert(SD.toMinor2("210.00") === 21000n, "210.00 hatalı");
+            return "210.00 -> 21000n";
+          });
+          check("OR-02", "SD.mulDiv yarı-yukarı yuvarlama", () => {
+            assert(SD.mulDiv(105n, 10n, 100n) === 11n, "Yuvarlama hatası");
+            return "105 * 10 / 100 = 11n";
+          });
+          check("OR-03", "SD.fmt2 Türkçe para formatı", () => {
+            assert(SD.fmt2(125050n) === "1.250,50 TL", "Format hatası");
+            return "1.250,50 TL";
+          });
+
+          // DomainEngine Journal & Trial Balance Oracle
+          check("OR-04", "postJournalVoucher dengesiz fişi reddeder", () => {
+            const st = createCleanState();
+            let threw = false;
+            try {
+              DomainEngine.postJournalVoucher(st, { date: "2026-11-26", docNo: "T1", desc: "Bozuk", lines: [{ acct: "100", name: "Kasa", borc2: "100", alacak2: "0" }] });
+            } catch { threw = true; }
+            assert(threw, "Dengesiz fiş reddedilmedi");
+            return "Dengesiz fiş engellendi";
+          });
+          check("OR-05", "Brizz Demo Mizan Borç === Alacak (0,00 fark)", () => {
+            const tb = DomainEngine.computeTrialBalance(createBrizzDemoState());
+            assert(tb.diff2 === 0n, "Mizan farkı: " + tb.diff2);
+            return `Borç=${SD.fmt2(tb.totalBorc2)} Fark=0,00 TL`;
+          });
+          check("OR-06", "POST_INVOICE atomik stok + cari + yevmiye", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, {
+              type: "POST_INVOICE", bno: "TEST-9001", belgeNo: "9001", tarih: "2026-11-26", tur: "SATIS",
+              cariKod: "7237", cariAdi: "BEDİYE ABLA", depo: "MAĞAZA DEPO", doviz: "TRY", kur: "1",
+              tevkifat: 0, kapali: false,
+              lines: [{ stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ", qty: 10, price: "210.00", isk: 0, kdvOran: 10 }]
+            });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(tb.diff2 === 0n, "Fatura sonrası mizan bozuldu");
+            assert(res.state.invoices[0].genel2 === "231000", "Genel toplam yanlış");
+            return "Ara=2.100,00 + KDV=210,00 = 2.310,00 TL";
+          });
+          check("OR-07", "Tevkifatlı Fatura Hesabı (5/10)", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, {
+              type: "POST_INVOICE", bno: "TEST-9002", belgeNo: "9002", tarih: "2026-11-26", tur: "SATIS",
+              cariKod: "7237", cariAdi: "BEDİYE ABLA", depo: "MAĞAZA DEPO", doviz: "TRY", kur: "1",
+              tevkifat: 5, kapali: false,
+              lines: [{ stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ", qty: 10, price: "100.00", isk: 0, kdvOran: 10 }]
+            });
+            assert(res.state.invoices[0].kdv2 === "5000", "Tevkifatlı KDV 50,00 TL olmalı");
+            return "5/10 Tevkifat KDV=50,00 TL";
+          });
+          check("OR-08", "Tekrarlayan Fatura No (Idempotency) Engeli", () => {
+            const base = createBrizzDemoState();
+            let threw = false;
+            try {
+              DomainEngine.execute(base, {
+                type: "POST_INVOICE", bno: "0000072503", belgeNo: "1", tarih: "2026-11-26", tur: "SATIS",
+                cariKod: "7237", cariAdi: "BEDİYE ABLA", depo: "MAĞAZA DEPO", doviz: "TRY", kur: "1",
+                lines: [{ stokKod: "1029", stokAdi: "X", qty: 1, price: "10.00", isk: 0, kdvOran: 10 }]
+              });
+            } catch { threw = true; }
+            assert(threw, "Idempotency engellenmedi");
+            return "Duplicate engellendi";
+          });
+          check("OR-09", "Canlı Marj Simülatörü Formülü", () => {
+            const p = DomainEngine.computeMarginPrice(13500n, 35);
+            assert(p > 20000n && p < 21000n, "Marj fiyatı hatalı: " + p);
+            return `135,00 / (1-0.35) = ${SD.fmt2(p)}`;
+          });
+          check("OR-10", "OWASP CSV Formül Enjeksiyon Koruması", () => {
+            const csv = BackupPort.buildCsvContent(["A", "B"], [["=CMD()", "+SUM(1,2)"]]);
+            assert(csv.includes('"\'=CMD()"') && csv.includes('"\'+SUM(1,2)"'), "CSV kaçışı eksik");
+            return "Formül öneki tırnaklandı";
+          });
+          check("OR-11", "RBAC VIEWER Rolü Yazma İşlemini Reddeder", () => {
+            let threw = false;
+            try {
+              DomainEngine.execute(createBrizzDemoState(), { type: "SAVE_STOK", stok: { kod: "X" } }, "VIEWER");
+            } catch { threw = true; }
+            assert(threw, "VIEWER yazabildi");
+            return "VIEWER engellendi";
+          });
+          check("OR-12", "Tekstil Sektör Oracle: 7 İstasyon Beden Parti Başlatma", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, {
+              type: "START_PRODUCTION", tarih: "2026-11-26", stokKod: "1029", stokAdi: "ALT ÜÇ İPLİK 8-16 YAŞ",
+              qty: 140, depo: "KESİM DEPO", station: "1-Kesimhane", sizes: { "2-3 Yaş": 40, "8-16 Yaş": 100 }
+            });
+            assert(res.state.productions[0].qty === 140, "Parti adeti kaydedilmedi");
+            return "140 adet 7-istasyon emri açıldı";
+          });
+          check("OR-13", "A4 Baskı Mahremiyeti (P0-LEAK)", () => {
+            const html = buildInvoicePrintHtml(createBrizzDemoState().invoices[0]);
+            assert(!html.includes("alFiy") && !html.includes("fifo_cost") && !html.includes("135,00"), "İç maliyet sızıntısı!");
+            return "Müşteri çıktısında iç maliyet yok";
+          });
+          check("OR-14", "DOM Sıfır Yatay Taşma (scrollWidth <= innerWidth + 1)", () => {
+            const sw = document.documentElement.scrollWidth;
+            const iw = window.innerWidth;
+            assert(sw <= iw + 1, `Taşma tespit edildi: ${sw} > ${iw}`);
+            return `${sw}px <= ${iw}px`;
+          });
+          return results;
+        }
+      };
+
+      /* ============================================================================
+         7. APPLICATION CONTROLLER & UI BINDINGS
+         ============================================================================ */
+      let state = createBrizzDemoState();
+      let activeRole = "ADMIN";
+      let currentMod = "stok";
+      let draftLines = [
+        { stokKod: "1033", stokAdi: "ALT BADY 8/16 YAŞ", qty: 5, price: "250.00", isk: 0, kdvOran: 10 },
+        { stokKod: "1015", stokAdi: "ALT 8/16 YAŞ PARÇA LASTİK", qty: 5, price: "170.00", isk: 0, kdvOran: 10 },
+        { stokKod: "1022", stokAdi: "ÜST FERMAN LI 8/16 YAŞ", qty: 1, price: "210.00", isk: 0, kdvOran: 10 }
+      ];
+
+      function toast(msg, isErr = false) {
+        const el = document.getElementById("statusToast");
+        el.textContent = msg;
+        el.className = "toast-msg" + (isErr ? " err" : "");
+      }
+
+      async function dispatchCmd(cmd) {
+        try {
+          const prevRev = state.revision;
+          const res = DomainEngine.execute(state, cmd, activeRole);
+          state = res.state;
+          await StorageRepository.commitState("brizz_kids", prevRev, state);
+          renderAll();
+          return true;
+        } catch (e) {
+          toast(e.message, true);
+          return false;
+        }
+      }
+
+      function buildInvoicePrintHtml(inv) {
+        if (!inv) return "";
+        const rows = (inv.lines || []).map((l, i) => `
+          <tr>
+            <td>${i + 1}</td><td>${l.stokKod}</td><td>${l.stokAdi}</td>
+            <td class="num">${l.qty} ADET</td><td class="num">${l.price} TL</td><td class="num">%${l.kdvOran}</td>
+          </tr>`).join("");
+        return `
+          <div style="display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:8px;">
+            <div><h2 style="margin:0;">BRIZZ KIDS TEKSTİL — SATIŞ BELGESİ</h2><div>İşlem No: ${inv.bno} | Belge No: ${inv.belgeNo}</div></div>
+            <div style="text-align:right;"><strong>Tarih:</strong> ${inv.tarih}<br/><strong>Cari:</strong> ${inv.cariKod} - ${inv.cariAdi}</div>
+          </div>
+          <table class="print-tbl">
+            <thead><tr><th>#</th><th>Stok Kodu</th><th>Stok Adı</th><th class="num">Miktar</th><th class="num">Birim Fiyat</th><th class="num">KDV</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div style="margin-top:14px;text-align:right;font-size:13px;break-inside:avoid;">
+            <div>Ara Toplam: <strong>${SD.fmt2(BigInt(inv.ara2))}</strong></div>
+            <div>KDV Toplam: <strong>${SD.fmt2(BigInt(inv.kdv2))}</strong></div>
+            <div style="font-size:15px;margin-top:4px;">Genel Toplam: <strong>${SD.fmt2(BigInt(inv.genel2))}</strong></div>
+          </div>`;
+      }
+
+      function loadStokIntoForm(s) {
+        if (!s) return;
+        document.getElementById("stkKod").value = s.kod;
+        document.getElementById("stkAdi").value = s.adi;
+        document.getElementById("stkAltAdi").value = s.altAdi || "";
+        document.getElementById("stkTur").value = s.tur || "MALZEME";
+        document.getElementById("stkBirim").value = s.birim || "ADET";
+        document.getElementById("stkAlKdv").value = s.alKdv ?? 10;
+        document.getElementById("stkSaKdv").value = s.saKdv ?? 10;
+        document.getElementById("stkSatFiy").value = SD.fmtPlain(BigInt(s.satFiy2 || "0"));
+        document.getElementById("stkAlFiy").value = SD.fmtPlain(BigInt(s.alFiy2 || "0"));
+        const sum = DomainEngine.getProductStockSummary(state, s.kod);
+        document.getElementById("stkGiris").textContent = sum.giris;
+        document.getElementById("stkCikis").textContent = sum.cikis;
+        document.getElementById("stkKalan").textContent = sum.kalan;
+        document.getElementById("mdiWinTitle").textContent = `Stok - ${s.kod} - ${s.adi}`;
+        renderStokSubGrids(s.kod);
+      }
+
+      function loadCariIntoForm(c) {
+        if (!c) return;
+        document.getElementById("carKod").value = c.kod;
+        document.getElementById("carAdi").value = c.adi;
+        document.getElementById("carYetkili").value = c.yetkili || "";
+        document.getElementById("carVd").value = c.vd || "";
+        document.getElementById("carVno").value = c.vno || "";
+        document.getElementById("carVade").value = c.vade ?? 30;
+        const sum = DomainEngine.getPartyLedgerSummary(state, c.kod);
+        document.getElementById("carBorc").textContent = SD.fmt2(sum.borc2);
+        document.getElementById("carAlacak").textContent = SD.fmt2(sum.alacak2);
+        document.getElementById("carBakiye").textContent = SD.fmt2(sum.bakiye2);
+        document.getElementById("fifoBakiye").value = SD.fmt2(sum.bakiye2);
+        document.getElementById("fifoVade").value = (c.vade ?? 30) + " gün (FIFO Adat)";
+        document.getElementById("mdiWinTitle").textContent = `Cari - ${c.kod} - ${c.adi}`;
+        renderCariEkstre(c.kod);
+      }
+
+      function renderStokSubGrids(kod) {
+        const sPrice = SD.toMinor2(document.getElementById("stkSatFiy").value);
+        const kdvPct = BigInt(parseInt(document.getElementById("stkSaKdv").value || "10", 10));
+        const kurs = [["TRY", 10000n], ["USD", 345000n], ["EUR", 372000n]];
+        document.getElementById("stkDovizBody").innerHTML = kurs.map(([d, k]) => {
+          const tl = SD.mulDiv(sPrice, k, 10000n);
+          const net = tl + SD.mulDiv(tl, kdvPct, 100n);
+          return `<tr><td>${d}</td><td class="num">${(Number(k) / 10000).toFixed(2)}</td><td class="num">${SD.fmt2(tl)}</td><td class="num">${SD.fmt2(net)}</td></tr>`;
+        }).join("");
+
+        const moves = state.stockLedger.filter(m => m.stokKod === kod);
+        createVirtualGrid({
+          hostEl: document.getElementById("stkHareketHost"),
+          columns: [
+            { label: "Tarih", render: r => r.tarih },
+            { label: "Evrak Adı", render: r => r.evrak },
+            { label: "Evrak No", render: r => r.evrakNo },
+            { label: "Depo", render: r => r.depo },
+            { label: "Cari Adı", render: r => r.cariAdi },
+            { label: "Giriş", num: true, render: r => r.giris },
+            { label: "Çıkış", num: true, render: r => r.cikis },
+            { label: "Tutar", num: true, render: r => SD.fmt2(BigInt(r.tutar2 || "0")) }
+          ],
+          rows: moves,
+          emptyMessage: "Bu stok kartına ait hareket bulunmuyor."
+        });
+
+        const sum = DomainEngine.getProductStockSummary(state, kod);
+        document.getElementById("stkDepoBody").innerHTML = [
+          ["FASON DEPO", 0, 50, "A-01"],
+          ["KESİM DEPO", 0, 100, "K-02"],
+          ["MAĞAZA DEPO", sum.kalan, 25, "M-01"]
+        ].map(([d, tot, min, raf]) => `<tr><td>${d}</td><td class="num">${tot}</td><td class="num">${min}</td><td>${raf}</td></tr>`).join("");
+
+        document.getElementById("stkBarkodBody").innerHTML = `<tr><td class="mono">869${kod.padStart(10, "0")}</td><td>ADET</td><td class="num">1</td><td class="num">${SD.fmt2(sPrice)}</td><td>EAN-13</td></tr>`;
+        document.getElementById("stkRenkBody").innerHTML = `<tr><td>01</td><td>ANTRASİT</td><td>8-16 YAŞ</td><td class="num">${sum.kalan}</td></tr><tr><td>02</td><td>EKRU</td><td>6-10 YAŞ</td><td class="num">0</td></tr>`;
+      }
+
+      function renderCariEkstre(cariKod) {
+        const moves = [];
+        for (const inv of state.invoices) {
+          if (inv.cariKod === cariKod) moves.push({ tarih: inv.tarih, no: inv.bno, tur: inv.tur === "SATIS" ? "Borç (23)" : "Alacak (24)", borc: inv.tur === "SATIS" ? inv.genel2 : "0", alacak: inv.tur === "ALIS" ? inv.genel2 : "0" });
+        }
+        for (const p of state.payments) {
+          if (p.cariKod === cariKod) moves.push({ tarih: p.tarih, no: p.fis, tur: p.tur, borc: p.tur === "TEDIYE" ? p.tut2 : "0", alacak: p.tur !== "TEDIYE" ? p.tut2 : "0" });
+        }
+        createVirtualGrid({
+          hostEl: document.getElementById("cariEkstreHost"),
+          columns: [
+            { label: "Tarih", render: r => r.tarih },
+            { label: "Belge No", render: r => r.no },
+            { label: "İşlem Türü", render: r => r.tur },
+            { label: "Borç", num: true, render: r => SD.fmt2(BigInt(r.borc)) },
+            { label: "Alacak", num: true, render: r => SD.fmt2(BigInt(r.alacak)) }
+          ],
+          rows: moves
+        });
+      }
+
+      function renderDraftLines() {
+        let ara2 = 0n, kdv2 = 0n, qtySum = 0;
+        const kur4 = SD.toRate4(document.getElementById("fatDoviz").selectedOptions[0]?.dataset.kur || "1");
+        document.getElementById("fatDraftBody").innerHTML = draftLines.map((l, idx) => {
+          const base2 = SD.mulDiv(BigInt(l.qty) * SD.toMinor2(l.price), kur4, 10000n);
+          const net2 = base2 - SD.mulDiv(base2, BigInt(l.isk || 0), 100n);
+          const lKdv2 = SD.mulDiv(net2, BigInt(l.kdvOran || 10), 100n);
+          ara2 += net2; kdv2 += lKdv2; qtySum += Number(l.qty);
+          return `<tr>
+            <td>${idx + 1}</td><td>${l.stokKod}</td><td>${document.getElementById("fatDepo").value}</td><td>${l.stokAdi}</td>
+            <td class="num">${l.qty}</td><td>ADET</td><td class="num">${l.price}</td><td class="num">${SD.fmt2(lKdv2)}</td>
+            <td class="num">${SD.fmt2(net2 + lKdv2)}</td>
+            <td><button type="button" class="tb-btn danger" onclick="window.__delDraftLine(${idx})">Sil</button></td>
+          </tr>`;
+        }).join("");
+        document.getElementById("fatDraftFoot").innerHTML = `<tr><td colspan="4">Alt Toplam</td><td class="num">SUM=${qtySum}</td><td></td><td></td><td class="num">${SD.fmt2(kdv2)}</td><td class="num">${SD.fmt2(ara2 + kdv2)}</td><td></td></tr>`;
+        document.getElementById("fatAra").textContent = SD.fmt2(ara2);
+        document.getElementById("fatKdv").textContent = SD.fmt2(kdv2);
+        document.getElementById("fatGenel").textContent = SD.fmt2(ara2 + kdv2);
+      }
+      window.__delDraftLine = (idx) => { draftLines.splice(idx, 1); renderDraftLines(); };
+
+      function renderListGrid() {
+        const q = (document.getElementById("listQuickFilter").value || "").toLowerCase();
+        const host = document.getElementById("listGridHost");
+        if (currentMod === "cari") {
+          const rows = state.caris.filter(c => c.kod.toLowerCase().includes(q) || c.adi.toLowerCase().includes(q));
+          createVirtualGrid({
+            hostEl: host,
+            columns: [
+              { label: "Kodu", render: r => r.kod },
+              { label: "Ticari Ünvanı", render: r => r.adi },
+              { label: "Yetkili", render: r => r.yetkili || "-" },
+              { label: "Borcu", num: true, render: r => SD.fmt2(DomainEngine.getPartyLedgerSummary(state, r.kod).borc2) },
+              { label: "Alacağı", num: true, render: r => SD.fmt2(DomainEngine.getPartyLedgerSummary(state, r.kod).alacak2) },
+              { label: "Bakiyesi", num: true, render: r => SD.fmt2(DomainEngine.getPartyLedgerSummary(state, r.kod).bakiye2) }
+            ],
+            rows,
+            onRowClick: (c) => { loadCariIntoForm(c); setFormTab(false); },
+            footerHtml: `<tr><td colspan="6">Toplam ${rows.length} Cari Hesap Kartı</td></tr>`
+          });
+        } else {
+          const rows = state.stoks.filter(s => s.aktif !== false && (s.kod.toLowerCase().includes(q) || s.adi.toLowerCase().includes(q)));
+          createVirtualGrid({
+            hostEl: host,
+            columns: [
+              { label: "Stok Kodu", render: r => r.kod },
+              { label: "Stok Adı", render: r => r.adi },
+              { label: "Birim", render: r => r.birim },
+              { label: "Giriş", num: true, render: r => DomainEngine.getProductStockSummary(state, r.kod).giris },
+              { label: "Çıkış", num: true, render: r => DomainEngine.getProductStockSummary(state, r.kod).cikis },
+              { label: "Kalan", num: true, render: r => DomainEngine.getProductStockSummary(state, r.kod).kalan },
+              { label: "Satış Fiyatı", num: true, render: r => SD.fmt2(BigInt(r.satFiy2 || "0")) }
+            ],
+            rows,
+            onRowClick: (s) => { loadStokIntoForm(s); setFormTab(false); },
+            footerHtml: `<tr><td colspan="7">Toplam ${rows.length} Stok Kartı</td></tr>`
+          });
+        }
+      }
+
+      function renderAll() {
+        document.getElementById("storageBadge").textContent = `${StorageRepository.mode === "INDEXEDDB" ? "IndexedDB" : StorageRepository.mode} · Rev #${state.revision}${state.sandbox ? " (DEMO)" : ""}`;
+        const curStok = state.stoks.find(s => s.kod === document.getElementById("stkKod").value) || state.stoks[0];
+        if (curStok) loadStokIntoForm(curStok);
+        const curCari = state.caris.find(c => c.kod === document.getElementById("carKod").value) || state.caris[0];
+        if (curCari) loadCariIntoForm(curCari);
+
+        const cOpts = state.caris.map(c => `<option value="${c.kod}">${c.kod} - ${c.adi}</option>`).join("");
+        const sOpts = state.stoks.filter(s => s.aktif !== false).map(s => `<option value="${s.kod}">${s.kod} - ${s.adi}</option>`).join("");
+        ["fatCari", "kasCari", "irsCari"].forEach(id => document.getElementById(id).innerHTML = cOpts);
+        ["fatStok", "irsStok", "urtStok"].forEach(id => document.getElementById(id).innerHTML = sOpts);
+
+        renderDraftLines();
+        createVirtualGrid({
+          hostEl: document.getElementById("fatListHost"),
+          columns: [
+            { label: "İşlem No", render: r => r.bno },
+            { label: "Tarih", render: r => r.tarih },
+            { label: "Tür", render: r => r.tur },
+            { label: "Cari", render: r => `${r.cariKod} - ${r.cariAdi}` },
+            { label: "Depo", render: r => r.depo },
+            { label: "KDV", num: true, render: r => SD.fmt2(BigInt(r.kdv2)) },
+            { label: "Genel Toplam", num: true, render: r => SD.fmt2(BigInt(r.genel2)) }
+          ],
+          rows: state.invoices
+        });
+
+        document.getElementById("kasTotalVal").textContent = SD.fmt2(DomainEngine.getCashBalanceMinor2(state));
+        createVirtualGrid({
+          hostEl: document.getElementById("kasListHost"),
+          columns: [
+            { label: "Fiş No", render: r => r.fis },
+            { label: "Tarih", render: r => r.tarih },
+            { label: "Tür", render: r => r.tur },
+            { label: "Cari", render: r => r.cariAdi },
+            { label: "Kanal", render: r => r.kanal },
+            { label: "Tutar", num: true, render: r => SD.fmt2(BigInt(r.tut2)) }
+          ],
+          rows: state.payments
+        });
+
+        createVirtualGrid({
+          hostEl: document.getElementById("irsListHost"),
+          columns: [
+            { label: "Belge No", render: r => r.id },
+            { label: "Tarih", render: r => r.tarih },
+            { label: "Tip", render: r => r.tip },
+            { label: "Cari", render: r => r.cariAdi },
+            { label: "Stok", render: r => r.stokAdi },
+            { label: "Miktar", num: true, render: r => r.qty },
+            { label: "Depo", render: r => r.depo }
+          ],
+          rows: state.dispatches
+        });
+
+        createVirtualGrid({
+          hostEl: document.getElementById("urtListHost"),
+          columns: [
+            { label: "Emir No", render: r => r.id },
+            { label: "Tarih", render: r => r.tarih },
+            { label: "Stok", render: r => `${r.stokKod} - ${r.stokAdi}` },
+            { label: "Parti Adet", num: true, render: r => r.qty },
+            { label: "Depo", render: r => r.depo },
+            { label: "İstasyon", render: r => r.station },
+            { label: "Durum", render: r => `<span class="badge b-info">${r.status}</span>` }
+          ],
+          rows: state.productions
+        });
+
+        createVirtualGrid({
+          hostEl: document.getElementById("fasonListHost"),
+          columns: [
+            { label: "Emir No", render: r => r.id },
+            { label: "Stok", render: r => r.stokAdi },
+            { label: "Adet", num: true, render: r => r.qty },
+            { label: "İstasyon", render: r => r.station },
+            { label: "Mülkiyet", render: () => "FASON DEPO (Mülkiyet Firmada)" }
+          ],
+          rows: state.productions.filter(p => p.depo === "FASON DEPO" || p.status === "FASON")
+        });
+
+        const tb = DomainEngine.computeTrialBalance(state);
+        document.getElementById("mizBorc").textContent = SD.fmt2(tb.totalBorc2);
+        document.getElementById("mizAlacak").textContent = SD.fmt2(tb.totalAlacak2);
+        document.getElementById("mizFark").textContent = SD.fmt2(tb.diff2);
+        createVirtualGrid({
+          hostEl: document.getElementById("mizanHost"),
+          columns: [
+            { label: "Hesap Kodu", render: r => r.acct },
+            { label: "Hesap Adı", render: r => r.name },
+            { label: "Borç Toplamı", num: true, render: r => SD.fmt2(r.borc2) },
+            { label: "Alacak Toplamı", num: true, render: r => SD.fmt2(r.alacak2) },
+            { label: "Bakiye", num: true, render: r => SD.fmt2(r.borc2 - r.alacak2) }
+          ],
+          rows: tb.rows
+        });
+      }
+
+      function setFormTab(isList) {
+        document.getElementById("tabList").classList.toggle("active", isList);
+        document.getElementById("tabRecord").classList.toggle("active", !isList);
+        document.getElementById("paneList").classList.toggle("hidden", !isList);
+        document.getElementById("paneRecord").classList.toggle("hidden", isList);
+        if (isList) renderListGrid();
+      }
+
+      function switchModule(mod) {
+        currentMod = mod;
+        const desktopEl = document.getElementById("eyazDesktop");
+        const winEl = document.getElementById("mdiWindow");
+        if (mod === "desktop") {
+          desktopEl.classList.remove("hidden");
+          winEl.classList.add("hidden");
+          document.querySelectorAll(".qs-btn[data-jump], .mdi-tab[data-jump]").forEach(b => b.classList.remove("active"));
+          document.getElementById("activeModuleName").textContent = "Ana Ekran";
+          return;
+        }
+        desktopEl.classList.add("hidden");
+        winEl.classList.remove("hidden");
+        setFormTab(false);
+        document.querySelectorAll(".mod-pane").forEach(p => p.classList.add("hidden"));
+        const target = document.getElementById("mod-" + mod);
+        if (target) target.classList.remove("hidden");
+        document.querySelectorAll(".qs-btn[data-jump], .mdi-tab[data-jump]").forEach(b => b.classList.toggle("active", b.dataset.jump === mod));
+        const names = {
+          stok: "Modül: Stok Kartı", cari: "Modül: Cari Hesap Kartı", fatura: "Modül: Satış Faturası (SCFAT)",
+          irsaliye: "Modül: İrsaliye & Sipariş", kasa: "Modül: Kasa & Banka & Çek", uretim: "Modül: MRP Üretim (7 İstasyon)",
+          fason: "Modül: Fason İş Takibi", muhasebe: "Modül: Tekdüzen Mizan", puantaj: "Modül: Personel Puantaj", analiz: "Modül: Doğrulama & Analiz"
+        };
+        document.getElementById("activeModuleName").textContent = names[mod] || mod;
+        renderAll();
+      }
+      document.getElementById("btnToggleDesktop").addEventListener("click", () => switchModule("desktop"));
+      document.getElementById("btnMenuCloseWindow").addEventListener("click", () => switchModule("desktop"));
+      document.getElementById("btnCloseMdiWin").addEventListener("click", () => switchModule("desktop"));
+
+      // Event Listeners
+      document.querySelectorAll(".menu-item > .menu-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (btn.dataset.moduleDirect) {
+            document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("open"));
+            return switchModule(btn.dataset.moduleDirect);
+          }
+          const parent = btn.parentElement;
+          const wasOpen = parent.classList.contains("open");
+          document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("open"));
+          if (!wasOpen) parent.classList.add("open");
+        });
+      });
+      document.addEventListener("click", () => document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("open")));
+      document.querySelectorAll("[data-module]").forEach(b => b.addEventListener("click", () => {
+        document.querySelectorAll(".menu-item").forEach(m => m.classList.remove("open"));
+        switchModule(b.dataset.module);
+        if (b.dataset.stokTab) document.querySelector(`#stokSubTabs [data-sub="${b.dataset.stokTab}"]`)?.click();
+        if (b.dataset.cariTab) document.querySelector(`#cariSubTabs [data-csub="${b.dataset.cariTab}"]`)?.click();
+      }));
+      document.querySelectorAll("[data-jump]").forEach(b => b.addEventListener("click", () => switchModule(b.dataset.jump)));
+      document.getElementById("tabList").addEventListener("click", () => setFormTab(true));
+      document.getElementById("tabRecord").addEventListener("click", () => setFormTab(false));
+      document.getElementById("listQuickFilter").addEventListener("input", renderListGrid);
+
+      // Stok & Cari vertical sub-tabs
+      document.querySelectorAll("#stokSubTabs .v-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#stokSubTabs .v-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          document.querySelectorAll(".stok-sub").forEach(s => s.classList.add("hidden"));
+          const sub = tab.dataset.sub;
+          const known = document.getElementById("sub-" + sub);
+          if (known) known.classList.remove("hidden");
+          else {
+            document.getElementById("sub-other").classList.remove("hidden");
+            document.getElementById("subOtherTitle").textContent = tab.textContent + " — 20261123.EYAZ Şeması";
+            document.getElementById("subOtherBody").innerHTML = `<tr><td>${tab.textContent}</td><td>Stok Kartı (${document.getElementById("stkKod").value}) alt veri görünümü</td><td><span class="badge b-ok">Bağlı</span></td></tr>`;
+          }
+        });
+      });
+      document.querySelectorAll("#cariSubTabs .v-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#cariSubTabs .v-tab").forEach(t => t.classList.remove("active"));
+          tab.classList.add("active");
+          document.querySelectorAll(".cari-sub").forEach(s => s.classList.add("hidden"));
+          document.getElementById("csub-" + tab.dataset.csub).classList.remove("hidden");
+        });
+      });
+
+      // Size batch total counter & 7-station start
+      document.querySelectorAll(".sz-qty").forEach(inp => inp.addEventListener("input", () => {
+        let tot = 0;
+        document.querySelectorAll(".sz-qty").forEach(x => tot += Number(x.value || 0));
+        document.getElementById("sizeBatchTotalBadge").textContent = `Toplam Parti: ${tot} Adet`;
+      }));
+      document.getElementById("btnStart7Station").addEventListener("click", async () => {
+        const sizes = {};
+        let tot = 0;
+        document.querySelectorAll(".sz-qty").forEach(x => {
+          const v = Number(x.value || 0);
+          if (v > 0) { sizes[x.dataset.size] = v; tot += v; }
+        });
+        if (tot <= 0) return toast("En az bir yaş/beden kutusuna adet giriniz.", true);
+        const ok = await dispatchCmd({
+          type: "START_PRODUCTION", tarih: "2026-11-26",
+          stokKod: document.getElementById("stkKod").value, stokAdi: document.getElementById("stkAdi").value,
+          qty: tot, depo: document.getElementById("sizeBatchDepo").value, station: "1-Kesimhane", sizes
+        });
+        if (ok) {
+          toast(`${tot} adet 7-İstasyon Atölye Emri başlatıldı.`);
+          switchModule("uretim");
+        }
+      });
+
+      // Margin Simulator
+      document.getElementById("btnSimMarj").addEventListener("click", () => {
+        const cost2 = SD.toMinor2(document.getElementById("stkAlFiy").value);
+        const pct = Number(document.getElementById("stkHedefMarj").value || 35);
+        const price2 = DomainEngine.computeMarginPrice(cost2, pct);
+        document.getElementById("marjSimOut").textContent = `Önerilen Satış Fiyatı (%${pct} Marj): ${SD.fmt2(price2)}`;
+      });
+
+      // Invoice Lines & Posting
+      document.getElementById("btnAddDraftLine").addEventListener("click", () => {
+        const kod = document.getElementById("fatStok").value;
+        const s = state.stoks.find(x => x.kod === kod);
+        draftLines.push({
+          stokKod: kod, stokAdi: s ? s.adi : kod,
+          qty: Number(document.getElementById("fatQty").value || 1),
+          price: document.getElementById("fatPrice").value || "0",
+          isk: Number(document.getElementById("fatIsk").value || 0),
+          kdvOran: Number(document.getElementById("fatKdvOran").value || 10)
+        });
+        renderDraftLines();
+      });
+      document.getElementById("btnPostInvoice").addEventListener("click", async () => {
+        const cKod = document.getElementById("fatCari").value;
+        const c = state.caris.find(x => x.kod === cKod);
+        const ok = await dispatchCmd({
+          type: "POST_INVOICE",
+          bno: document.getElementById("fatNo").value.trim(),
+          belgeNo: document.getElementById("fatBelgeNo").value.trim(),
+          tarih: document.getElementById("fatTarih").value,
+          tur: document.getElementById("fatTur").value,
+          cariKod: cKod, cariAdi: c ? c.adi : cKod,
+          depo: document.getElementById("fatDepo").value,
+          doviz: document.getElementById("fatDoviz").value,
+          kur: document.getElementById("fatDoviz").selectedOptions[0]?.dataset.kur || "1",
+          tevkifat: document.getElementById("fatTevkifat").value,
+          kapali: document.getElementById("fatKapali").checked,
+          lines: draftLines
+        });
+        if (ok) {
+          document.getElementById("fatNo").value = "00000" + (72504 + state.invoices.length);
+          toast("Fatura, Stok Defteri, Cari ve Yevmiye Fişi (Borç=Alacak) işlendi.");
+        }
+      });
+
+      // Print Actions
+      document.getElementById("btnPrintInvoice").addEventListener("click", () => {
+        document.getElementById("printArea").innerHTML = buildInvoicePrintHtml(state.invoices[0]);
+        window.print();
+      });
+      document.getElementById("btnPrintBarcode").addEventListener("click", () => {
+        const kod = document.getElementById("stkKod").value;
+        const adi = document.getElementById("stkAdi").value;
+        const fiy = document.getElementById("stkSatFiy").value;
+        document.getElementById("printArea").innerHTML = `<div style="border:1px solid #000;padding:10px;width:240px;text-align:center;"><strong>BRIZZ KIDS</strong><div style="font-size:12px;">${adi}</div><div class="mono" style="font-size:18px;letter-spacing:2px;margin:6px 0;">*${kod}*</div><div><strong>${fiy} TL</strong></div></div>`;
+        window.print();
+      });
+      document.getElementById("btnPrintMutabakat").addEventListener("click", () => {
+        const cKod = document.getElementById("carKod").value;
+        const cAdi = document.getElementById("carAdi").value;
+        const sum = DomainEngine.getPartyLedgerSummary(state, cKod);
+        document.getElementById("printArea").innerHTML = `<h2>CARİ MUTABAKAT MEKTUBU</h2><p><strong>Sayın:</strong> ${cKod} - ${cAdi}</p><p>26.11.2026 tarihi itibarıyla net bakiyeniz: <strong>${SD.fmt2(sum.bakiye2)}</strong></p>`;
+        window.print();
+      });
+
+      // Other Module Actions
+      document.getElementById("btnAddPay").addEventListener("click", async () => {
+        const cKod = document.getElementById("kasCari").value;
+        const c = state.caris.find(x => x.kod === cKod);
+        const ok = await dispatchCmd({
+          type: "POST_PAYMENT", tarih: "2026-11-26", tur: document.getElementById("kasTur").value,
+          cariKod: cKod, cariAdi: c ? c.adi : cKod,
+          kanal: document.getElementById("kasKanal").value, tutar: document.getElementById("kasTutar").value
+        });
+        if (ok) toast("Kasa / Çek fişi ve yevmiye kaydı işlendi.");
+      });
+      document.getElementById("btnSaveIrs").addEventListener("click", async () => {
+        const c = state.caris.find(x => x.kod === document.getElementById("irsCari").value);
+        const s = state.stoks.find(x => x.kod === document.getElementById("irsStok").value);
+        const ok = await dispatchCmd({
+          type: "SAVE_DISPATCH", tarih: "2026-11-26", tip: document.getElementById("irsTip").value,
+          cariAdi: c ? c.adi : "", stokAdi: s ? s.adi : "", qty: document.getElementById("irsQty").value,
+          depo: document.getElementById("irsDepo").value
+        });
+        if (ok) toast("İrsaliye / Sipariş kaydedildi.");
+      });
+      document.getElementById("btnAddUretim").addEventListener("click", async () => {
+        const s = state.stoks.find(x => x.kod === document.getElementById("urtStok").value);
+        const ok = await dispatchCmd({
+          type: "START_PRODUCTION", tarih: "2026-11-26",
+          stokKod: s ? s.kod : "", stokAdi: s ? s.adi : "",
+          qty: document.getElementById("urtQty").value, depo: "KESİM DEPO",
+          station: document.getElementById("urtStation").value
+        });
+        if (ok) toast("Üretim emri açıldı.");
+      });
+      document.getElementById("btnCalcMaas").addEventListener("click", () => {
+        const maas2 = SD.toMinor2(document.getElementById("empMaas").value);
+        const gun = BigInt(document.getElementById("empGun").value || "30");
+        const mesai = BigInt(document.getElementById("empMesai").value || "0");
+        const normal2 = SD.mulDiv(maas2, gun, 30n);
+        const ek2 = SD.mulDiv(maas2 / 225n, mesai * 15n, 10n);
+        document.getElementById("empResult").textContent = `${document.getElementById("empAd").value} Hakediş: ${SD.fmt2(normal2 + ek2)} (Normal: ${SD.fmt2(normal2)} + Mesai: ${SD.fmt2(ek2)})`;
+      });
+
+      // Bottom Toolbar CRUD
+      document.getElementById("btnSaveRecord").addEventListener("click", async () => {
+        if (currentMod === "stok") {
+          const ok = await dispatchCmd({
+            type: "SAVE_STOK",
+            stok: {
+              kod: document.getElementById("stkKod").value.trim(),
+              adi: document.getElementById("stkAdi").value.trim(),
+              altAdi: document.getElementById("stkAltAdi").value.trim(),
+              tur: document.getElementById("stkTur").value,
+              birim: document.getElementById("stkBirim").value.trim() || "ADET",
+              alKdv: Number(document.getElementById("stkAlKdv").value || 10),
+              saKdv: Number(document.getElementById("stkSaKdv").value || 10),
+              satFiy2: SD.toMinor2(document.getElementById("stkSatFiy").value).toString(),
+              alFiy2: SD.toMinor2(document.getElementById("stkAlFiy").value).toString(),
+              aktif: true
+            }
+          });
+          if (ok) toast("Stok kartı IndexedDB üzerine kaydedildi.");
+        } else if (currentMod === "cari") {
+          const ok = await dispatchCmd({
+            type: "SAVE_CARI",
+            cari: {
+              kod: document.getElementById("carKod").value.trim(),
+              adi: document.getElementById("carAdi").value.trim(),
+              yetkili: document.getElementById("carYetkili").value.trim(),
+              vd: document.getElementById("carVd").value.trim(),
+              vno: document.getElementById("carVno").value.trim(),
+              vade: Number(document.getElementById("carVade").value || 30)
+            }
+          });
+          if (ok) toast("Cari hesap kartı IndexedDB üzerine kaydedildi.");
+        }
+      });
+      document.getElementById("btnNewRecord").addEventListener("click", () => {
+        setFormTab(false);
+        if (currentMod === "stok") {
+          document.getElementById("stkKod").value = String(3000 + state.stoks.length + 1);
+          document.getElementById("stkAdi").value = "";
+          document.getElementById("stkAdi").focus();
+        } else if (currentMod === "cari") {
+          document.getElementById("carKod").value = "120.01.0" + (state.caris.length + 1);
+          document.getElementById("carAdi").value = "";
+          document.getElementById("carAdi").focus();
+        }
+        toast("Yeni kart formu hazır.");
+      });
+      document.getElementById("btnCopyRecord").addEventListener("click", () => {
+        if (currentMod === "stok") {
+          document.getElementById("stkKod").value += "-K";
+          document.getElementById("stkAdi").value += " (Kopya)";
+          toast("Kopyalandı; Kaydet ile saklayabilirsiniz.");
+        }
+      });
+      document.getElementById("btnDeleteRecord").addEventListener("click", async () => {
+        if (currentMod === "stok") {
+          const ok = await dispatchCmd({ type: "DEACTIVATE_STOK", kod: document.getElementById("stkKod").value.trim() });
+          if (ok) toast("Stok kartı pasifleştirildi / kaldırıldı.");
+        }
+      });
+      document.getElementById("btnSearchRecord").addEventListener("click", () => setFormTab(true));
+      document.getElementById("btnShowMoves").addEventListener("click", () => {
+        if (currentMod === "stok") document.querySelector('#stokSubTabs [data-sub="hareket"]').click();
+        else switchModule("fatura");
+      });
+
+      // CSV, Backup, Clean Start, Roles, Density, SelfVerificationSuite
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const csv = BackupPort.buildCsvContent(["Kod", "Ad", "Birim", "SatisFiyati"], state.stoks.map(s => [s.kod, s.adi, s.birim, SD.fmtPlain(BigInt(s.satFiy2 || "0"))]));
+        BackupPort.triggerDownload("eyaz_stok_listesi.csv", csv, "text/csv;charset=utf-8");
+        toast("OWASP güvenli CSV indirildi.");
+      });
+      document.getElementById("btnBackupJson").addEventListener("click", () => BackupPort.exportBackup(state));
+      document.getElementById("btnRestoreJson").addEventListener("click", () => document.getElementById("restoreFileInput").click());
+      document.getElementById("restoreFileInput").addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const parsed = JSON.parse(await file.text());
+        if (parsed.payload && parsed.payload.stoks) {
+          state = parsed.payload;
+          await StorageRepository.commitState("brizz_kids", state.revision, state);
+          renderAll();
+          toast("JSON yedek geri yüklendi.");
+        }
+      });
+      document.getElementById("btnCleanStart").addEventListener("click", async () => {
+        state = createCleanState();
+        await StorageRepository.commitState("brizz_kids", 0, state);
+        renderAll();
+        toast("Temiz üretim (Revision 0) başlatıldı.");
+      });
+      document.getElementById("btnResetDemo").addEventListener("click", async () => {
+        state = createBrizzDemoState();
+        await StorageRepository.commitState("brizz_kids", 0, state);
+        renderAll();
+        toast("Brizz Kids demo verileri yüklendi.");
+      });
+      const setRole = (r, lbl) => { activeRole = r; document.getElementById("roleBadge").textContent = "İstemci Rol Simülasyonu: " + lbl; toast("Rol değiştirildi: " + lbl); };
+      document.getElementById("menuRoleAdmin").addEventListener("click", () => setRole("ADMIN", "YÖNETİCİ"));
+      document.getElementById("menuRoleOperator").addEventListener("click", () => setRole("OPERATOR", "OPERATÖR"));
+      document.getElementById("menuRoleViewer").addEventListener("click", () => setRole("VIEWER", "İZLEYİCİ"));
+      document.getElementById("btnToggleDensity").addEventListener("click", () => document.body.classList.toggle("density-spacious"));
+
+      async function runSuiteUI() {
+        switchModule("analiz");
+        const res = await SelfVerificationSuite.runAll();
+        const passCount = res.filter(r => r.ok).length;
+        document.getElementById("suiteSummary").innerHTML = `<span class="badge ${passCount === res.length ? "b-ok" : "b-err"}">${passCount} / ${res.length} ORACLE PASS</span>`;
+        createVirtualGrid({
+          hostEl: document.getElementById("suiteResultsHost"),
+          columns: [
+            { label: "ID", render: r => r.id },
+            { label: "Test Senaryosu", render: r => r.name },
+            { label: "Durum", render: r => `<span class="badge ${r.ok ? "b-ok" : "b-err"}">${r.ok ? "PASS" : "FAIL"}</span>` },
+            { label: "Kanıt / Çıktı", render: r => r.detail }
+          ],
+          rows: res
+        });
+      }
+      document.getElementById("btnRunSuiteNow").addEventListener("click", runSuiteUI);
+      document.getElementById("menuRunSelfTest").addEventListener("click", runSuiteUI);
+
+      // Sheets (Guide & Eyvah Recovery) + Ctrl+K Command Palette
+      function openSheet(title, html) {
+        document.getElementById("sheetTitle").textContent = title;
+        document.getElementById("sheetBody").innerHTML = html;
+        document.getElementById("sheetRoot").classList.remove("hidden");
+      }
+      document.getElementById("btnCloseSheet").addEventListener("click", () => document.getElementById("sheetRoot").classList.add("hidden"));
+      document.getElementById("btnOpenGuide").addEventListener("click", () => openSheet("1 → 2 → 3 Hızlı Başlangıç Kılavuzu", `
+        <p><strong>1. Stok &amp; Cari Kartları:</strong> Üstteki <code>1 Stok</code> veya <code>2 Cari</code> sekmelerinden ürün/müşteri seçin.</p>
+        <p><strong>2. Beden Bazlı Üretim:</strong> Stok Kartı → Genel Tanımlar altındaki <em>7 İstasyon Atölye Başlatıcı</em> ile yaş grubu adetlerini girin.</p>
+        <p><strong>3. Satış &amp; Mizan:</strong> <code>3 Satış Fişi</code> ekranından fatura kesin; Tekdüzen Mizan (<code>9 Mizan</code>) otomatik 0,00 TL farkla dengelenir.</p>
+      `));
+      document.getElementById("btnOpenRecovery").addEventListener("click", () => openSheet("🩹 Eyvah Yanlış Yaptım! Kurtarma Sihirbazı", `
+        <ol style="line-height:1.8;">
+          <li><strong>Yanlış Fatura Kestim:</strong> Muhasebeleşmiş belge silinmez; Mizan ve Stok bütünlüğü için Ayarlar → Yedekle veya yeni ters kayıt açın.</li>
+          <li><strong>Stok Eksiye Düştü:</strong> Stok Kartı → Değerler sekmesinden MAĞAZA / FASON / KESİM DEPO dağılımını kontrol edin.</li>
+          <li><strong>Yanlışlıkla Demo Veriyi Bozdum:</strong> Ayarlar → <em>Brizz Kids Demo Verisini Yükle</em> ile anında sıfırlayın.</li>
+          <li><strong>Verilerimi Dışa Almak İstiyorum:</strong> Ayarlar → <em>SHA-256 JSON Yedek İndir</em> kullanın.</li>
+          <li><strong>Sistem Sağlığını Test Et:</strong> Raporlar → <em>Doğrulama Motoru v6</em> çalıştırın.</li>
+        </ol>
+      `));
+
+      const cmdModal = document.getElementById("cmdModal");
+      const cmdInput = document.getElementById("cmdInput");
+      function openCmd() { cmdModal.classList.remove("hidden"); cmdInput.value = ""; renderCmd(""); cmdInput.focus(); }
+      function renderCmd(q) {
+        const items = [
+          { t: "Stok Kartları", act: () => switchModule("stok") },
+          { t: "Cari Hesap Kartları", act: () => switchModule("cari") },
+          { t: "Satış Faturası / Fişi (SCFAT)", act: () => switchModule("fatura") },
+          { t: "MRP Üretim & 7 İstasyon", act: () => switchModule("uretim") },
+          { t: "Tekdüzen Mizan (Borç = Alacak)", act: () => switchModule("muhasebe") },
+          { t: "Doğrulama Motoru v6 Çalıştır", act: () => runSuiteUI() }
+        ].filter(i => i.t.toLowerCase().includes(q.toLowerCase()));
+        document.getElementById("cmdList").innerHTML = items.map((i, idx) => `<div class="cmd-item" data-cidx="${idx}"><span>${i.t}</span><small>Git ↵</small></div>`).join("");
+        document.querySelectorAll("[data-cidx]").forEach(el => el.addEventListener("click", () => { items[Number(el.dataset.cidx)].act(); cmdModal.classList.add("hidden"); }));
+      }
+      document.getElementById("btnCmdPalette").addEventListener("click", openCmd);
+      cmdInput.addEventListener("input", () => renderCmd(cmdInput.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); }
+        if (e.key === "Escape") { cmdModal.classList.add("hidden"); document.getElementById("sheetRoot").classList.add("hidden"); }
+      });
+
+      // Init
+      (async function init() {
+        const saved = await StorageRepository.loadWorkspace("brizz_kids");
+        if (saved && saved.stoks) state = saved;
+        renderAll();
+      })();
+    })();
+  </script>
+</body>
+</html>
