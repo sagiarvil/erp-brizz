@@ -1965,6 +1965,56 @@
               id: "IRS-" + String(next.dispatches.length + 1).padStart(4, "0"),
               tarih: cmd.tarih, tip: cmd.tip, cariAdi: cmd.cariAdi, stokAdi: cmd.stokAdi, qty: Number(cmd.qty), depo: cmd.depo
             });
+          } else if (type === "REVERSE_INVOICE") {
+            this.checkRolePermission(role, "reverse");
+            const inv = next.invoices.find(i => i.bno === cmd.bno);
+            if (!inv) throw new Error("Fatura bulunamadı: " + cmd.bno);
+            if (inv.status === "REVERSED") throw new Error("Fatura zaten iptal edilmiş.");
+            inv.status = "REVERSED";
+            (inv.lines || []).forEach((ln, idx) => {
+              next.stockLedger.unshift({
+                id: "REV-" + Date.now() + "-" + idx,
+                tarih: cmd.tarih || inv.tarih,
+                evrak: "Fatura İptal / Ters Kayıt",
+                evrakNo: inv.bno + "-IPTAL",
+                stokKod: ln.stokKod, stokAdi: ln.stokAdi, depo: inv.depo,
+                cariKod: inv.cariKod, cariAdi: inv.cariAdi,
+                giris: inv.tur === "SATIS" ? Number(ln.qty) : 0,
+                cikis: inv.tur === "ALIS" ? Number(ln.qty) : 0,
+                birimFiy2: SD.toMinor2(ln.price).toString(), tutar2: "0"
+              });
+            });
+            const ara2 = BigInt(inv.ara2 || "0"), kdv2 = BigInt(inv.kdv2 || "0"), genel2 = BigInt(inv.genel2 || "0");
+            if (inv.tur === "SATIS") {
+              const rLines = [
+                { acct: "610", name: "Satıştan İadeler", borc2: ara2.toString(), alacak2: "0" },
+                { acct: "120", name: "Alıcılar", borc2: "0", alacak2: genel2.toString() }
+              ];
+              if (kdv2 > 0n) rLines.push({ acct: "391", name: "Hesaplanan KDV", borc2: kdv2.toString(), alacak2: "0" });
+              this.postJournalVoucher(next, { date: cmd.tarih || inv.tarih, docNo: inv.bno + "-IPTAL", desc: `Ters Kayıt - ${inv.cariAdi}`, lines: rLines });
+            }
+          } else if (type === "ADVANCE_PRODUCTION") {
+            this.checkRolePermission(role, "post");
+            const STATIONS = ["1-Kesimhane", "2-Tasnif/Numara", "3-Baskı/Nakış", "4-Dikim Atölyesi", "5-Overlok/Reçme", "6-Ütü/Kalite", "7-Paketleme/Depo"];
+            const pr = next.productions.find(p => p.id === cmd.id);
+            if (!pr) throw new Error("Üretim emri bulunamadı.");
+            if (pr.status === "TAMAMLANDI") throw new Error("Üretim zaten tamamlandı.");
+            const idx = STATIONS.indexOf(pr.station);
+            if (idx >= 0 && idx < STATIONS.length - 1) {
+              pr.station = STATIONS[idx + 1];
+            } else {
+              pr.station = "7-Paketleme/Depo";
+              pr.status = "TAMAMLANDI";
+              next.stockLedger.unshift({
+                id: "URT-IN-" + Date.now(),
+                tarih: cmd.tarih || pr.tarih,
+                evrak: "Üretimden Giriş Fişi",
+                evrakNo: pr.id,
+                stokKod: pr.stokKod, stokAdi: pr.stokAdi, depo: "MAĞAZA DEPO",
+                cariKod: "URT", cariAdi: "İÇ ATÖLYE",
+                giris: Number(pr.qty), cikis: 0, birimFiy2: "0", tutar2: "0"
+              });
+            }
           }
           next.revision = (next.revision || 0) + 1;
           return { state: next };
@@ -2322,6 +2372,22 @@
             assert(sw <= iw + 1, `Taşma tespit edildi: ${sw} > ${iw}`);
             return `${sw}px <= ${iw}px`;
           });
+          check("OR-15", "Fatura Ters Kayıt (Onay İptal) Mizan Dengesi", () => {
+            const base = createBrizzDemoState();
+            const res = DomainEngine.execute(base, { type: "REVERSE_INVOICE", bno: "0000072503", tarih: "2026-11-26" });
+            const tb = DomainEngine.computeTrialBalance(res.state);
+            assert(res.state.invoices[0].status === "REVERSED" && tb.diff2 === 0n, "Ters kayıt mizanı bozdu");
+            return "REVERSED + Mizan Fark=0,00 TL";
+          });
+          check("OR-16", "7-İstasyon Üretim Tamamlama -> MAĞAZA DEPO Girişi", () => {
+            const base = createBrizzDemoState();
+            base.productions[0].station = "7-Paketleme/Depo";
+            const before = DomainEngine.getProductStockSummary(base, "1029").giris;
+            const res = DomainEngine.execute(base, { type: "ADVANCE_PRODUCTION", id: "URT-0001", tarih: "2026-11-26" });
+            const after = DomainEngine.getProductStockSummary(res.state, "1029").giris;
+            assert(res.state.productions[0].status === "TAMAMLANDI" && after === before + 350, "Üretim girişi yansımadı");
+            return `TAMAMLANDI (+350 ADET -> ${after})`;
+          });
           return results;
         }
       };
@@ -2666,6 +2732,14 @@
         }
 
         renderDraftLines();
+        window.__reverseInv = async (bno) => {
+          const ok = await dispatchCmd({ type: "REVERSE_INVOICE", bno, tarih: "2026-11-26" });
+          if (ok) toast("Fatura ters kayıt ile iptal edildi: " + bno);
+        };
+        window.__advProd = async (id) => {
+          const ok = await dispatchCmd({ type: "ADVANCE_PRODUCTION", id, tarih: "2026-11-26" });
+          if (ok) toast("Üretim istasyonu ilerletildi: " + id);
+        };
         createVirtualGrid({
           hostEl: document.getElementById("fatListHost"),
           columns: [
@@ -2673,9 +2747,10 @@
             { label: "Tarih", render: r => r.tarih },
             { label: "Tür", render: r => r.tur },
             { label: "Cari", render: r => `${r.cariKod} - ${r.cariAdi}` },
-            { label: "Depo", render: r => r.depo },
+            { label: "Durum", render: r => `<span class="badge ${r.status === "REVERSED" ? "b-err" : "b-ok"}">${r.status || "POSTED"}</span>` },
             { label: "KDV", num: true, render: r => SD.fmt2(BigInt(r.kdv2)) },
-            { label: "Genel Toplam", num: true, render: r => SD.fmt2(BigInt(r.genel2)) }
+            { label: "Genel Toplam", num: true, render: r => SD.fmt2(BigInt(r.genel2)) },
+            { label: "İşlem", render: r => r.status === "REVERSED" ? "-" : `<button type="button" class="tb-btn danger" onclick="window.__reverseInv('${r.bno}')">Onay İptal</button>` }
           ],
           rows: state.invoices
         });
@@ -2717,7 +2792,8 @@
             { label: "Parti Adet", num: true, render: r => r.qty },
             { label: "Depo", render: r => r.depo },
             { label: "İstasyon", render: r => r.station },
-            { label: "Durum", render: r => `<span class="badge b-info">${r.status}</span>` }
+            { label: "Durum", render: r => `<span class="badge ${r.status === "TAMAMLANDI" ? "b-ok" : "b-info"}">${r.status}</span>` },
+            { label: "İşlem", render: r => r.status === "TAMAMLANDI" ? "✓ Depoda" : `<button type="button" class="tb-btn primary" onclick="window.__advProd('${r.id}')">İlerlet ▶</button>` }
           ],
           rows: state.productions
         });
@@ -3043,6 +3119,14 @@
               saKdv: Number(document.getElementById("stkSaKdv").value || 10),
               satFiy2: SD.toMinor2(document.getElementById("stkSatFiy").value).toString(),
               alFiy2: SD.toMinor2(document.getElementById("stkAlFiy").value).toString(),
+              kat1: document.getElementById("stkKat1").value.trim(),
+              kat2: document.getElementById("stkKat2").value.trim(),
+              kat3: document.getElementById("stkKat3").value.trim(),
+              kat4: document.getElementById("stkKat4").value.trim(),
+              kat5: document.getElementById("stkKat5").value.trim(),
+              marka: document.getElementById("stkMarka").value.trim(),
+              ozelKod: document.getElementById("stkOzelKod").value.trim(),
+              aciklama: document.getElementById("stkAciklama").value.trim(),
               aktif: true
             }
           });
@@ -3056,7 +3140,11 @@
               yetkili: document.getElementById("carYetkili").value.trim(),
               vd: document.getElementById("carVd").value.trim(),
               vno: document.getElementById("carVno").value.trim(),
-              vade: Number(document.getElementById("carVade").value || 30)
+              vade: Number(document.getElementById("carVade").value || 30),
+              adres: document.getElementById("carAdres").value.trim(),
+              tel: document.getElementById("carTel").value.trim(),
+              mail: document.getElementById("carMail").value.trim(),
+              unvan1: document.getElementById("carUnvan1").value.trim()
             }
           });
           if (ok) toast("Cari hesap kartı IndexedDB üzerine kaydedildi.");
