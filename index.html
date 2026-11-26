@@ -2576,6 +2576,76 @@
             footerHtml: `<tr><td colspan="7">Toplam ${rows.length} Stok Kartı</td></tr>`
           });
         }
+        if (currentMod === "fatura") {
+          const rows = state.invoices.filter(i => i.bno.toLowerCase().includes(q) || i.cariAdi.toLowerCase().includes(q));
+          createVirtualGrid({
+            hostEl: host,
+            columns: [
+              { label: "İşlem No", render: r => r.bno },
+              { label: "Belge No", render: r => r.belgeNo || "-" },
+              { label: "Tarih", render: r => r.tarih },
+              { label: "C.Kodu", render: r => r.cariKod },
+              { label: "C.Adı", render: r => r.cariAdi },
+              { label: "Tutar", num: true, render: r => SD.fmt2(BigInt(r.genel2)) },
+              { label: "Döviz", render: r => r.doviz || "TRY" }
+            ],
+            rows,
+            onRowClick: (inv) => {
+              document.getElementById("fatNo").value = inv.bno;
+              document.getElementById("fatBelgeNo").value = inv.belgeNo || "";
+              document.getElementById("fatTarih").value = inv.tarih;
+              document.getElementById("fatCari").value = inv.cariKod;
+              document.getElementById("fatDepo").value = inv.depo;
+              draftLines = DomainEngine.clone(inv.lines || []);
+              setFormTab(false);
+              renderDraftLines();
+              toast("Kayıtlı fatura görüntülendi (" + inv.bno + "). Yeni fatura için 📄 Yeni'ye basın.");
+            },
+            footerHtml: `<tr><td colspan="7">Toplam ${rows.length} Fatura / Satış Fişi</td></tr>`
+          });
+        } else if (currentMod === "kasa") {
+          createVirtualGrid({
+            hostEl: host,
+            columns: [
+              { label: "Fiş No", render: r => r.fis },
+              { label: "Tarih", render: r => r.tarih },
+              { label: "Tür", render: r => r.tur },
+              { label: "Cari", render: r => r.cariAdi },
+              { label: "Tutar", num: true, render: r => SD.fmt2(BigInt(r.tut2)) }
+            ],
+            rows: state.payments
+          });
+        } else if (currentMod === "irsaliye") {
+          createVirtualGrid({
+            hostEl: host,
+            columns: [
+              { label: "Belge No", render: r => r.id },
+              { label: "Tarih", render: r => r.tarih },
+              { label: "Tip", render: r => r.tip },
+              { label: "Cari", render: r => r.cariAdi },
+              { label: "Miktar", num: true, render: r => r.qty }
+            ],
+            rows: state.dispatches
+          });
+        } else if (currentMod === "uretim" || currentMod === "fason") {
+          createVirtualGrid({
+            hostEl: host,
+            columns: [
+              { label: "Emir No", render: r => r.id },
+              { label: "Stok", render: r => r.stokAdi },
+              { label: "Adet", num: true, render: r => r.qty },
+              { label: "İstasyon", render: r => r.station },
+              { label: "Durum", render: r => r.status }
+            ],
+            rows: state.productions
+          });
+        }
+      }
+
+      function nextInvoiceNo() {
+        let n = 72504 + state.invoices.length;
+        while (state.invoices.some(i => i.bno === String(n).padStart(10, "0"))) n++;
+        return String(n).padStart(10, "0");
       }
 
       function renderAll() {
@@ -2589,6 +2659,11 @@
         const sOpts = state.stoks.filter(s => s.aktif !== false).map(s => `<option value="${s.kod}">${s.kod} - ${s.adi}</option>`).join("");
         ["fatCari", "kasCari", "irsCari"].forEach(id => document.getElementById(id).innerHTML = cOpts);
         ["fatStok", "irsStok", "urtStok"].forEach(id => document.getElementById(id).innerHTML = sOpts);
+        const fatNoEl = document.getElementById("fatNo");
+        if (fatNoEl && state.invoices.some(i => i.bno === fatNoEl.value.trim())) {
+          fatNoEl.value = nextInvoiceNo();
+          document.getElementById("fatBelgeNo").value = String(2709 + state.invoices.length);
+        }
 
         renderDraftLines();
         createVirtualGrid({
@@ -2903,6 +2978,8 @@
         document.getElementById("printArea").innerHTML = `<div style="border:1px solid #000;padding:10px;width:240px;text-align:center;"><strong>BRIZZ KIDS</strong><div style="font-size:12px;">${adi}</div><div class="mono" style="font-size:18px;letter-spacing:2px;margin:6px 0;">*${kod}*</div><div><strong>${fiy} TL</strong></div></div>`;
         window.print();
       });
+      document.getElementById("btnPrintBarcodePlain")?.addEventListener("click", () => document.getElementById("btnPrintBarcode").click());
+      document.getElementById("btnPrintBarcodeFlat")?.addEventListener("click", () => document.getElementById("btnPrintBarcode").click());
       document.getElementById("btnPrintMutabakat").addEventListener("click", () => {
         const cKod = document.getElementById("carKod").value;
         const cAdi = document.getElementById("carAdi").value;
@@ -2983,6 +3060,14 @@
             }
           });
           if (ok) toast("Cari hesap kartı IndexedDB üzerine kaydedildi.");
+        } else if (currentMod === "fatura") {
+          document.getElementById("btnPostInvoice").click();
+        } else if (currentMod === "kasa") {
+          document.getElementById("btnAddPay").click();
+        } else if (currentMod === "irsaliye") {
+          document.getElementById("btnSaveIrs").click();
+        } else if (currentMod === "uretim") {
+          document.getElementById("btnAddUretim").click();
         }
       });
       document.getElementById("btnNewRecord").addEventListener("click", () => {
@@ -2991,18 +3076,41 @@
           document.getElementById("stkKod").value = String(3000 + state.stoks.length + 1);
           document.getElementById("stkAdi").value = "";
           document.getElementById("stkAdi").focus();
+          toast("Yeni stok kartı formu hazır.");
         } else if (currentMod === "cari") {
           document.getElementById("carKod").value = "120.01.0" + (state.caris.length + 1);
           document.getElementById("carAdi").value = "";
           document.getElementById("carAdi").focus();
+          toast("Yeni cari kart formu hazır.");
+        } else if (currentMod === "fatura") {
+          document.getElementById("fatNo").value = nextInvoiceNo();
+          document.getElementById("fatBelgeNo").value = String(2709 + state.invoices.length);
+          document.getElementById("fatTarih").value = "2026-11-26";
+          draftLines = [];
+          renderDraftLines();
+          updateFatStockBanner();
+          document.getElementById("fatQty").focus();
+          toast("Yeni fatura açıldı (" + document.getElementById("fatNo").value + "). Kalem ekleyip onaylayın.");
+        } else if (currentMod === "kasa") {
+          document.getElementById("kasTutar").value = "";
+          document.getElementById("kasTutar").focus();
+          toast("Yeni kasa/banka fişi hazır.");
+        } else {
+          toast("Yeni kayıt formu hazır.");
         }
-        toast("Yeni kart formu hazır.");
       });
       document.getElementById("btnCopyRecord").addEventListener("click", () => {
         if (currentMod === "stok") {
           document.getElementById("stkKod").value += "-K";
           document.getElementById("stkAdi").value += " (Kopya)";
-          toast("Kopyalandı; Kaydet ile saklayabilirsiniz.");
+          toast("Stok kartı kopyalandı; Kaydet ile saklayabilirsiniz.");
+        } else if (currentMod === "cari") {
+          document.getElementById("carKod").value += "-K";
+          document.getElementById("carAdi").value += " (Kopya)";
+          toast("Cari kart kopyalandı; Kaydet ile saklayabilirsiniz.");
+        } else if (currentMod === "fatura") {
+          document.getElementById("fatNo").value = nextInvoiceNo();
+          toast("Fatura yeni işlem no ile kopyalandı.");
         }
       });
       document.getElementById("btnDeleteRecord").addEventListener("click", async () => {
