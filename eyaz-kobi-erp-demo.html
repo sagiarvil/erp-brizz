@@ -997,6 +997,8 @@
                         <span class="lbl-txt">Kategori 1</span><input type="text" id="stkKat1" value="ÇOCUK ÜST / ALT" />
                         <span class="lbl-txt">Kategori 2</span><input type="text" id="stkKat2" value="ÜÇ İPLİK" />
                         <span class="lbl-txt">Kategori 3</span><input type="text" id="stkKat3" value="8-16 YAŞ" />
+                        <span class="lbl-txt">Kategori 4</span><input type="text" id="stkKat4" value="KIŞLIK SEZON" />
+                        <span class="lbl-txt">Kategori 5</span><input type="text" id="stkKat5" value="BRIZZ SERİ" />
                         <span class="lbl-txt">Özel Kodu</span><input type="text" id="stkOzelKod" value="BRZ-2026" />
                         <span class="lbl-txt">Marka</span><input type="text" id="stkMarka" value="BRIZZ KIDS" />
                         <span class="lbl-txt">Öz Nitelik</span><input type="text" id="stkOzNitelik" value="3 İplik Şardonlu" />
@@ -1036,23 +1038,30 @@
                 <div class="stok-sub hidden" id="sub-fiyat">
                   <div class="fieldset-grid">
                     <fieldset>
-                      <legend>Stok Kart Fiyatları &amp; Politika</legend>
+                      <legend>Stok Kart Fiyatları &amp; Fiyat Politikası</legend>
                       <div class="kv-2col">
                         <span class="lbl-txt">Satış Fiyatı</span><input type="text" id="stkSatFiy" value="210.00" /><select id="stkSatDov"><option>TRY</option><option>USD</option><option>EUR</option></select>
                         <span class="lbl-txt">Alış Fiyatı</span><input type="text" id="stkAlFiy" value="135.00" /><select id="stkAlDov"><option>TRY</option><option>USD</option><option>EUR</option></select>
                         <span class="lbl-txt">KDV Dahil/Hariç</span><select id="stkKdvDh" style="grid-column: span 2;"><option value="H">H - Hariç</option><option value="D">D - Dahil</option></select>
                         <span class="lbl-txt">Satışlarda</span><select style="grid-column: span 2;"><option>(0)Kart Satış fiyatı</option><option>(1)Özel Fiyat 1</option></select>
                         <span class="lbl-txt">Alışlarda</span><select style="grid-column: span 2;"><option>(1)Kart Alış fiyatı</option><option>(0)Son Alış</option></select>
+                        <span class="lbl-txt">Fiyat Çarpanı %</span><input type="number" id="stkFiyCarpan" value="0" /><span class="lbl-txt" style="font-size:10.5px;color:#1d4ed8;">ℹ İşlem Fiyat Bilgisi</span>
+                        <span class="lbl-txt">Kasada Fiyat Değişebilir</span><select style="grid-column: span 2;"><option>Hayır</option><option>Evet</option></select>
                         <span class="lbl-txt">Hedef Marj (%)</span><input type="number" id="stkHedefMarj" value="35" /><button type="button" class="tb-btn" id="btnSimMarj">Marj Simüle Et</button>
                       </div>
                       <div id="marjSimOut" style="margin-top:6px;font-size:11px;color:#1e40af;font-weight:600;"></div>
                     </fieldset>
                     <fieldset>
-                      <legend>Maliyetler &amp; Özel Fiyatlar</legend>
+                      <legend>Maliyetler &amp; Stok Kart Özel Fiyatları</legend>
                       <div class="kv-grid">
-                        <span class="lbl-txt">FIFO Maliyeti</span><input type="text" id="stkFifoMal" value="135,00 TL" readonly />
+                        <span class="lbl-txt">FIFO</span><input type="text" id="stkFifoMal" value="135,00 TL" readonly />
                         <span class="lbl-txt">Yür.Ağr.Ortalama</span><input type="text" id="stkYaoMal" value="135,00 TL" readonly />
+                        <span class="lbl-txt">Ortalama Maliyet</span><input type="text" id="stkOrtMal" value="135,00 TL" readonly />
                         <span class="lbl-txt">Üretim Maliyeti</span><input type="text" id="stkUrtMal" value="128,50 TL" readonly />
+                        <span class="lbl-txt">Özel Fiyat (1) / (2)</span><div style="display:flex;gap:4px;"><input type="text" value="200.00" /><input type="text" value="195.00" /></div>
+                        <span class="lbl-txt">Özel Fiyat (3) / (4)</span><div style="display:flex;gap:4px;"><input type="text" value="190.00" /><input type="text" value="185.00" /></div>
+                        <span class="lbl-txt">Özel Fiyat (5) / (6)</span><div style="display:flex;gap:4px;"><input type="text" value="180.00" /><input type="text" value="175.00" /></div>
+                        <span class="lbl-txt">Satış Dip Fiyat</span><input type="text" id="stkDipFiy" value="165.00" />
                         <span class="lbl-txt">İnt.Sat.Fiy (Toptan)</span><input type="text" id="stkIntToptan" value="195.00" />
                         <span class="lbl-txt">İnt.Sat.Fiy (Perakende)</span><input type="text" id="stkIntPerakende" value="240.00" />
                       </div>
@@ -1073,22 +1082,34 @@
                     <fieldset>
                       <legend>Son Satış Bilgileri</legend>
                       <div class="kv-grid">
-                        <span class="lbl-txt">İşlem Tarihi</span><input type="text" id="ssTarih" value="12.11.2026" readonly />
-                        <span class="lbl-txt">Belge Türü / No</span><input type="text" id="ssBelge" value="Satış Fişi • 0000070549" readonly />
+                        <span class="lbl-txt">İşlem Tarih</span><input type="text" id="ssTarih" value="12.11.2026" readonly />
+                        <span class="lbl-txt">Belge Türü / Nosu</span><input type="text" id="ssBelge" value="Satış Fişi • 0000070549" readonly />
                         <span class="lbl-txt">Müşteri No / Adı</span><input type="text" id="ssCari" value="2 - SATIŞ" readonly />
                         <span class="lbl-txt">Depo No / Adı</span><input type="text" id="ssDepo" value="2 - MAĞAZA DEPO" readonly />
-                        <span class="lbl-txt">Miktar</span><input type="text" id="ssMiktar" value="10.00 ADET" readonly />
-                        <span class="lbl-txt">KDV Hariç Birim Fiy.</span><input type="text" id="ssFiyat" value="210,00 TL" readonly />
+                        <span class="lbl-txt">Miktar</span><input type="text" id="ssMiktar" value="10.00" readonly />
+                        <span class="lbl-txt">Kdv Hariç Birim Fiyat</span><input type="text" id="ssFiyat" value="210.000" readonly />
+                        <span class="lbl-txt">Kdv Dahil Net Birim Fiyat</span><input type="text" value="210.000" readonly />
+                        <span class="lbl-txt">Kdv Hariç Net Birim Fiyat</span><input type="text" value="210.000" readonly />
+                        <span class="lbl-txt">Net Kar Yüzdesi / Tutarı</span><input type="text" value="% 35.71  |  75.00 TL" readonly />
                       </div>
                     </fieldset>
                     <fieldset>
-                      <legend>Son Alış Bilgileri</legend>
-                      <div class="kv-grid">
-                        <span class="lbl-txt">İşlem Tarihi</span><input type="text" value="02.11.2026" readonly />
-                        <span class="lbl-txt">Belge Türü / No</span><input type="text" value="Alış İrsaliyesi • AL-00412" readonly />
-                        <span class="lbl-txt">Tedarikçi</span><input type="text" value="320.01.001 - RAMAZAN BURAK" readonly />
-                        <span class="lbl-txt">Depo</span><input type="text" value="1 - FASON DEPO" readonly />
-                        <span class="lbl-txt">Miktar / Fiyat</span><input type="text" value="100 ADET • 135,00 TL" readonly />
+                      <legend>Son Alış Bilgileri &amp; Stok Akış Hızı</legend>
+                      <div class="kv-grid" style="margin-bottom:8px;">
+                        <span class="lbl-txt">İşlem Tarih</span><input type="text" value="02.11.2026" readonly />
+                        <span class="lbl-txt">Belge Türü / Nosu</span><input type="text" value="Alış İrsaliyesi • AL-00412" readonly />
+                        <span class="lbl-txt">Müşteri/Tedarikçi</span><input type="text" value="320.01.001 - RAMAZAN BURAK" readonly />
+                        <span class="lbl-txt">Depo No / Adı</span><input type="text" value="1 - FASON DEPO" readonly />
+                        <span class="lbl-txt">Miktar / KDV Hariç Fiy.</span><input type="text" value="100.00 ADET  •  135.000 TL" readonly />
+                      </div>
+                      <div style="border:1px solid #cbd5e1;padding:6px;background:#f8fafc;">
+                        <div style="font-size:11px;font-weight:700;margin-bottom:4px;">Stok Akış Hızı (Haftalar)</div>
+                        <svg viewBox="0 0 260 64" style="width:100%;height:56px;background:#fff;border:1px solid #e2e8f0;">
+                          <rect x="14" y="34" width="22" height="24" fill="#1f5ca8" /><rect x="46" y="20" width="22" height="38" fill="#1f5ca8" />
+                          <rect x="78" y="26" width="22" height="32" fill="#1f5ca8" /><rect x="110" y="10" width="22" height="48" fill="#0ea5e9" />
+                          <rect x="142" y="16" width="22" height="42" fill="#1f5ca8" /><rect x="174" y="24" width="22" height="34" fill="#1f5ca8" />
+                          <rect x="206" y="14" width="22" height="44" fill="#16a34a" />
+                        </svg>
                       </div>
                     </fieldset>
                   </div>
@@ -1096,7 +1117,13 @@
 
                 <!-- 4. Hareket Bilgisi -->
                 <div class="stok-sub hidden" id="sub-hareket">
-                  <div class="dx-group-bar">Sabit Hareket Listesi / Devirli Hareket Listesi (DVR-001 + Fişler)</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;align-items:end;">
+                    <label class="lbl" style="width:130px;">Başlangıç<input type="date" id="stkHarFrom" value="2025-12-01" /></label>
+                    <label class="lbl" style="width:130px;">Bitiş<input type="date" id="stkHarTo" value="2026-12-31" /></label>
+                    <label class="lbl" style="width:150px;">Depo<select id="stkHarDepo"><option value="">Tümü</option><option value="MAĞAZA DEPO">MAĞAZA DEPO</option><option value="FASON DEPO">FASON DEPO</option><option value="KESİM DEPO">KESİM DEPO</option></select></label>
+                    <label class="lbl" style="width:140px;">Cari Hesap Kodu<input type="text" id="stkHarCari" placeholder="Tümü" /></label>
+                  </div>
+                  <div class="dx-group-bar">Sabit Hareket Listesi | Devirli Hareket Listesi (DVR-001 + Fişler)</div>
                   <div class="dx-table-wrap dual-mode-grid" id="stkHareketHost"></div>
                 </div>
 
@@ -1108,22 +1135,34 @@
                       <span class="lbl-txt">Barkod Tipi</span>
                       <div style="display:flex;gap:10px;flex-wrap:wrap;">
                         <label><input type="radio" name="bTip" checked /> Barkod</label>
-                        <label><input type="radio" name="bTip" /> 1.Birim</label>
-                        <label><input type="radio" name="bTip" /> 2.Birim</label>
+                        <label><input type="radio" name="bTip" /> 1.Birim Barkod</label>
+                        <label><input type="radio" name="bTip" /> 2.Birim Barkod</label>
                         <label><input type="radio" name="bTip" /> Ek Barkodlar</label>
                       </div>
                       <span class="lbl-txt">Etiket Tasarım Dosyası</span><input type="text" value="BRIZZ_60X40_ETIKET.repx" />
                       <span class="lbl-txt">Baskı Adeti</span><input type="number" id="brkAdet" value="1" />
-                      <span class="lbl-txt">Depo Bilgisi</span><input type="text" value="MAĞAZA DEPO" />
+                      <span class="lbl-txt">Kopya Adeti</span><input type="text" value="0001" />
+                      <span class="lbl-txt">Depo Bilgisi</span><input type="text" value="FASON DEPO" />
                     </div>
                     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
-                      <button type="button" class="tb-btn primary" id="btnPrintBarcode">🖨️ Grafik Barkod Basımı Etiket</button>
+                      <button type="button" class="tb-btn" id="btnPrintBarcodePlain">🖨️ Barkod basımı</button>
+                      <button type="button" class="tb-btn" id="btnPrintBarcodeFlat">🖨️ Grafik Barkod basımı Düz</button>
+                      <button type="button" class="tb-btn primary" id="btnPrintBarcode">🖨️ Grafik Barkod basımı Etiket</button>
                     </div>
                   </fieldset>
                 </div>
 
                 <!-- 6. Barkodlar -->
                 <div class="stok-sub hidden" id="sub-barkodlar">
+                  <fieldset style="margin-bottom:8px;">
+                    <legend>Diğer Birimler &amp; Yeni Barkod Ekle</legend>
+                    <div style="display:grid;grid-template-columns:1fr 100px 1fr auto;gap:8px;align-items:end;" class="erp-line-editor-grid">
+                      <label class="lbl">Eklemek istediğiniz barkod<input type="text" id="newBarkodVal" placeholder="869..." /></label>
+                      <label class="lbl">Çarpan<input type="number" id="newBarkodCarp" value="1" min="1" /></label>
+                      <label class="lbl">Barkod Tipi<select id="newBarkodTip"><option>EAN-13</option><option>CODE-128</option><option>1.Birim</option></select></label>
+                      <button type="button" class="tb-btn primary" id="btnAddBarkod">+ Barkod Ekle</button>
+                    </div>
+                  </fieldset>
                   <div class="dx-group-bar">Stok Kartına Ait Diğer Barkodlar</div>
                   <div class="dx-table-wrap">
                     <table class="dx-table">
@@ -1149,31 +1188,87 @@
 
                 <!-- 8. Değerler (Depo Seviyeleri) -->
                 <div class="stok-sub hidden" id="sub-degerler">
-                  <div class="dx-group-bar">Seviyeler — Depo Bazlı Stok Dağılımı (FASON DEPO / KESİM DEPO / MAĞAZA DEPO)</div>
-                  <div class="dx-table-wrap">
-                    <table class="dx-table">
-                      <thead><tr><th>Depo Adı</th><th class="num">Depo Toplam</th><th class="num">Önerilen Min.</th><th>Raf Yeri</th></tr></thead>
-                      <tbody id="stkDepoBody"></tbody>
-                    </table>
+                  <div class="fieldset-grid">
+                    <div>
+                      <div class="dx-group-bar">Seviyeler — Depo Bazlı Stok Dağılımı</div>
+                      <div class="dx-table-wrap">
+                        <table class="dx-table">
+                          <thead><tr><th>Depo Adı</th><th class="num">Depo Toplam</th><th class="num">Önerilen Min.</th></tr></thead>
+                          <tbody id="stkDepoBody"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <fieldset>
+                      <legend>Seçili Depo Parametreleri</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">Raf Yeri</span><input type="text" value="A-01 / BLOK-2" />
+                        <span class="lbl-txt">Min. Stok Seviyesi</span><input type="number" value="25" />
+                        <span class="lbl-txt">Max. Stok Seviyesi</span><input type="number" value="1000" />
+                        <span class="lbl-txt">ABC Kodu</span><input type="text" value="A" />
+                      </div>
+                    </fieldset>
                   </div>
                 </div>
 
                 <!-- 9. Diğer -->
                 <div class="stok-sub hidden" id="sub-diger">
-                  <fieldset>
-                    <legend>Fiziksel Ölçüler &amp; Üretim Süreleri</legend>
-                    <div class="kv-grid" style="max-width:440px;">
-                      <span class="lbl-txt">Genişlik / Uzunluk (cm)</span><input type="text" value="32.00 / 48.00" />
-                      <span class="lbl-txt">Ağırlık (kg)</span><input type="text" value="0.34" />
-                      <span class="lbl-txt">Teslimat Süresi (gün)</span><input type="number" value="3" />
-                      <span class="lbl-txt">Üretim Durumu</span><select><option>Evet - Atölye Üretimi</option><option>Hayır</option></select>
-                      <span class="lbl-txt">CPA Kodu</span><input type="text" value="14.13.31" />
-                    </div>
-                  </fieldset>
+                  <div class="fieldset-grid">
+                    <fieldset>
+                      <legend>Fiziksel Ölçüler &amp; Süreler</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">Genişlik(cm)</span><input type="text" value="32.00" />
+                        <span class="lbl-txt">Uzunluk(cm)</span><input type="text" value="48.00" />
+                        <span class="lbl-txt">Derinlik(cm)</span><input type="text" value="4.00" />
+                        <span class="lbl-txt">Ağırlık(kg)</span><input type="text" value="0.34" />
+                        <span class="lbl-txt">Hacim(desi)</span><input type="text" value="1.50" />
+                        <span class="lbl-txt">Renk Kodu</span><input type="text" value="01" />
+                        <span class="lbl-txt">Teslimat Süresi(gün)</span><input type="number" value="3" />
+                        <span class="lbl-txt">Garanti Süresi(ay)</span><input type="number" value="0" />
+                        <span class="lbl-txt">Üretim ek maliyeti</span><input type="text" value="0.00" />
+                        <span class="lbl-txt">Temin Süresi(gün)</span><input type="number" value="5" />
+                        <span class="lbl-txt">Üretim Durumu</span><select><option>Evet</option><option>Hayır</option></select>
+                      </div>
+                    </fieldset>
+                    <fieldset>
+                      <legend>Bilgi Alanları (1..10) &amp; Vergi Kodları</legend>
+                      <div class="kv-grid">
+                        <span class="lbl-txt">Bilgi (1) / Bilgi (2)</span><div style="display:flex;gap:4px;"><input type="text" placeholder="Bilgi 1" /><input type="text" placeholder="Bilgi 2" /></div>
+                        <span class="lbl-txt">Bilgi (3) / Bilgi (4)</span><div style="display:flex;gap:4px;"><input type="text" placeholder="Bilgi 3" /><input type="text" placeholder="Bilgi 4" /></div>
+                        <span class="lbl-txt">Bilgi (5) / Bilgi (6)</span><div style="display:flex;gap:4px;"><input type="text" placeholder="Bilgi 5" /><input type="text" placeholder="Bilgi 6" /></div>
+                        <span class="lbl-txt">Bilgi (7) / Bilgi (8)</span><div style="display:flex;gap:4px;"><input type="text" placeholder="Bilgi 7" /><input type="text" placeholder="Bilgi 8" /></div>
+                        <span class="lbl-txt">Bilgi (9) / Bilgi (10)</span><div style="display:flex;gap:4px;"><input type="text" placeholder="Bilgi 9" /><input type="text" placeholder="Bilgi 10" /></div>
+                        <span class="lbl-txt">CPA Kodu</span><input type="text" value="14.13.31" />
+                        <span class="lbl-txt">ÖTV Kodu</span><input type="text" value="" />
+                      </div>
+                    </fieldset>
+                  </div>
                 </div>
 
-                <!-- 10-17 Generic Dynamic Sub-tabs (Alıcı/Satıcı, Alternatif, Renk/Beden, Seri/Lot, Teknik, Sipariş, Doküman, Tedarikçi) -->
+                <!-- 10. Alıcılar / Satıcılar -->
+                <div class="stok-sub hidden" id="sub-alicisatici">
+                  <div class="dx-group-bar">Alıcılar / Satıcılar (Bu Stok Kartında İşlem Gören Cariler)</div>
+                  <div class="dx-table-wrap dual-mode-grid" id="stkAliciSaticiHost"></div>
+                </div>
+
+                <!-- 11. Alternatif Stok -->
+                <div class="stok-sub hidden" id="sub-alternatif">
+                  <div class="dx-group-bar">Alternatif Stok Kodu / Adı</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Stok Kodu</th><th>Stok Adı</th><th>Birim</th><th class="num">Satış Fiyatı</th></tr></thead>
+                      <tbody id="stkAltStokBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 12. Renk / Beden / Kavala -->
                 <div class="stok-sub hidden" id="sub-renkbeden">
+                  <div class="kv-grid" style="max-width:420px;margin-bottom:8px;">
+                    <span class="lbl-txt">Rengi</span><input type="text" value="ANTRASİT / SİYAH / EKRU" />
+                    <span class="lbl-txt">Bedeni</span><input type="text" value="2-3 / 4-5 / 6-7 / 8-16 YAŞ" />
+                    <span class="lbl-txt">Kavalası</span><input type="text" value="SERİ (5'Lİ)" />
+                    <span class="lbl-txt">Renk Kullanır</span><label><input type="checkbox" checked style="width:auto;" /> Aktif</label>
+                  </div>
                   <div class="dx-group-bar">Renk / Beden / Kavala Matrisi</div>
                   <div class="dx-table-wrap">
                     <table class="dx-table">
@@ -1182,12 +1277,63 @@
                     </table>
                   </div>
                 </div>
-                <div class="stok-sub hidden" id="sub-other">
-                  <div class="dx-group-bar" id="subOtherTitle">Detay Listesi</div>
+
+                <!-- 13. Seri/Lot Bilgisi -->
+                <div class="stok-sub hidden" id="sub-serilot">
+                  <div class="dx-group-bar">Seri / Lot &amp; Parti Takibi</div>
                   <div class="dx-table-wrap">
                     <table class="dx-table">
-                      <thead><tr><th>Grup / Kod</th><th>Özellik / Açıklama</th><th>Değer / Durum</th></tr></thead>
-                      <tbody id="subOtherBody"></tbody>
+                      <thead><tr><th>Depo Adı</th><th>Şube Adı</th><th>Seri/Lot No</th><th class="num">Kalan</th></tr></thead>
+                      <tbody id="stkSeriLotBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 14. Teknik Özellikler -->
+                <div class="stok-sub hidden" id="sub-teknik">
+                  <div class="dx-group-bar">Teknik Özellikler (Grup | Özellik | Değer)</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Grup</th><th>Özellik</th><th>Değer</th></tr></thead>
+                      <tbody id="stkTeknikBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 15. Sipariş Hareketleri -->
+                <div class="stok-sub hidden" id="sub-siparis">
+                  <div class="dx-group-bar">Stok Kartı Sipariş Hareketleri</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Tarih</th><th>Belge No</th><th>Cari</th><th class="num">Miktar</th><th>Depo</th></tr></thead>
+                      <tbody id="stkSiparisBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 16. Doküman Takibi -->
+                <div class="stok-sub hidden" id="sub-dokuman">
+                  <div class="dx-group-bar">Ürüne Ait Resim, Kalıp ve Dokümanlar</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Doküman Adı</th><th>Tür</th><th>Açıklama</th><th>Durum</th></tr></thead>
+                      <tbody>
+                        <tr><td>brizz_kalip_1029.pdf</td><td>Kalıp Çizimi</td><td>8-16 Yaş Üç İplik Kesim Kalıbı</td><td><span class="badge b-ok">Onaylı</span></td></tr>
+                        <tr><td>numune_onay.jpg</td><td>Ürün Görseli</td><td>Ön / Arka Dikiş Detayı</td><td><span class="badge b-ok">Aktif</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- 17. Tedarikçiler -->
+                <div class="stok-sub hidden" id="sub-tedarikciler">
+                  <div class="dx-group-bar">Onaylı Tedarikçiler</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Tedarikçi Kodu</th><th>Ünvanı</th><th>Yetkili</th><th class="num">Temin (Gün)</th></tr></thead>
+                      <tbody>
+                        <tr><td>320.01.001</td><td>RAMAZAN BURAK ETİKET &amp; KARTON</td><td>Ramazan Burak (0533 170 30 72)</td><td class="num">3</td></tr>
+                      </tbody>
                     </table>
                   </div>
                 </div>
@@ -1217,20 +1363,41 @@
                 <button type="button" class="v-tab active" data-csub="ticari">Ticari Bilgiler</button>
                 <button type="button" class="v-tab" data-csub="adres">Fatura Adresi</button>
                 <button type="button" class="v-tab" data-csub="risk">Risk Yönetimi</button>
-                <button type="button" class="v-tab" data-csub="hareketler">Hareketler / Ekstre</button>
+                <button type="button" class="v-tab" data-csub="grup">Grup Bilgileri</button>
+                <button type="button" class="v-tab" data-csub="banka">Banka Hesapları</button>
+                <button type="button" class="v-tab" data-csub="calisanlar">Çalışanlar</button>
+                <button type="button" class="v-tab" data-csub="ozelgun">Özel Günler</button>
+                <button type="button" class="v-tab" data-csub="hareketler">Hareketler</button>
+                <button type="button" class="v-tab" data-csub="dokuman">Döküman Takibi</button>
+                <button type="button" class="v-tab" data-csub="kefil">Kefil Bilgileri</button>
+                <button type="button" class="v-tab" data-csub="satilan">Satılan / Alınan</button>
+                <button type="button" class="v-tab" data-csub="dovizli">Dövizli Hareketler</button>
+                <button type="button" class="v-tab" data-csub="gorusme">Görüşmeler</button>
+                <button type="button" class="v-tab" data-csub="siparis">Sipariş Hareketleri</button>
                 <button type="button" class="v-tab" data-csub="edonusum">E-Dönüşüm Bilgileri</button>
+                <button type="button" class="v-tab" data-csub="teklif">Teklif Hareketleri</button>
+                <button type="button" class="v-tab" data-csub="tedarik">Tedarikçi Bilgileri</button>
               </div>
               <div class="right-pane">
                 <div class="cari-sub" id="csub-ticari">
                   <div class="fieldset-grid">
                     <fieldset>
-                      <legend>Ticari &amp; Vade Parametreleri</legend>
+                      <legend>Ticari Bilgiler &amp; Vade Parametreleri</legend>
                       <div class="kv-grid">
+                        <span class="lbl-txt">Ünvan (1) / Ünvan (2)</span><div style="display:flex;gap:4px;"><input type="text" id="carUnvan1" value="BEDİYE ABLA TEKSTİL" /><input type="text" id="carUnvan2" placeholder="Ünvan 2" /></div>
                         <span class="lbl-txt">Satış Vade Gün</span><input type="number" id="carVade" value="30" />
+                        <span class="lbl-txt">Alış Vade Gün</span><input type="number" id="carAlVade" value="30" />
+                        <span class="lbl-txt">Aylık Vade Oranı (%)</span><input type="number" value="0" />
+                        <span class="lbl-txt">Vade Aşabilir mi?</span><select><option>Hayır</option><option>Evet</option></select>
+                        <span class="lbl-txt">Ödeme Hatırlatma</span><select><option>Hayır</option><option>Evet</option></select>
                         <span class="lbl-txt">Bakiye Limiti (TL)</span><input type="text" id="carLimit" value="250.000,00" />
-                        <span class="lbl-txt">Limit Aşım Politikası</span><select id="carLimitPolicy"><option value="WARN">WARN - Uyar</option><option value="BLOCK">BLOCK - Engelle</option><option value="DISABLED">DISABLED</option></select>
+                        <span class="lbl-txt">Bakiye Limiti Aşımında</span><select id="carLimitPolicy"><option value="WARN">Mümkün (Uyar)</option><option value="BLOCK">Engelle (BLOCK)</option><option value="DISABLED">Kapalı</option></select>
                         <span class="lbl-txt">Satış Öndeğeri</span><select><option>(0)Kart Satış fiyatı</option><option>(1)Toptan Fiyat</option></select>
-                        <span class="lbl-txt">İşlem Grubu</span><select><option>Tümü</option><option>Toptan Müşteri</option><option>Tedarikçi</option></select>
+                        <span class="lbl-txt">Alış Öndeğeri</span><select><option>(0)Kart Satış fiyatı</option><option>(1)Kart Alış fiyatı</option></select>
+                        <span class="lbl-txt">Satış Personeli</span><input type="text" value="ESİLA_SU" />
+                        <span class="lbl-txt">Şube Öndeğeri</span><select><option>Tümü</option><option>MERKEZ</option></select>
+                        <span class="lbl-txt">Puan Çarpanı / Biriken</span><div style="display:flex;gap:4px;"><input type="number" value="0" /><input type="text" value="0.00" readonly /></div>
+                        <span class="lbl-txt">İskonto Tutarı / Oranı %</span><div style="display:flex;gap:4px;"><input type="text" value="0.00" /><input type="number" value="0" /></div>
                       </div>
                     </fieldset>
                     <fieldset>
@@ -1277,6 +1444,15 @@
                       <span class="lbl-txt">PK Etiketi</span><input type="text" value="urn:mail:defaultpk@gib.gov.tr" />
                     </div>
                   </fieldset>
+                </div>
+                <div class="cari-sub hidden" id="csub-other">
+                  <div class="dx-group-bar" id="csubOtherTitle">Cari Alt Sekmesi</div>
+                  <div class="dx-table-wrap">
+                    <table class="dx-table">
+                      <thead><tr><th>Kod / Grup</th><th>Açıklama</th><th>Değer / Durum</th></tr></thead>
+                      <tbody id="csubOtherBody"></tbody>
+                    </table>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1332,9 +1508,17 @@
               </table>
             </div>
 
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;background:#f1f5f9;padding:5px 8px;border:1px solid #cbd5e1;">
+              <label style="display:flex;align-items:center;gap:4px;font-weight:600;"><input type="checkbox" id="fatSurekli" checked style="width:auto;" /> Sürekli giriş</label>
+              <button type="button" class="tb-btn" id="btnF3Price">[F3] Fiyat Seç</button>
+              <button type="button" class="tb-btn" id="btnF4Doviz">[F4] Birim / Döviz Çevir</button>
+              <button type="button" class="tb-btn" id="btnF5FindPrice">[F5] Brm Fiy.Bul</button>
+              <button type="button" class="tb-btn" id="btnF7StockQty">[F7] Stok Miktarları</button>
+            </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
               <button type="button" class="tb-btn success" id="btnPostInvoice">✔ İşlemi Gerçekleştir (Yevmiye + Stok + Cari)</button>
-              <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ A4 Fatura Yazdır (Maliyet Gizli)</button>
+              <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ Yazdır (A4 Maliyet Gizli)</button>
+              <button type="button" class="tb-btn" onclick="document.getElementById('btnCloseMdiWin').click()">↩ Geri Dön</button>
             </div>
 
             <div class="dx-group-bar">Kayıtlı Fatura / Satış Fişleri (SCFAT)</div>
@@ -2244,17 +2428,30 @@
           return `<tr><td>${d}</td><td class="num">${(Number(k) / 10000).toFixed(2)}</td><td class="num">${SD.fmt2(tl)}</td><td class="num">${SD.fmt2(net)}</td></tr>`;
         }).join("");
 
-        const moves = state.stockLedger.filter(m => m.stokKod === kod);
+        const fFrom = document.getElementById("stkHarFrom")?.value || "";
+        const fTo = document.getElementById("stkHarTo")?.value || "";
+        const fDepo = document.getElementById("stkHarDepo")?.value || "";
+        const fCari = (document.getElementById("stkHarCari")?.value || "").toLowerCase();
+        const moves = state.stockLedger.filter(m =>
+          m.stokKod === kod &&
+          (!fFrom || m.tarih >= fFrom) &&
+          (!fTo || m.tarih <= fTo) &&
+          (!fDepo || m.depo === fDepo) &&
+          (!fCari || m.cariKod.toLowerCase().includes(fCari) || m.cariAdi.toLowerCase().includes(fCari))
+        );
+        let runBal = 0;
         createVirtualGrid({
           hostEl: document.getElementById("stkHareketHost"),
           columns: [
+            { label: "İşlem Yeri", render: () => "KOBİ" },
             { label: "Tarih", render: r => r.tarih },
             { label: "Evrak Adı", render: r => r.evrak },
             { label: "Evrak No", render: r => r.evrakNo },
-            { label: "Depo", render: r => r.depo },
+            { label: "Cari Kodu", render: r => r.cariKod },
             { label: "Cari Adı", render: r => r.cariAdi },
             { label: "Giriş", num: true, render: r => r.giris },
             { label: "Çıkış", num: true, render: r => r.cikis },
+            { label: "Kalan", num: true, render: r => { runBal += (Number(r.giris) - Number(r.cikis)); return runBal; } },
             { label: "Tutar", num: true, render: r => SD.fmt2(BigInt(r.tutar2 || "0")) }
           ],
           rows: moves,
@@ -2263,13 +2460,40 @@
 
         const sum = DomainEngine.getProductStockSummary(state, kod);
         document.getElementById("stkDepoBody").innerHTML = [
-          ["FASON DEPO", 0, 50, "A-01"],
-          ["KESİM DEPO", 0, 100, "K-02"],
-          ["MAĞAZA DEPO", sum.kalan, 25, "M-01"]
-        ].map(([d, tot, min, raf]) => `<tr><td>${d}</td><td class="num">${tot}</td><td class="num">${min}</td><td>${raf}</td></tr>`).join("");
+          ["FASON DEPO", DomainEngine.getProductStockSummary(state, kod, "FASON DEPO").kalan, 50],
+          ["KESİM DEPO", DomainEngine.getProductStockSummary(state, kod, "KESİM DEPO").kalan, 100],
+          ["MAĞAZA DEPO", sum.kalan, 25]
+        ].map(([d, tot, min]) => `<tr><td>${d}</td><td class="num">${tot}</td><td class="num">${min}</td></tr>`).join("");
 
-        document.getElementById("stkBarkodBody").innerHTML = `<tr><td class="mono">869${kod.padStart(10, "0")}</td><td>ADET</td><td class="num">1</td><td class="num">${SD.fmt2(sPrice)}</td><td>EAN-13</td></tr>`;
+        const extraBarkods = (state.stoks.find(x => x.kod === kod)?.barkodlar || []);
+        const barkodRows = [{ b: "869" + kod.padStart(10, "0"), u: "ADET", c: 1, t: "EAN-13" }, ...extraBarkods];
+        document.getElementById("stkBarkodBody").innerHTML = barkodRows.map(x => `<tr><td class="mono">${x.b}</td><td>${x.u}</td><td class="num">${x.c}</td><td class="num">${SD.fmt2(sPrice)}</td><td>${x.t}</td></tr>`).join("");
         document.getElementById("stkRenkBody").innerHTML = `<tr><td>01</td><td>ANTRASİT</td><td>8-16 YAŞ</td><td class="num">${sum.kalan}</td></tr><tr><td>02</td><td>EKRU</td><td>6-10 YAŞ</td><td class="num">0</td></tr>`;
+
+        // 10. Alıcılar / Satıcılar
+        const partyMoves = moves.filter(m => m.cariKod);
+        createVirtualGrid({
+          hostEl: document.getElementById("stkAliciSaticiHost"),
+          columns: [
+            { label: "Cari Kodu", render: r => r.cariKod },
+            { label: "Cari Adı", render: r => r.cariAdi },
+            { label: "Evrak", render: r => r.evrak },
+            { label: "Tarih", render: r => r.tarih },
+            { label: "Miktar", num: true, render: r => r.giris || r.cikis },
+            { label: "Tutar", num: true, render: r => SD.fmt2(BigInt(r.tutar2 || "0")) }
+          ],
+          rows: partyMoves,
+          emptyMessage: "Henüz cari hareketi yok."
+        });
+
+        // 11. Alternatif Stok
+        document.getElementById("stkAltStokBody").innerHTML = state.stoks.filter(s => s.kod !== kod).slice(0, 4).map(s => `<tr><td>${s.kod}</td><td>${s.adi}</td><td>${s.birim}</td><td class="num">${SD.fmt2(BigInt(s.satFiy2 || "0"))}</td></tr>`).join("");
+        // 13. Seri/Lot
+        document.getElementById("stkSeriLotBody").innerHTML = `<tr><td>MAĞAZA DEPO</td><td>MERKEZ</td><td class="mono">LOT-${kod}-2611</td><td class="num">${sum.kalan}</td></tr>`;
+        // 14. Teknik Özellikler
+        document.getElementById("stkTeknikBody").innerHTML = `<tr><td>Kumaş</td><td>İplik Yapısı</td><td>3 İplik Pamuk %80 / Poly %20</td></tr><tr><td>Dikim</td><td>İstasyon</td><td>7 İstasyon Atölye Standardı</td></tr>`;
+        // 15. Sipariş Hareketleri
+        document.getElementById("stkSiparisBody").innerHTML = state.dispatches.map(d => `<tr><td>${d.tarih}</td><td>${d.id}</td><td>${d.cariAdi}</td><td class="num">${d.qty}</td><td>${d.depo}</td></tr>`).join("");
       }
 
       function renderCariEkstre(cariKod) {
@@ -2537,9 +2761,66 @@
           document.querySelectorAll("#cariSubTabs .v-tab").forEach(t => t.classList.remove("active"));
           tab.classList.add("active");
           document.querySelectorAll(".cari-sub").forEach(s => s.classList.add("hidden"));
-          document.getElementById("csub-" + tab.dataset.csub).classList.remove("hidden");
+          const csub = tab.dataset.csub;
+          const known = document.getElementById("csub-" + csub);
+          if (known) known.classList.remove("hidden");
+          else {
+            document.getElementById("csub-other").classList.remove("hidden");
+            document.getElementById("csubOtherTitle").textContent = tab.textContent + " — Cari (" + document.getElementById("carKod").value + ")";
+            document.getElementById("csubOtherBody").innerHTML = `<tr><td>${tab.textContent}</td><td>${document.getElementById("carAdi").value} alt veri görünümü</td><td><span class="badge b-ok">Aktif</span></td></tr>`;
+          }
         });
       });
+
+      // Stok Hareket filters & Barcode Add & F3/F4/F5/F7 shortcuts
+      ["stkHarFrom", "stkHarTo", "stkHarDepo", "stkHarCari"].forEach(id => {
+        document.getElementById(id)?.addEventListener("input", () => renderStokSubGrids(document.getElementById("stkKod").value));
+        document.getElementById(id)?.addEventListener("change", () => renderStokSubGrids(document.getElementById("stkKod").value));
+      });
+      document.getElementById("btnAddBarkod")?.addEventListener("click", async () => {
+        const kod = document.getElementById("stkKod").value;
+        const b = document.getElementById("newBarkodVal").value.trim();
+        if (!b) return toast("Barkod değeri girin.", true);
+        const s = state.stoks.find(x => x.kod === kod);
+        if (s) {
+          s.barkodlar = s.barkodlar || [];
+          s.barkodlar.push({ b, u: s.birim || "ADET", c: Number(document.getElementById("newBarkodCarp").value || 1), t: document.getElementById("newBarkodTip").value });
+          await StorageRepository.commitState("brizz_kids", state.revision, state);
+          document.getElementById("newBarkodVal").value = "";
+          renderStokSubGrids(kod);
+          toast("Barkod stok kartına eklendi.");
+        }
+      });
+      function updateFatStockBanner() {
+        const kod = document.getElementById("fatStok")?.value;
+        const s = state.stoks.find(x => x.kod === kod);
+        if (!s) return;
+        const depo = document.getElementById("fatDepo")?.value || "MAĞAZA DEPO";
+        const dSum = DomainEngine.getProductStockSummary(state, kod, depo);
+        const gSum = DomainEngine.getProductStockSummary(state, kod);
+        document.getElementById("fatStockBanner").innerHTML = `<span>Stok Kodu: ${s.kod} ${s.adi}</span><span>${depo} Miktar: ${dSum.kalan}</span><span>Genel Envanter: ${gSum.kalan}</span>`;
+      }
+      document.getElementById("fatStok")?.addEventListener("change", () => {
+        const s = state.stoks.find(x => x.kod === document.getElementById("fatStok").value);
+        if (s) document.getElementById("fatPrice").value = SD.fmtPlain(BigInt(s.satFiy2 || "0"));
+        updateFatStockBanner();
+      });
+      document.getElementById("fatDepo")?.addEventListener("change", updateFatStockBanner);
+      document.getElementById("btnF3Price")?.addEventListener("click", () => {
+        const s = state.stoks.find(x => x.kod === document.getElementById("fatStok").value);
+        if (s) { document.getElementById("fatPrice").value = SD.fmtPlain(BigInt(s.satFiy2 || "0")); toast("[F3] Kart satış fiyatı uygulandı."); }
+      });
+      document.getElementById("btnF4Doviz")?.addEventListener("click", () => {
+        const sel = document.getElementById("fatDoviz");
+        sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length;
+        renderDraftLines();
+        toast("[F4] Döviz çevrildi: " + sel.value);
+      });
+      document.getElementById("btnF5FindPrice")?.addEventListener("click", () => {
+        const s = state.stoks.find(x => x.kod === document.getElementById("fatStok").value);
+        if (s) { document.getElementById("fatPrice").value = SD.fmtPlain(BigInt(s.alFiy2 || "0")); toast("[F5] Kart alış fiyatı getirildi."); }
+      });
+      document.getElementById("btnF7StockQty")?.addEventListener("click", () => { updateFatStockBanner(); toast("[F7] Depo envanteri güncellendi."); });
 
       // Size batch total counter & 7-station start
       document.querySelectorAll(".sz-qty").forEach(inp => inp.addEventListener("input", () => {
