@@ -925,13 +925,9 @@
 
     <div class="mdi-window hidden" id="mdiWindow">
       <div class="mdi-win-title">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="tb-btn btn-back-yellow" data-action-back="1" style="min-height:24px;padding:3px 10px;font-size:11.5px;">⬅ Geri Dön</button>
-          <span id="mdiWinTitle">Stok - 1029 - ALT ÜÇ İPLİK 8-16 YAŞ</span>
-        </div>
+        <span id="mdiWinTitle">Stok - 1029 - ALT ÜÇ İPLİK 8-16 YAŞ</span>
         <div style="display:flex;align-items:center;gap:6px;">
           <span class="badge b-info" id="mdiStatusBadge">HTML&amp;HTML V13.2 Çekirdek</span>
-          <button type="button" class="tb-btn btn-back-yellow" data-action-back="1" style="min-height:22px;padding:2px 9px;font-size:11px;">⬅ Önceki Sayfa</button>
           <button type="button" class="tb-btn" id="btnCloseMdiWin" style="min-height:22px;padding:2px 8px;font-size:11px;">✕ Ana Ekrana Dön</button>
         </div>
       </div>
@@ -940,7 +936,6 @@
       <div class="form-tabs" style="align-items:center;">
         <button type="button" class="form-tab" id="tabList">Bulunan Kart Listesi</button>
         <button type="button" class="form-tab active" id="tabRecord">İşlenen Kayıt</button>
-        <button type="button" class="tb-btn btn-back-yellow" data-action-back="1" style="margin-left:auto;margin-bottom:3px;min-height:26px;padding:3px 11px;font-size:11.5px;">⬅ Önceki Sayfaya Geri Dön</button>
       </div>
 
       <div class="form-surface">
@@ -949,7 +944,6 @@
           <div class="dx-group-bar">
             <span>Gruplamak istediğiniz kolonu bu alana sürükleyiniz. (DevExpress GridView • ShowFooter=true)</span>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-              <button type="button" class="tb-btn btn-back-yellow" data-action-back="1">⬅ Geri Dön</button>
               <button type="button" class="tb-btn primary" id="btnListNewRecord">📄 + Yeni Kayıt / Yeni Fatura Başlat</button>
               <input type="text" id="listQuickFilter" placeholder="Kod veya ad ile ara..." style="width:200px;" />
               <button type="button" class="tb-btn" id="btnExportCsv">OWASP CSV Dışa Aktar</button>
@@ -1605,7 +1599,6 @@
             <!-- Single Unified Action Bar for Fatura -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="tb-btn btn-back-yellow" data-action-back="1">⬅ Geri Dön</button>
                 <button type="button" class="tb-btn success" id="btnPostInvoice">✔ Faturayı Kaydet &amp; Onayla</button>
                 <button type="button" class="tb-btn" id="btnNewBlankInvoice">📄 Yeni Boş Fatura</button>
                 <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ Yazdır (A4)</button>
@@ -1757,7 +1750,6 @@
 
         <!-- Bottom Action Toolbar (Exact match to WinForms screenshots) -->
         <div class="action-toolbar">
-          <button type="button" class="tb-btn btn-back-yellow" data-action-back="1">⬅ Geri Dön</button>
           <button type="button" class="tb-btn primary" id="btnSaveRecord">💾 Kaydet</button>
           <button type="button" class="tb-btn" id="btnNewRecord">📄 Yeni</button>
           <button type="button" class="tb-btn" id="btnSearchRecord">🔍 Ara</button>
@@ -3110,7 +3102,9 @@
         document.getElementById("stkGiris").textContent = sum.giris;
         document.getElementById("stkCikis").textContent = sum.cikis;
         document.getElementById("stkKalan").textContent = sum.kalan;
-        document.getElementById("mdiWinTitle").textContent = `Stok - ${s.kod} - ${s.adi}`;
+        if (currentMod === "stok") {
+          document.getElementById("mdiWinTitle").textContent = `Stok - ${s.kod} - ${s.adi}`;
+        }
         updateStokLiveCalculations(s.kod);
         renderStokQuickMatchBar(document.getElementById("stkKod").value);
       }
@@ -3134,7 +3128,9 @@
         document.getElementById("carBakiye").textContent = SD.fmt2(sum.bakiye2);
         document.getElementById("fifoBakiye").value = SD.fmt2(sum.bakiye2);
         document.getElementById("fifoVade").value = (c.vade ?? 30) + " gün (FIFO Adat)";
-        document.getElementById("mdiWinTitle").textContent = `Cari - ${c.kod} - ${c.adi}`;
+        if (currentMod === "cari") {
+          document.getElementById("mdiWinTitle").textContent = `Cari - ${c.kod} - ${c.adi}`;
+        }
         renderCariEkstre(c.kod);
       }
 
@@ -3897,6 +3893,7 @@
           fason: "Modül: Fason İş Takibi", muhasebe: "Modül: Tekdüzen Mizan", puantaj: "Modül: Personel Puantaj", analiz: "Modül: Doğrulama & Analiz"
         };
         document.getElementById("activeModuleName").textContent = names[mod] || mod;
+        document.getElementById("mdiWinTitle").textContent = names[mod] || mod;
         renderAll();
         if (mod === "fatura") {
           prepareBlankInvoice();
