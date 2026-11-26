@@ -695,7 +695,8 @@
   <div class="quick-strip" role="toolbar" aria-label="Hızlı Erişim Çubuğu">
     <button type="button" class="qs-btn active" data-jump="stok">1 Stok</button>
     <button type="button" class="qs-btn" data-jump="cari">2 Cari</button>
-    <button type="button" class="qs-btn" data-jump="fatura">3 Satış Fişi</button>
+    <button type="button" class="qs-btn" data-jump="fatura">3 Satış Fişi / Fatura Kes</button>
+    <button type="button" class="qs-btn" id="btnQuickFatList" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;font-weight:700;">📋 Kesilen Faturalar Listesi</button>
     <button type="button" class="qs-btn" data-jump="irsaliye">5-6 İrsaliye</button>
     <button type="button" class="qs-btn" data-jump="uretim">7 MRP Üretim</button>
     <button type="button" class="qs-btn" data-jump="fason">8 Fason</button>
@@ -784,8 +785,9 @@
         <div class="drop-item">
           <button type="button" class="drop-btn">Fatura <span>▸</span></button>
           <div class="sub-dropdown">
-            <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="SATIS">Satış Faturası / Satış Fişi (SCFAT)</button>
-            <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="ALIS">Alış Faturası</button>
+            <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="SATIS">Satış Faturası / Satış Fişi Kes (SCFAT)</button>
+            <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="ALIS">Alış Faturası Kes</button>
+            <button type="button" class="drop-btn" data-module="fatura" data-fat-list="1">📋 Kesilen Faturalar Listesi (Düzenle / Sil)</button>
             <button type="button" class="drop-btn" data-module="fatura" data-fat-tur="SATIS">E-Fatura Oluşturma &amp; Gönderme</button>
           </div>
         </div>
@@ -887,6 +889,7 @@
       </svg>
       <div style="position:relative;z-index:2;display:flex;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,0.88);padding:10px 12px;border-radius:6px;border:1px solid #cbd5e1;box-shadow:0 2px 8px rgba(15,23,42,0.06);">
         <button type="button" class="tb-btn primary" data-quick-action="new-satis-fat">📄 + Yeni Satış Faturası Başlat</button>
+        <button type="button" class="tb-btn" data-quick-action="list-fat" style="border-color:#2563eb;color:#1d4ed8;font-weight:700;">📋 Kesilen Faturalar Listesi (Düzenle / Sil)</button>
         <button type="button" class="tb-btn" data-quick-action="new-alis-fat">📥 + Yeni Alış Faturası</button>
         <button type="button" class="tb-btn" data-quick-action="new-stok">📦 + Yeni Stok Kartı Aç</button>
         <button type="button" class="tb-btn" data-quick-action="new-cari">👤 + Yeni Cari Hesap Aç</button>
@@ -1499,6 +1502,9 @@
 
           <!-- ==================== MODULE 3: SATIŞ / ALIŞ FATURASI (SCFAT) ==================== -->
           <div id="mod-fatura" class="mod-pane hidden">
+            <!-- Prominent Confirmation & Stock Deduction Proof Banner -->
+            <div id="fatConfirmBanner" class="hidden" style="margin-bottom:10px;padding:12px 14px;border-radius:6px;border:2px solid #16a34a;background:#f0fdf4;color:#14532d;font-size:12.5px;box-shadow:0 2px 8px rgba(22,163,74,0.12);"></div>
+
             <div class="card-header-box" style="padding:12px 14px;margin-bottom:10px;border-radius:6px;background:#f8fafc;">
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <div style="display:grid;grid-template-columns:2fr 1.2fr 1fr auto;gap:12px;align-items:end;" class="hdr-fields">
@@ -1578,14 +1584,23 @@
             </div>
 
             <!-- Single Unified Action Bar for Fatura -->
-            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="tb-btn success" id="btnPostInvoice">✔ Faturayı Kaydet &amp; Onayla</button>
                 <button type="button" class="tb-btn" id="btnNewBlankInvoice">📄 Yeni Boş Fatura</button>
                 <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ Yazdır (A4)</button>
               </div>
-              <button type="button" class="tb-btn primary" onclick="document.getElementById('tabList').click()">📋 Kayıtlı Faturalar Listesi (Aktif/Pasif · Düzenle · Sil)</button>
+              <button type="button" class="tb-btn primary" onclick="document.getElementById('tabList').click()">📋 Tam Ekran Kesilen Faturalar Listesi (Aktif/Pasif · Düzenle · Sil)</button>
             </div>
+
+            <!-- Collapsible Issued Invoices List with Aktif/Pasif, Edit (Düzenle), and Delete (Sil) on Every Row -->
+            <details open id="fatInlineListBox" style="border:1px solid #cbd5e1;border-radius:6px;background:#fff;overflow:hidden;">
+              <summary style="cursor:pointer;padding:8px 12px;background:linear-gradient(180deg,#eff6ff 0%,#dbeafe 100%);font-weight:700;color:#1e3a8a;display:flex;justify-content:space-between;align-items:center;user-select:none;">
+                <span>📋 Kesilen Faturalar Listesi (Her Satırda Aktif/Pasif · ✏️ Düzenle · 🗑️ Sil)</span>
+                <span style="font-size:11px;color:#1d4ed8;font-weight:600;">Gizlemek / Açmak için tıklayın ▾</span>
+              </summary>
+              <div class="dx-table-wrap dual-mode-grid" id="fatInlineListHost" style="border:none;"></div>
+            </details>
           </div>
 
           <!-- ==================== MODULE 4: İRSALİYE & SİPARİŞ ==================== -->
@@ -2402,7 +2417,7 @@
          ============================================================================ */
       const StorageRepository = {
         mode: "INDEXEDDB",
-        DB_NAME: "eyaz_brizz_v13_4_canli_db",
+        DB_NAME: "eyaz_brizz_v13_5_canli_db",
         openDb() {
           return new Promise((res, rej) => {
             if (!("indexedDB" in window)) return rej(new Error("NO_IDB"));
@@ -2570,9 +2585,9 @@
           revision: 1,
           sandbox: false,
           stoks: [
-            { kod: "1029", adi: "ALT ÜÇ İPLİK 8-16 YAŞ", altAdi: "BRZ-1029", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 0, devirCikis: 3037, aktif: true },
-            { kod: "2057", adi: "ÜÇ İPLİK 6/10 YAŞ", altAdi: "BRZ-2057", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 500, devirCikis: 3537, aktif: true },
-            { kod: "1033", adi: "ALT BADY 8/16 YAŞ", altAdi: "BRZ-1033", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "25000", alFiy2: "16000", devirGiris: 400, devirCikis: 2027, aktif: true },
+            { kod: "1029", adi: "ALT ÜÇ İPLİK 8-16 YAŞ", altAdi: "BRZ-1029", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 3500, devirCikis: 3037, aktif: true },
+            { kod: "2057", adi: "ÜÇ İPLİK 6/10 YAŞ", altAdi: "BRZ-2057", tur: "MALZEME", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "13500", devirGiris: 4000, devirCikis: 3537, aktif: true },
+            { kod: "1033", adi: "ALT BADY 8/16 YAŞ", altAdi: "BRZ-1033", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "25000", alFiy2: "16000", devirGiris: 2500, devirCikis: 2027, aktif: true },
             { kod: "1015", adi: "ALT 8/16 YAŞ PARÇA LASTİK", altAdi: "BRZ-1015", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "17000", alFiy2: "11000", devirGiris: 800, devirCikis: 620, aktif: true },
             { kod: "1022", adi: "ÜST FERMAN LI 8/16 YAŞ", altAdi: "BRZ-1022", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "21000", alFiy2: "14000", devirGiris: 650, devirCikis: 410, aktif: true },
             { kod: "1041", adi: "ALT ARA BEDEN MANŞET 8-16 YAŞ", altAdi: "BRZ-1041", tur: "MAMUL", birim: "ADET", alKdv: 10, saKdv: 10, satFiy2: "19500", alFiy2: "12500", devirGiris: 320, devirCikis: 140, aktif: true },
@@ -2974,7 +2989,7 @@
           const res = DomainEngine.execute(state, cmd, activeRole);
           state = res.state;
           renderAll();
-          await StorageRepository.commitState("brizz_kids", prevRev, state);
+          StorageRepository.commitState("brizz_kids", prevRev, state);
           return true;
         } catch (e) {
           toast(e.message, true);
@@ -3255,7 +3270,7 @@
           }
         });
 
-        if (pendingLine && draftLines.length === 0) {
+        if (pendingLine) {
           const pCalc = DomainEngine.calcLineAmounts(pendingLine, kur4, tevNum);
           ara2 += pCalc.net2;
           kdv2 += pCalc.kdv2;
@@ -3265,21 +3280,8 @@
         if (!onlyTotals) {
           if (draftLines.length === 0 && !pendingLine) {
             document.getElementById("fatDraftBody").innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:16px;">Fatura satırı boş. Yukarıdan stok kodu yazın veya ürün seçin.</td></tr>`;
-          } else if (draftLines.length === 0 && pendingLine) {
-            const pCalc = DomainEngine.calcLineAmounts(pendingLine, kur4, tevNum);
-            document.getElementById("fatDraftBody").innerHTML = `<tr style="background:#fefce8;">
-              <td>1 <span class="badge b-info">Taslak</span></td>
-              <td><strong>${pendingLine.stokKod}</strong></td>
-              <td>${pendingLine.stokAdi}</td>
-              <td class="num"><strong>${pendingLine.qty}</strong></td>
-              <td class="num">${SD.fmt2(pCalc.price2)}</td>
-              <td class="num">%${pendingLine.isk || 0}</td>
-              <td class="num">${SD.fmt2(pCalc.kdv2)}</td>
-              <td class="num"><strong>${SD.fmt2(pCalc.genel2)}</strong></td>
-              <td><button type="button" class="tb-btn primary" style="padding:2px 8px;min-height:24px;font-size:11px;" onclick="document.getElementById('btnAddDraftLine').click()">+ Ekle</button></td>
-            </tr>`;
           } else {
-            document.getElementById("fatDraftBody").innerHTML = draftLines.map((l, idx) => {
+            const committedRowsHtml = draftLines.map((l, idx) => {
               const calc = DomainEngine.calcLineAmounts(l, kur4, tevNum);
               const isAktif = l.aktif !== false;
               return `<tr style="${isAktif ? "" : "opacity:0.55;background:#f8fafc;"}">
@@ -3299,6 +3301,22 @@
                 </td>
               </tr>`;
             }).join("");
+            let previewRowHtml = "";
+            if (pendingLine) {
+              const pCalc = DomainEngine.calcLineAmounts(pendingLine, kur4, tevNum);
+              previewRowHtml = `<tr style="background:#fefce8;">
+                <td>${draftLines.length + 1} <span class="badge b-info">Taslak</span></td>
+                <td><strong>${pendingLine.stokKod}</strong></td>
+                <td>${pendingLine.stokAdi}</td>
+                <td class="num"><strong>${pendingLine.qty}</strong></td>
+                <td class="num">${SD.fmt2(pCalc.price2)}</td>
+                <td class="num">%${pendingLine.isk || 0}</td>
+                <td class="num">${SD.fmt2(pCalc.kdv2)}</td>
+                <td class="num"><strong>${SD.fmt2(pCalc.genel2)}</strong></td>
+                <td><button type="button" class="tb-btn primary" style="padding:2px 8px;min-height:24px;font-size:11px;" onclick="document.getElementById('btnAddDraftLine').click()">+ Ekle</button></td>
+              </tr>`;
+            }
+            document.getElementById("fatDraftBody").innerHTML = committedRowsHtml + previewRowHtml;
           }
         }
         document.getElementById("fatDraftFoot").innerHTML = `<tr><td colspan="3">Alt Toplam</td><td class="num">${qtySum} Adet</td><td></td><td></td><td class="num">${SD.fmt2(kdv2)}</td><td class="num">${SD.fmt2(ara2 + kdv2)}</td><td></td></tr>`;
@@ -3535,7 +3553,7 @@
 
         renderDraftLines();
 
-        // Render Inline Stok & Cari Management Grids (Aktif/Pasif · Düzenle · Sil on every row)
+        // Render Inline Stok, Cari & Fatura Management Grids (Aktif/Pasif · Düzenle · Sil on every row)
         createVirtualGrid({
           hostEl: document.getElementById("stokInlineListHost"),
           columns: buildStokGridColumns(),
@@ -3550,6 +3568,30 @@
           onRowClick: (c) => loadCariIntoForm(c),
           footerHtml: `<tr><td colspan="8">Toplam ${state.caris.length} Cari Hesap Kartı (Aktif: ${state.caris.filter(x => x.aktif !== false).length} · Pasif: ${state.caris.filter(x => x.aktif === false).length})</td></tr>`
         });
+        createVirtualGrid({
+          hostEl: document.getElementById("fatInlineListHost"),
+          columns: buildInvoiceGridColumns(),
+          rows: state.invoices,
+          onRowClick: (inv) => window.__editInv(inv.bno),
+          footerHtml: `<tr><td colspan="9">Toplam ${state.invoices.length} Kesilen Fatura (Aktif: ${state.invoices.filter(x => x.aktif !== false && x.status !== "REVERSED").length} · Pasif/İptal: ${state.invoices.filter(x => x.aktif === false || x.status === "REVERSED").length})</td></tr>`
+        });
+        const tabListEl = document.getElementById("tabList");
+        const tabRecEl = document.getElementById("tabRecord");
+        if (tabListEl && tabRecEl) {
+          if (currentMod === "fatura") {
+            tabListEl.textContent = `📋 Kesilen Faturalar Listesi (${state.invoices.length}) — Aktif/Pasif · Düzenle · Sil`;
+            tabRecEl.textContent = editingInvoiceBno ? `✏️ Fatura Düzenle (${editingInvoiceBno})` : "➕ Yeni Fatura Kes";
+          } else if (currentMod === "cari") {
+            tabListEl.textContent = `📋 Cari Hesaplar Listesi (${state.caris.length})`;
+            tabRecEl.textContent = "İşlenen Cari Kartı";
+          } else if (currentMod === "stok") {
+            tabListEl.textContent = `📋 Stok Kartları Listesi (${state.stoks.length})`;
+            tabRecEl.textContent = "İşlenen Stok Kartı";
+          } else {
+            tabListEl.textContent = "Bulunan Kart Listesi";
+            tabRecEl.textContent = "İşlenen Kayıt";
+          }
+        }
         if (!document.getElementById("paneList").classList.contains("hidden")) {
           renderListGrid();
         }
@@ -3838,6 +3880,7 @@
         if (b.dataset.stokTab) document.querySelector(`#stokSubTabs [data-sub="${b.dataset.stokTab}"]`)?.click();
         if (b.dataset.cariTab) document.querySelector(`#cariSubTabs [data-csub="${b.dataset.cariTab}"]`)?.click();
         if (b.dataset.fatTur) prepareBlankInvoice(b.dataset.fatTur);
+        if (b.dataset.fatList) setFormTab(true);
         if (b.dataset.irsTip) document.getElementById("irsTip").value = b.dataset.irsTip;
         if (b.dataset.kasTur) document.getElementById("kasTur").value = b.dataset.kasTur;
         if (b.dataset.stokNew) document.getElementById("btnNewRecord").click();
@@ -4054,11 +4097,27 @@
         document.getElementById("marjSimOut").textContent = `Önerilen Satış Fiyatı (%${pct} Marj): ${SD.fmt2(price2)}`;
       });
 
+      function showFaturaNotice(html, isErr = false) {
+        const box = document.getElementById("fatConfirmBanner");
+        if (!box) return;
+        box.classList.remove("hidden");
+        box.style.borderColor = isErr ? "#dc2626" : "#16a34a";
+        box.style.background = isErr ? "#fef2f2" : "#f0fdf4";
+        box.style.color = isErr ? "#991b1b" : "#14532d";
+        box.innerHTML = html;
+      }
+
+      document.getElementById("btnQuickFatList")?.addEventListener("click", () => {
+        switchModule("fatura");
+        setFormTab(true);
+      });
+
       // Desktop Quick-Action Buttons & List New Record Button
       document.querySelectorAll("[data-quick-action]").forEach(btn => {
         btn.addEventListener("click", () => {
           const act = btn.dataset.quickAction;
           if (act === "new-satis-fat") { switchModule("fatura"); prepareBlankInvoice("SATIS"); }
+          else if (act === "list-fat") { switchModule("fatura"); setFormTab(true); }
           else if (act === "new-alis-fat") { switchModule("fatura"); prepareBlankInvoice("ALIS"); }
           else if (act === "new-stok") { switchModule("stok"); document.getElementById("btnNewRecord").click(); }
           else if (act === "new-cari") { switchModule("cari"); document.getElementById("btnNewRecord").click(); }
@@ -4134,34 +4193,54 @@
       document.getElementById("btnPostInvoice").addEventListener("click", async () => {
         await ensureQuickCariInFat();
         await ensureQuickStokInFat();
-        if (draftLines.length === 0) {
-          const pendingLine = getPendingLineFromInputs();
-          if (pendingLine && document.getElementById("fatStok").value) {
-            draftLines.push({
-              stokKod: pendingLine.stokKod,
-              stokAdi: pendingLine.stokAdi,
-              qty: Number(pendingLine.qty || 1),
-              price: pendingLine.price,
-              isk: Number(pendingLine.isk || 0),
-              kdvOran: Number(pendingLine.kdvOran || 10),
-              aktif: true
-            });
-          }
+        const pendingLine = getPendingLineFromInputs();
+        if (pendingLine && document.getElementById("fatStok").value) {
+          draftLines.push({
+            stokKod: pendingLine.stokKod,
+            stokAdi: pendingLine.stokAdi,
+            qty: Number(pendingLine.qty || 1),
+            price: pendingLine.price,
+            isk: Number(pendingLine.isk || 0),
+            kdvOran: Number(pendingLine.kdvOran || 10),
+            aktif: true
+          });
+          document.getElementById("fatStok").value = "";
+          if (document.getElementById("fatStokKodInput")) document.getElementById("fatStokKodInput").value = "";
+          document.getElementById("fatQty").value = "";
+          document.getElementById("fatPrice").value = "";
         }
-        if (draftLines.filter(l => l.aktif !== false).length === 0) return toast("En az 1 aktif fatura kalemi gereklidir.", true);
+        const activeLines = draftLines.filter(l => l.aktif !== false);
+        if (activeLines.length === 0) {
+          showFaturaNotice("⚠️ <strong>Fatura Kaydedilemedi:</strong> Lütfen en az 1 ürün/stok seçiniz (veya kod yazınız).", true);
+          document.getElementById("fatStokKodInput")?.focus();
+          return toast("En az 1 aktif fatura kalemi gereklidir.", true);
+        }
         const cKod = document.getElementById("fatCari").value;
-        if (!cKod) return toast("Lütfen Cari Hesap seçin veya + Yeni Cari Adı yazın.", true);
+        if (!cKod) {
+          showFaturaNotice("⚠️ <strong>Fatura Kaydedilemedi:</strong> Lütfen sol üstten <strong>Cari Hesap (Müşteri / Tedarikçi)</strong> seçiniz.", true);
+          document.getElementById("fatCari")?.focus();
+          return toast("Lütfen Cari Hesap seçin.", true);
+        }
         const c = state.caris.find(x => x.kod === cKod);
         const wasEditing = Boolean(editingInvoiceBno);
+        const targetBno = document.getElementById("fatNo").value.trim() || nextInvoiceNo();
+        const targetTur = document.getElementById("fatTur").value;
+        const targetDepo = document.getElementById("fatDepo").value;
+        const beforeStockMap = new Map();
+        activeLines.forEach(ln => {
+          if (!beforeStockMap.has(ln.stokKod)) {
+            beforeStockMap.set(ln.stokKod, DomainEngine.getProductStockSummary(state, ln.stokKod).kalan);
+          }
+        });
         const ok = await dispatchCmd({
           type: "POST_INVOICE",
           allowUpdate: wasEditing,
-          bno: document.getElementById("fatNo").value.trim(),
+          bno: targetBno,
           belgeNo: document.getElementById("fatBelgeNo").value.trim(),
           tarih: document.getElementById("fatTarih").value,
-          tur: document.getElementById("fatTur").value,
+          tur: targetTur,
           cariKod: cKod, cariAdi: c ? c.adi : cKod,
-          depo: document.getElementById("fatDepo").value,
+          depo: targetDepo,
           doviz: document.getElementById("fatDoviz").value,
           kur: document.getElementById("fatDoviz").selectedOptions[0]?.dataset.kur || "1",
           tevkifat: document.getElementById("fatTevkifat").value,
@@ -4170,10 +4249,34 @@
           lines: draftLines
         });
         if (ok) {
+          const savedInv = state.invoices.find(i => i.bno === targetBno);
+          const stockDiffHtml = Array.from(beforeStockMap.entries()).map(([skod, b4]) => {
+            const af = DomainEngine.getProductStockSummary(state, skod).kalan;
+            const st = state.stoks.find(x => x.kod === skod);
+            const delta = af - b4;
+            return `<span class="badge b-ok" style="font-size:11.5px;margin-right:6px;">📦 ${skod} (${st ? st.adi : ""}): Önceki Stok: <strong>${b4}</strong> → ${delta <= 0 ? "Düşülen: " + delta : "Eklenen: +" + delta} → Yeni Kalan: <strong>${af} ADET</strong></span>`;
+          }).join("");
+          const tb = DomainEngine.computeTrialBalance(state);
           prepareBlankInvoice();
+          showFaturaNotice(`
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+              <div style="font-size:14px;font-weight:800;color:#15803d;">
+                ✅ ${wasEditing ? "FATURA GÜNCELLENDİ VE ONAYLANDI!" : "FATURA KAYDEDİLDİ VE ONAYLANDI!"}
+                <span style="font-weight:700;color:#1e3a8a;">(İşlem No: ${targetBno} · Cari: ${cKod} - ${c ? c.adi : ""} · Genel Toplam: ${savedInv ? SD.fmt2(BigInt(savedInv.genel2)) : ""})</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="tb-btn primary" style="min-height:24px;padding:2px 8px;font-size:11px;" onclick="document.getElementById('tabList').click()">📋 Kesilen Faturaları Gör</button>
+                <button type="button" class="tb-btn" style="min-height:24px;padding:2px 8px;font-size:11px;" onclick="document.getElementById('fatConfirmBanner').classList.add('hidden')">✕ Kapat</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              ${stockDiffHtml}
+              <span class="badge b-info" style="font-size:11.5px;">📊 Muhasebe Yevmiye &amp; Mizan Dengelendi (Fark: ${SD.fmt2(tb.diff2)})</span>
+            </div>
+          `, false);
           toast(wasEditing
-            ? "Fatura güncellendi; Stok Defteri, Cari ve Yevmiye Fişi (Borç=Alacak) yeniden dengelendi."
-            : "Fatura, Stok Defteri, Cari ve Yevmiye Fişi (Borç=Alacak) işlendi. Yeni boş fatura hazır.");
+            ? `✅ Fatura güncellendi (${targetBno}); stok ve mizan yeniden dengelendi.`
+            : `✅ Fatura onaylandı ve kaydedildi (${targetBno}); stoktan düşüldü ve mizana işlendi.`);
         }
       });
       document.getElementById("btnNewBlankInvoice")?.addEventListener("click", () => {
