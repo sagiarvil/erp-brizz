@@ -699,7 +699,7 @@
     <div class="titlebar-right">
       <span id="storageBadge" class="db-pill">IndexedDB · Rev #1 · CANLI</span>
       <span id="roleBadge" class="db-pill">İstemci Rol Simülasyonu: YÖNETİCİ</span>
-      <span>Sürüm: 2026.10.02</span>
+      <span>Sürüm: 2026.11.26 · V13.2 CANLI</span>
     </div>
   </header>
 
@@ -2713,7 +2713,7 @@
             assert(threw, "Dengesiz fiş reddedilmedi");
             return "Dengesiz fiş engellendi";
           });
-          check("OR-05", "Brizz Demo Mizan Borç === Alacak (0,00 fark)", () => {
+          check("OR-05", "Brizz Kurumsal Mizan Borç === Alacak (0,00 fark)", () => {
             const tb = DomainEngine.computeTrialBalance(createBrizzDemoState());
             assert(tb.diff2 === 0n, "Mizan farkı: " + tb.diff2);
             return `Borç=${SD.fmt2(tb.totalBorc2)} Fark=0,00 TL`;
