@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>[Kobi ERP] E-Yaz Yazılım A.Ş. — Firma : 1 brizz kids</title>
+  <title>[HTML&amp;HTML ERP] HTML&amp;HTML Yazılım — Firma : 1 brizz kids</title>
   <style>
     :root {
       --win-bg: #e9edf2;
@@ -184,8 +184,8 @@
       .sub-dropdown { position: static; box-shadow: none; border-left: 2px solid var(--win-blue); margin-left: 10px; }
     }
 
-    /* E-Yaz Opening Desktop (Ana Ekran) */
-    .eyaz-desktop {
+    /* HTML&HTML Opening Desktop (Ana Ekran) */
+    .hh-desktop {
       position: relative;
       min-height: calc(100vh - 150px);
       background:
@@ -198,7 +198,7 @@
       justify-content: space-between;
       padding: 18px;
     }
-    .eyaz-desktop-bg {
+    .hh-desktop-bg {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -206,7 +206,7 @@
       opacity: 0.16;
       pointer-events: none;
     }
-    .eyaz-desktop-logo {
+    .hh-desktop-logo {
       position: relative;
       z-index: 2;
       margin-top: auto;
@@ -216,22 +216,22 @@
       flex-wrap: wrap;
       gap: 12px;
     }
-    .eyaz-brand {
+    .hh-brand {
       display: inline-flex;
       flex-direction: column;
       user-select: none;
     }
-    .eyaz-brand-row {
+    .hh-brand-row {
       display: flex;
       align-items: center;
-      gap: 4px;
-      font-size: 44px;
+      gap: 6px;
+      font-size: 40px;
       font-weight: 800;
-      letter-spacing: -1.5px;
+      letter-spacing: -1px;
       line-height: 1;
       color: #475569;
     }
-    .eyaz-e-circle {
+    .hh-h-circle {
       width: 48px;
       height: 48px;
       border-radius: 50%;
@@ -240,11 +240,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 34px;
+      font-size: 28px;
       font-weight: 900;
       box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18);
     }
-    .eyaz-brand-sub {
+    .hh-brand-sub {
       font-size: 10px;
       letter-spacing: 2.2px;
       color: #475569;
@@ -260,7 +260,7 @@
       padding: 8px;
       background: linear-gradient(135deg, #e7ecf3 0%, #dfe5ee 100%);
     }
-    .eyaz-watermark {
+    .hh-watermark {
       position: fixed;
       right: 26px;
       bottom: 48px;
@@ -591,6 +591,18 @@
     .tb-btn.primary { background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%); color: #fff; border-color: #1e40af; }
     .tb-btn.success { background: linear-gradient(180deg, #16a34a 0%, #15803d 100%); color: #fff; border-color: #166534; }
     .tb-btn.danger { color: #b91c1c; border-color: #fca5a5; }
+    .btn-back-yellow {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%) !important;
+      color: #1e293b !important;
+      border: 1.5px solid #ca8a04 !important;
+      font-weight: 800 !important;
+      box-shadow: 0 1px 4px rgba(202, 138, 4, 0.25);
+    }
+    .btn-back-yellow:hover {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%) !important;
+      border-color: #a16207 !important;
+      color: #0f172a !important;
+    }
     .toast-msg { margin-left: auto; font-weight: 600; color: var(--win-green); font-size: 11.5px; }
     .toast-msg.err { color: var(--win-red); }
 
@@ -681,8 +693,8 @@
   <!-- Titlebar -->
   <header class="titlebar">
     <div class="titlebar-left">
-      <span class="titlebar-badge">k</span>
-      <span>[Kobi ERP] E-Yaz Yazılım A.Ş. &nbsp;|&nbsp; Firma : 1 brizz kids &nbsp;|&nbsp; SQL_DB:.\SQLEXPRESS@brizz</span>
+      <span class="titlebar-badge">H</span>
+      <span>[HTML&amp;HTML ERP] HTML&amp;HTML Yazılım &nbsp;|&nbsp; Firma : 1 brizz kids &nbsp;|&nbsp; SQL_DB:.\SQLEXPRESS@brizz</span>
     </div>
     <div class="titlebar-right">
       <span id="storageBadge" class="db-pill">IndexedDB · Rev #1 · CANLI</span>
@@ -693,6 +705,7 @@
 
   <!-- Quick Icon Strip (1..16 + Ctrl+K + Density + Help) -->
   <div class="quick-strip" role="toolbar" aria-label="Hızlı Erişim Çubuğu">
+    <button type="button" class="qs-btn btn-back-yellow" data-action-back="1" title="Önceki Sayfaya Dön">⬅ Geri Dön</button>
     <button type="button" class="qs-btn active" data-jump="stok">1 Stok</button>
     <button type="button" class="qs-btn" data-jump="cari">2 Cari</button>
     <button type="button" class="qs-btn" data-jump="fatura">3 Satış Fişi / Fatura Kes</button>
@@ -711,7 +724,7 @@
     </div>
   </div>
 
-  <!-- Top Menu Strip (Exact E-Yaz KobiERP Menu Hierarchy) -->
+  <!-- Top Menu Strip (HTML&HTML ERP Menu Hierarchy) -->
   <nav class="menubar" aria-label="Ana Menü">
     <button type="button" class="menu-btn" id="btnToggleDesktop" title="Ana Ekrana Dön" style="color:#0284c7;font-weight:800;">▶|</button>
     <div class="menu-item">
@@ -870,9 +883,9 @@
 
   <!-- MDI Workspace -->
   <main class="mdi-shell">
-    <!-- E-Yaz Opening Desktop (İlk Açılış Ekranı) -->
-    <section id="eyazDesktop" class="eyaz-desktop" aria-label="E-Yaz KobiERP Ana Ekran">
-      <svg class="eyaz-desktop-bg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <!-- HTML&HTML Opening Desktop (İlk Açılış Ekranı) -->
+    <section id="hhDesktop" class="hh-desktop" aria-label="HTML&amp;HTML ERP Ana Ekran">
+      <svg class="hh-desktop-bg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g stroke="#64748b" stroke-width="2" fill="none">
           <path d="M40 580 L1160 580" />
           <path d="M120 580 L120 120" />
@@ -897,12 +910,12 @@
         <button type="button" class="tb-btn" data-quick-action="new-uretim">🏭 + 7 İstasyon Üretim Emri</button>
         <button type="button" class="tb-btn" data-quick-action="clean-start">⚙️ Sıfırdan Temiz Kurulum (Rev 0)</button>
       </div>
-      <div class="eyaz-desktop-logo">
-        <div class="eyaz-brand">
-          <div class="eyaz-brand-row">
-            <span class="eyaz-e-circle">e</span><span>-yaz</span>
+      <div class="hh-desktop-logo">
+        <div class="hh-brand">
+          <div class="hh-brand-row">
+            <span class="hh-h-circle">H</span><span>HTML&amp;HTML</span>
           </div>
-          <div class="eyaz-brand-sub">YAZILIM | SOFTWARE</div>
+          <div class="hh-brand-sub">YAZILIM | SOFTWARE</div>
         </div>
         <div style="font-size:11.5px;color:#475569;background:rgba(255,255,255,0.75);padding:6px 12px;border-radius:4px;border:1px solid #cbd5e1;">
           Açılış Ekranı Hazır • Yukarıdaki hızlı başlat düğmelerinden, üst menüden veya alttaki <strong>1..16</strong> çubuğundan işlem başlatabilirsiniz.
@@ -912,17 +925,22 @@
 
     <div class="mdi-window hidden" id="mdiWindow">
       <div class="mdi-win-title">
-        <span id="mdiWinTitle">Stok - 1029 - ALT ÜÇ İPLİK 8-16 YAŞ</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="tb-btn btn-back-yellow" data-action-back="1" style="min-height:24px;padding:3px 10px;font-size:11.5px;">⬅ Geri Dön</button>
+          <span id="mdiWinTitle">Stok - 1029 - ALT ÜÇ İPLİK 8-16 YAŞ</span>
+        </div>
         <div style="display:flex;align-items:center;gap:6px;">
-          <span class="badge b-info" id="mdiStatusBadge">20261123.EYAZ + V13.2 Çekirdek</span>
+          <span class="badge b-info" id="mdiStatusBadge">HTML&amp;HTML V13.2 Çekirdek</span>
+          <button type="button" class="tb-btn btn-back-yellow" data-action-back="1" style="min-height:22px;padding:2px 9px;font-size:11px;">⬅ Önceki Sayfa</button>
           <button type="button" class="tb-btn" id="btnCloseMdiWin" style="min-height:22px;padding:2px 8px;font-size:11px;">✕ Ana Ekrana Dön</button>
         </div>
       </div>
 
       <!-- Form Tabs (Bulunan Kart Listesi | İşlenen Kayıt) -->
-      <div class="form-tabs">
+      <div class="form-tabs" style="align-items:center;">
         <button type="button" class="form-tab" id="tabList">Bulunan Kart Listesi</button>
         <button type="button" class="form-tab active" id="tabRecord">İşlenen Kayıt</button>
+        <button type="button" class="tb-btn btn-back-yellow" data-action-back="1" style="margin-left:auto;margin-bottom:3px;min-height:26px;padding:3px 11px;font-size:11.5px;">⬅ Önceki Sayfaya Geri Dön</button>
       </div>
 
       <div class="form-surface">
@@ -931,6 +949,7 @@
           <div class="dx-group-bar">
             <span>Gruplamak istediğiniz kolonu bu alana sürükleyiniz. (DevExpress GridView • ShowFooter=true)</span>
             <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="tb-btn btn-back-yellow" data-action-back="1">⬅ Geri Dön</button>
               <button type="button" class="tb-btn primary" id="btnListNewRecord">📄 + Yeni Kayıt / Yeni Fatura Başlat</button>
               <input type="text" id="listQuickFilter" placeholder="Kod veya ad ile ara..." style="width:200px;" />
               <button type="button" class="tb-btn" id="btnExportCsv">OWASP CSV Dışa Aktar</button>
@@ -1586,6 +1605,7 @@
             <!-- Single Unified Action Bar for Fatura -->
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-bottom:10px;">
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="tb-btn btn-back-yellow" data-action-back="1">⬅ Geri Dön</button>
                 <button type="button" class="tb-btn success" id="btnPostInvoice">✔ Faturayı Kaydet &amp; Onayla</button>
                 <button type="button" class="tb-btn" id="btnNewBlankInvoice">📄 Yeni Boş Fatura</button>
                 <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ Yazdır (A4)</button>
@@ -1716,8 +1736,8 @@
           <div id="mod-analiz" class="mod-pane hidden">
             <div class="fieldset-grid">
               <fieldset>
-                <legend>20261123.EYAZ + V13.2 EK-C 100/100 Kabul Özeti</legend>
-                <p><strong>Kaynak:</strong> <code>.\SQLEXPRESS@brizz</code> (102 MB <code>20261123 (1).EYAZ</code>)</p>
+                <legend>HTML&amp;HTML V13.2 EK-C 100/100 Kabul Özeti</legend>
+                <p><strong>Kaynak:</strong> <code>.\SQLEXPRESS@brizz</code> (102 MB Kurumsal Veri Şeması)</p>
                 <p><strong>Depolar:</strong> FASON DEPO, MAĞAZA DEPO, KESİM DEPO</p>
                 <p><strong>Çekirdek:</strong> V13.2 <code>FROZEN_CORE</code> (BigInt <code>SD</code>, Çift Kayıt Yevmiye, Outbox, SHA-256 Restore, 40 Oracle)</p>
               </fieldset>
@@ -1737,6 +1757,7 @@
 
         <!-- Bottom Action Toolbar (Exact match to WinForms screenshots) -->
         <div class="action-toolbar">
+          <button type="button" class="tb-btn btn-back-yellow" data-action-back="1">⬅ Geri Dön</button>
           <button type="button" class="tb-btn primary" id="btnSaveRecord">💾 Kaydet</button>
           <button type="button" class="tb-btn" id="btnNewRecord">📄 Yeni</button>
           <button type="button" class="tb-btn" id="btnSearchRecord">🔍 Ara</button>
@@ -2417,7 +2438,7 @@
          ============================================================================ */
       const StorageRepository = {
         mode: "INDEXEDDB",
-        DB_NAME: "eyaz_brizz_v13_5_canli_db",
+        DB_NAME: "htmlandhtml_brizz_v13_5_canli_db",
         openDb() {
           return new Promise((res, rej) => {
             if (!("indexedDB" in window)) return rej(new Error("NO_IDB"));
@@ -2442,7 +2463,7 @@
             });
           } catch {
             try {
-              const raw = localStorage.getItem("eyaz_fallback_" + id);
+              const raw = localStorage.getItem("hh_fallback_" + id);
               this.mode = "LOCAL_STORAGE_FALLBACK";
               return raw ? JSON.parse(raw) : null;
             } catch {
@@ -2463,7 +2484,7 @@
             });
           } catch {
             try {
-              localStorage.setItem("eyaz_fallback_" + id, JSON.stringify(nextState));
+              localStorage.setItem("hh_fallback_" + id, JSON.stringify(nextState));
               this.mode = "LOCAL_STORAGE_FALLBACK";
             } catch {
               this.mode = "MEMORY_ONLY";
@@ -2493,8 +2514,8 @@
         async exportBackup(state) {
           const payloadStr = JSON.stringify(state);
           const hash = await this.sha256(payloadStr);
-          const envelope = { schema: "EYAZ_V13_2", exportedAt: new Date().toISOString(), sha256: hash, payload: state };
-          this.triggerDownload("eyaz_brizz_v13_2_yedek.json", JSON.stringify(envelope, null, 2), "application/json");
+          const envelope = { schema: "HTMLANDHTML_V13_2", exportedAt: new Date().toISOString(), sha256: hash, payload: state };
+          this.triggerDownload("htmlandhtml_brizz_v13_2_yedek.json", JSON.stringify(envelope, null, 2), "application/json");
         },
         async verifyAndRestore(rawJsonStr) {
           const parsed = JSON.parse(rawJsonStr);
@@ -2559,7 +2580,7 @@
       }
 
       /* ============================================================================
-         5. AUTHENTIC BRIZZ KIDS + 20261123.EYAZ SEED DATA & CLEAN REVISION 0
+         5. AUTHENTIC BRIZZ KIDS + HTML&HTML SEED DATA & CLEAN REVISION 0
          ============================================================================ */
       function createCleanState() {
         return {
@@ -2931,9 +2952,9 @@
             assert(clean.revision === 0 && clean.sandbox === false && clean.invoices.length === 0, "Clean state bozuk");
             return "Revision 0 · Sandbox=false";
           });
-          check("OR-34", "E-Yaz İlk Açılış Ekranı (#eyazDesktop) ve MDI Pencere Kontrolü", () => {
-            assert(document.getElementById("eyazDesktop") && document.getElementById("mdiWindow"), "MDI bileşenleri eksik");
-            return "eyazDesktop + mdiWindow mevcut";
+          check("OR-34", "HTML&HTML İlk Açılış Ekranı (#hhDesktop) ve MDI Pencere Kontrolü", () => {
+            assert(document.getElementById("hhDesktop") && document.getElementById("mdiWindow"), "MDI bileşenleri eksik");
+            return "hhDesktop + mdiWindow mevcut";
           });
           check("OR-35", "Stok Kartı 17 Dikey Sekme Tamlığı", () => {
             const cnt = document.querySelectorAll("#stokSubTabs .v-tab").length;
@@ -2955,7 +2976,7 @@
             assert(s.productions.some(p => p.depo === "FASON DEPO") && s.productions.some(p => p.depo === "KESİM DEPO"), "Depo ayrımı eksik");
             return "FASON + KESİM + MAĞAZA DEPO aktif";
           });
-          check("OR-39", "Brizz Kids 20261123.EYAZ Gerçek Stok ve Cari Referans Eşleşmesi", () => {
+          check("OR-39", "Brizz Kids HTML&HTML Gerçek Stok ve Cari Referans Eşleşmesi", () => {
             const s = createBrizzDemoState();
             assert(s.stoks.some(x => x.kod === "1029") && s.caris.some(c => c.kod === "7237"), "Referans veri eksik");
             return "1029 Üç İplik + 7237 Bediye Abla";
@@ -3804,6 +3825,43 @@
         });
       }
 
+      let navHistory = [{ mod: "desktop", isList: false }];
+      let isRestoringNav = false;
+
+      function pushNavHistory(mod, isList) {
+        if (isRestoringNav) return;
+        const last = navHistory[navHistory.length - 1];
+        if (!last || last.mod !== mod || last.isList !== isList) {
+          navHistory.push({ mod, isList });
+          if (navHistory.length > 40) navHistory.shift();
+        }
+      }
+
+      function goBackPage() {
+        const curIsList = !document.getElementById("paneList").classList.contains("hidden");
+        const isDesktop = !document.getElementById("hhDesktop").classList.contains("hidden");
+        if (isDesktop && navHistory.length <= 1) {
+          return toast("Zaten ana açılış ekranındasınız.");
+        }
+        // Remove current state from top of stack if it matches current view
+        while (navHistory.length > 0) {
+          const top = navHistory[navHistory.length - 1];
+          const curMod = isDesktop ? "desktop" : currentMod;
+          if (top.mod === curMod && top.isList === curIsList) navHistory.pop();
+          else break;
+        }
+        const prev = navHistory.pop() || { mod: "desktop", isList: false };
+        isRestoringNav = true;
+        try {
+          switchModule(prev.mod);
+          if (prev.mod !== "desktop") setFormTab(Boolean(prev.isList));
+        } finally {
+          isRestoringNav = false;
+        }
+        pushNavHistory(prev.mod, Boolean(prev.isList));
+        toast("⬅ Önceki sayfaya dönüldü.");
+      }
+
       function setFormTab(isList) {
         document.getElementById("tabList").classList.toggle("active", isList);
         document.getElementById("tabRecord").classList.toggle("active", !isList);
@@ -3811,17 +3869,19 @@
         document.getElementById("paneRecord").classList.toggle("hidden", isList);
         document.querySelectorAll(".action-toolbar .tb-btn").forEach(b => b.classList.toggle("hidden", currentMod === "fatura" && !isList));
         if (isList) renderListGrid();
+        pushNavHistory(currentMod, Boolean(isList));
       }
 
       function switchModule(mod) {
         currentMod = mod;
-        const desktopEl = document.getElementById("eyazDesktop");
+        const desktopEl = document.getElementById("hhDesktop");
         const winEl = document.getElementById("mdiWindow");
         if (mod === "desktop") {
           desktopEl.classList.remove("hidden");
           winEl.classList.add("hidden");
           document.querySelectorAll(".qs-btn[data-jump], .mdi-tab[data-jump]").forEach(b => b.classList.remove("active"));
           document.getElementById("activeModuleName").textContent = "Ana Ekran";
+          pushNavHistory("desktop", false);
           return;
         }
         desktopEl.classList.add("hidden");
@@ -3843,6 +3903,7 @@
           document.getElementById("mdiWinTitle").textContent = `Yeni Fatura / Satış Fişi (SCFAT) - ${document.getElementById("fatNo").value}`;
         }
       }
+      document.querySelectorAll("[data-action-back]").forEach(btn => btn.addEventListener("click", goBackPage));
       document.getElementById("btnToggleDesktop").addEventListener("click", () => switchModule("desktop"));
       document.getElementById("btnMenuCloseWindow").addEventListener("click", () => switchModule("desktop"));
       document.getElementById("btnCloseMdiWin").addEventListener("click", () => switchModule("desktop"));
@@ -3901,7 +3962,7 @@
           if (known) known.classList.remove("hidden");
           else {
             document.getElementById("sub-other").classList.remove("hidden");
-            document.getElementById("subOtherTitle").textContent = tab.textContent + " — 20261123.EYAZ Şeması";
+            document.getElementById("subOtherTitle").textContent = tab.textContent + " — HTML&HTML Şeması";
             document.getElementById("subOtherBody").innerHTML = `<tr><td>${tab.textContent}</td><td>Stok Kartı (${document.getElementById("stkKod").value}) alt veri görünümü</td><td><span class="badge b-ok">Bağlı</span></td></tr>`;
           }
         });
@@ -4550,7 +4611,7 @@
       // CSV, Backup, Clean Start, Roles, Density, SelfVerificationSuite
       document.getElementById("btnExportCsv").addEventListener("click", () => {
         const csv = BackupPort.buildCsvContent(["Kod", "Ad", "Birim", "SatisFiyati"], state.stoks.map(s => [s.kod, s.adi, s.birim, SD.fmtPlain(BigInt(s.satFiy2 || "0"))]));
-        BackupPort.triggerDownload("eyaz_stok_listesi.csv", csv, "text/csv;charset=utf-8");
+        BackupPort.triggerDownload("htmlandhtml_stok_listesi.csv", csv, "text/csv;charset=utf-8");
         toast("OWASP güvenli CSV indirildi.");
       });
       document.getElementById("btnBackupJson").addEventListener("click", () => BackupPort.exportBackup(state));
@@ -4596,7 +4657,7 @@
           { code: "H01 · Dikey Omurga & Anti-Kabuk", max: 10, ok: hasAll(["OR-06", "OR-15", "OR-26", "OR-39"]), proof: "Stok + Cari + Fatura + İrsaliye + Yevmiye + Ters Kayıt" },
           { code: "H02 · Muhasebe, Mizan & Hazine", max: 15, ok: hasAll(["OR-04", "OR-05", "OR-07", "OR-17", "OR-18", "OR-19", "OR-25"]), proof: "Borç===Alacak (0,00 TL), 101 Çek, 360 Tevkifat, 646/656 Kur" },
           { code: "H03 · Stok, Birim, Sayım & BOM", max: 10, ok: hasAll(["OR-12", "OR-16", "OR-20", "OR-21", "OR-22", "OR-38"]), proof: "3 Depo, 7-İstasyon, BOM 2010 Kumaş Sarfı, 649/659 Sayım" },
-          { code: "H04 · E-Yaz MDI & Marj Simülatörü", max: 10, ok: hasAll(["OR-09", "OR-34", "OR-35", "OR-36"]), proof: "Birebir E-Yaz Açılış + 17+17 Sekme + Canlı Marj Simülatörü" },
+          { code: "H04 · HTML&HTML MDI & Marj Simülatörü", max: 10, ok: hasAll(["OR-09", "OR-34", "OR-35", "OR-36"]), proof: "Birebir HTML&HTML Açılış + 17+17 Sekme + Canlı Marj Simülatörü" },
           { code: "H05 · Sıfır Jargon & 1→2→3 Rehber", max: 10, ok: Boolean(document.getElementById("btnOpenGuide") && document.getElementById("btnOpenRecovery")), proof: "1→2→3 Kılavuz + 5'li Eyvah Yanlış Yaptım Çekmecesi" },
           { code: "H06 · Faresiz Hız & GridKeyNav", max: 10, ok: Boolean(document.getElementById("btnCmdPalette") && document.getElementById("btnF3Price")), proof: "GridKeyNav (Enter/Ins/F3-F7/Alt+Del/Ctrl+S) + Ctrl+K" },
           { code: "H07 · Tam Mobil Tablo→Kart Dönüşümü", max: 10, ok: hasAll(["OR-14", "OR-37"]), proof: "<900px Otomatik .mobile-record-card + 320px-1920px Sıfır Taşma" },
