@@ -1499,28 +1499,44 @@
 
           <!-- ==================== MODULE 3: SATIŞ / ALIŞ FATURASI (SCFAT) ==================== -->
           <div id="mod-fatura" class="mod-pane hidden">
-            <div class="card-header-box">
-              <div class="hdr-fields">
-                <label class="lbl">Belge Türü<select id="fatTur"><option value="SATIS">Satış Fişi / Satış Faturası</option><option value="ALIS">Alış Faturası</option></select></label>
-                <label class="lbl">İşlem No<input type="text" id="fatNo" value="" placeholder="Yeni İşlem No" /></label>
-                <label class="lbl">Belge No &amp; Durum (Aktif/Pasif)
-                  <div style="display:flex;gap:4px;">
-                    <input type="text" id="fatBelgeNo" value="" placeholder="Belge No..." style="flex:1;" />
-                    <select id="fatAktifDurum" style="width:94px;font-weight:700;"><option value="Aktif">Aktif</option><option value="Pasif">Pasif</option></select>
+            <div class="card-header-box" style="padding:12px 14px;margin-bottom:10px;border-radius:6px;background:#f8fafc;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:grid;grid-template-columns:2fr 1.2fr 1fr auto;gap:12px;align-items:end;" class="hdr-fields">
+                  <label class="lbl">Cari Hesap (Müşteri / Tedarikçi)
+                    <select id="fatCari"></select>
+                    <input type="text" id="fatQuickCariAdi" class="hidden" />
+                    <button type="button" id="btnQuickCariInFat" class="hidden">+</button>
+                  </label>
+                  <label class="lbl">Fatura Türü
+                    <select id="fatTur"><option value="SATIS">Satış Faturası</option><option value="ALIS">Alış Faturası</option></select>
+                  </label>
+                  <label class="lbl">Tarih
+                    <input type="date" id="fatTarih" value="2026-11-26" />
+                  </label>
+                  <label class="lbl" style="justify-content:end;padding-bottom:4px;">
+                    <span style="display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;">
+                      <input type="checkbox" id="fatKapali" checked style="width:auto;" /> Peşin Tahsil
+                    </span>
+                  </label>
+                </div>
+                <details style="font-size:11.5px;color:#475569;">
+                  <summary style="cursor:pointer;font-weight:600;color:#1e40af;user-select:none;">⚙️ Detay Seçenekler (Depo, Döviz, Tevkifat, Belge No, Durum &amp; Kısayollar)</summary>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-top:8px;padding:8px;background:#fff;border:1px solid #cbd5e1;border-radius:4px;">
+                    <label class="lbl">İşlem No<input type="text" id="fatNo" value="" placeholder="Yeni İşlem No" /></label>
+                    <label class="lbl">Belge No<input type="text" id="fatBelgeNo" value="" placeholder="Belge No..." /></label>
+                    <label class="lbl">Durum (Aktif/Pasif)<select id="fatAktifDurum"><option value="Aktif">Aktif</option><option value="Pasif">Pasif</option></select></label>
+                    <label class="lbl">Depo<select id="fatDepo"><option value="MAĞAZA DEPO">2 - MAĞAZA DEPO</option><option value="FASON DEPO">1 - FASON DEPO</option><option value="KESİM DEPO">3 - KESİM DEPO</option></select></label>
+                    <label class="lbl">Döviz &amp; Kur<select id="fatDoviz"><option value="TRY" data-kur="1">TRY (1,00)</option><option value="USD" data-kur="34.50">USD (34,50)</option><option value="EUR" data-kur="37.20">EUR (37,20)</option></select></label>
+                    <label class="lbl">Tevkifat<select id="fatTevkifat"><option value="0">Yok (0/10)</option><option value="2">2/10 Tevkifat</option><option value="5">5/10 Tevkifat</option><option value="9">9/10 Tevkifat</option></select></label>
                   </div>
-                </label>
-                <label class="lbl">Tarih<input type="date" id="fatTarih" value="2026-11-26" /></label>
-                <label class="lbl">Cari Hesap (Seç veya Hızlı Yeni Cari Yaz)
-                  <div style="display:flex;gap:4px;">
-                    <select id="fatCari" style="flex:1;"></select>
-                    <input type="text" id="fatQuickCariAdi" placeholder="+ Yeni Cari Adı" style="width:125px;" />
-                    <button type="button" class="tb-btn" id="btnQuickCariInFat" title="Hızlı Cari Ekle">+</button>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center;">
+                    <label style="display:flex;align-items:center;gap:4px;"><input type="checkbox" id="fatSurekli" checked style="width:auto;" /> Sürekli giriş</label>
+                    <button type="button" class="tb-btn" id="btnF3Price">[F3] Fiyat Seç</button>
+                    <button type="button" class="tb-btn" id="btnF4Doviz">[F4] Döviz Çevir</button>
+                    <button type="button" class="tb-btn" id="btnF5FindPrice">[F5] Alış Fiy.Bul</button>
+                    <button type="button" class="tb-btn" id="btnF7StockQty">[F7] Stok Miktarları</button>
                   </div>
-                </label>
-                <label class="lbl">Depo<select id="fatDepo"><option value="MAĞAZA DEPO">2 - MAĞAZA DEPO</option><option value="FASON DEPO">1 - FASON DEPO</option><option value="KESİM DEPO">3 - KESİM DEPO</option></select></label>
-                <label class="lbl">Döviz &amp; Kur<select id="fatDoviz"><option value="TRY" data-kur="1">TRY (1,00)</option><option value="USD" data-kur="34.50">USD (34,50)</option><option value="EUR" data-kur="37.20">EUR (37,20)</option></select></label>
-                <label class="lbl">Tevkifat<select id="fatTevkifat"><option value="0">Yok (0/10)</option><option value="2">2/10 Tevkifat</option><option value="5">5/10 Tevkifat</option><option value="9">9/10 Tevkifat</option></select></label>
-                <label class="lbl" style="justify-content:end;"><span style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="fatKapali" checked style="width:auto;" /> Fatura Kapalı (Peşin Tahsil)</span></label>
+                </details>
               </div>
               <div class="qty-strip">
                 <div class="qty-pill"><span class="tag tag-green">Ara Top.</span><span class="val" id="fatAra">0,00 TL</span></div>
@@ -1529,55 +1545,46 @@
               </div>
             </div>
 
-            <!-- Live Stock Info Strip -->
-            <div style="background:#fef9c3;border:1px solid #fde047;padding:4px 8px;margin-bottom:6px;font-size:11.5px;font-weight:600;display:flex;gap:14px;flex-wrap:wrap;" id="fatStockBanner">
-              <span>Stok Kodu: — (Seçilmedi)</span>
-              <span>Depo Miktar: —</span>
-              <span>Genel Envanter: —</span>
-            </div>
-
-            <!-- Line Entry Row (GridKeyNav) -->
-            <fieldset style="margin-bottom:8px;">
-              <legend>Kalem Ekle (GridKeyNav: Kod/Rakam yazın, Enter ile sonraki alan, Ins ile ekle, Ctrl+S ile onayla)</legend>
-              <div style="display:grid;grid-template-columns:2.4fr 85px 105px 75px 75px auto;gap:8px;align-items:end;" class="erp-line-editor-grid">
-                <label class="lbl">Stok Kartı (Manuel Rakam/Kod Girin, Seçin veya Hızlı Yeni Stok Yazın)
-                  <div style="display:flex;gap:4px;">
-                    <input type="text" id="fatStokKodInput" list="dlStokLookup" placeholder="Kod/Rakam (1029...)" autocomplete="off" style="width:142px;font-weight:700;" />
+            <!-- Line Entry Row (Clean & Spacious) -->
+            <fieldset style="margin-bottom:10px;padding:10px 12px;border-radius:6px;">
+              <legend style="display:flex;align-items:center;gap:10px;">
+                <span>Fatura Kalemi Ekle</span>
+                <span id="fatStockBanner" style="font-weight:600;color:#15803d;font-size:11px;"></span>
+              </legend>
+              <div style="display:grid;grid-template-columns:2.4fr 90px 115px 80px 80px auto;gap:10px;align-items:end;" class="erp-line-editor-grid">
+                <label class="lbl">Stok Kodu veya Ürün Seçimi
+                  <div style="display:flex;gap:6px;">
+                    <input type="text" id="fatStokKodInput" list="dlStokLookup" placeholder="Kod yazın (1029...)" autocomplete="off" style="width:140px;font-weight:700;" />
                     <select id="fatStok" style="flex:1;"></select>
-                    <input type="text" id="fatQuickStokAdi" placeholder="+ Yeni Ürün Adı" style="width:118px;" />
-                    <button type="button" class="tb-btn" id="btnQuickStokInFat" title="Hızlı Stok Ekle">+</button>
+                    <input type="text" id="fatQuickStokAdi" class="hidden" />
+                    <button type="button" id="btnQuickStokInFat" class="hidden">+</button>
                   </div>
                 </label>
-                <label class="lbl">İ.Miktar<input type="number" id="fatQty" value="" min="1" placeholder="Miktar" /></label>
-                <label class="lbl">İ.Br.Fiyat<input type="text" id="fatPrice" value="" placeholder="0.00" /></label>
+                <label class="lbl">Miktar<input type="number" id="fatQty" value="" min="1" placeholder="1" /></label>
+                <label class="lbl">Birim Fiyat<input type="text" id="fatPrice" value="" placeholder="0,00" /></label>
                 <label class="lbl">İsk %<input type="number" id="fatIsk" value="" min="0" max="100" placeholder="0" /></label>
                 <label class="lbl">KDV %<input type="number" id="fatKdvOran" value="" placeholder="10" /></label>
-                <button type="button" class="tb-btn primary" id="btnAddDraftLine">[Ins] Kalem Ekle</button>
+                <button type="button" class="tb-btn primary" id="btnAddDraftLine">+ Kalem Ekle</button>
               </div>
             </fieldset>
 
-            <!-- Draft Lines Grid -->
-            <div class="dx-table-wrap" style="margin-bottom:8px;">
+            <!-- Clean Draft Lines Table (9 Essential Columns) -->
+            <div class="dx-table-wrap" style="margin-bottom:10px;border-radius:6px;">
               <table class="dx-table">
-                <thead><tr><th>Sıra</th><th>Stok Kodu</th><th>Depo Adı</th><th>Stok Adı</th><th>Durum</th><th class="num">İ.Miktar</th><th>Birim</th><th class="num">İ.Br.Fiyat</th><th class="num">İsk%</th><th class="num">KDV</th><th class="num">Tutar</th><th>İşlem (Aktif/Pasif · Düzenle · Sil)</th></tr></thead>
+                <thead><tr><th style="width:50px;">#</th><th style="width:110px;">Stok Kodu</th><th>Ürün / Hizmet Adı</th><th class="num" style="width:95px;">Miktar</th><th class="num" style="width:115px;">Birim Fiyat</th><th class="num" style="width:75px;">İsk %</th><th class="num" style="width:110px;">KDV</th><th class="num" style="width:125px;">Tutar</th><th style="width:155px;">İşlem</th></tr></thead>
                 <tbody id="fatDraftBody"></tbody>
                 <tfoot id="fatDraftFoot"></tfoot>
               </table>
             </div>
 
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center;background:#f1f5f9;padding:5px 8px;border:1px solid #cbd5e1;">
-              <label style="display:flex;align-items:center;gap:4px;font-weight:600;"><input type="checkbox" id="fatSurekli" checked style="width:auto;" /> Sürekli giriş</label>
-              <button type="button" class="tb-btn" id="btnF3Price">[F3] Fiyat Seç</button>
-              <button type="button" class="tb-btn" id="btnF4Doviz">[F4] Birim / Döviz Çevir</button>
-              <button type="button" class="tb-btn" id="btnF5FindPrice">[F5] Brm Fiy.Bul</button>
-              <button type="button" class="tb-btn" id="btnF7StockQty">[F7] Stok Miktarları</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-              <button type="button" class="tb-btn" id="btnNewBlankInvoice">📄 Yeni Boş Fatura Aç</button>
-              <button type="button" class="tb-btn success" id="btnPostInvoice">✔ İşlemi Gerçekleştir (Yevmiye + Stok + Cari)</button>
-              <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ Yazdır (A4 Maliyet Gizli)</button>
+            <!-- Single Unified Action Bar for Fatura -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="tb-btn success" id="btnPostInvoice">✔ Faturayı Kaydet &amp; Onayla</button>
+                <button type="button" class="tb-btn" id="btnNewBlankInvoice">📄 Yeni Boş Fatura</button>
+                <button type="button" class="tb-btn" id="btnPrintInvoice">🖨️ Yazdır (A4)</button>
+              </div>
               <button type="button" class="tb-btn primary" onclick="document.getElementById('tabList').click()">📋 Kayıtlı Faturalar Listesi (Aktif/Pasif · Düzenle · Sil)</button>
-              <button type="button" class="tb-btn" onclick="document.getElementById('btnCloseMdiWin').click()">↩ Geri Dön</button>
             </div>
           </div>
 
@@ -3257,22 +3264,19 @@
 
         if (!onlyTotals) {
           if (draftLines.length === 0 && !pendingLine) {
-            document.getElementById("fatDraftBody").innerHTML = `<tr><td colspan="12" style="text-align:center;color:#64748b;padding:12px;">Yeni boş fatura hazır. Yukarıdan stok kodu/rakam girin veya seçin; çoklu satır için <strong>[Ins] Kalem Ekle</strong>'ye basın veya doğrudan <strong>✔ İşlemi Gerçekleştir / 💾 Kaydet</strong>'e tıklayın.</td></tr>`;
+            document.getElementById("fatDraftBody").innerHTML = `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:16px;">Fatura satırı boş. Yukarıdan stok kodu yazın veya ürün seçin.</td></tr>`;
           } else if (draftLines.length === 0 && pendingLine) {
             const pCalc = DomainEngine.calcLineAmounts(pendingLine, kur4, tevNum);
             document.getElementById("fatDraftBody").innerHTML = `<tr style="background:#fefce8;">
-              <td>1 <span class="badge b-info">Canlı Hesap</span></td>
+              <td>1 <span class="badge b-info">Taslak</span></td>
               <td><strong>${pendingLine.stokKod}</strong></td>
-              <td>${depoVal}</td>
               <td>${pendingLine.stokAdi}</td>
-              <td><span class="badge b-ok">Aktif</span></td>
               <td class="num"><strong>${pendingLine.qty}</strong></td>
-              <td>ADET</td>
               <td class="num">${SD.fmt2(pCalc.price2)}</td>
               <td class="num">%${pendingLine.isk || 0}</td>
               <td class="num">${SD.fmt2(pCalc.kdv2)}</td>
               <td class="num"><strong>${SD.fmt2(pCalc.genel2)}</strong></td>
-              <td><button type="button" class="tb-btn primary" onclick="document.getElementById('btnAddDraftLine').click()">+ Satıra Sabitle</button></td>
+              <td><button type="button" class="tb-btn primary" style="padding:2px 8px;min-height:24px;font-size:11px;" onclick="document.getElementById('btnAddDraftLine').click()">+ Ekle</button></td>
             </tr>`;
           } else {
             document.getElementById("fatDraftBody").innerHTML = draftLines.map((l, idx) => {
@@ -3281,18 +3285,14 @@
               return `<tr style="${isAktif ? "" : "opacity:0.55;background:#f8fafc;"}">
                 <td>${idx + 1}</td>
                 <td><strong>${l.stokKod}</strong></td>
-                <td>${depoVal}</td>
                 <td>${l.stokAdi}</td>
-                <td><span class="badge ${isAktif ? "b-ok" : "b-warn"}">${isAktif ? "Aktif" : "Pasif"}</span></td>
-                <td class="num"><input type="number" min="1" value="${l.qty}" style="width:64px;text-align:right;" oninput="window.__updDraftLine(${idx},'qty',this.value,true)" onchange="window.__updDraftLine(${idx},'qty',this.value,false)" /></td>
-                <td>ADET</td>
-                <td class="num"><input type="text" value="${l.price}" style="width:82px;text-align:right;" oninput="window.__updDraftLine(${idx},'price',this.value,true)" onchange="window.__updDraftLine(${idx},'price',this.value,false)" /></td>
-                <td class="num"><input type="number" min="0" max="100" value="${l.isk || 0}" style="width:54px;text-align:right;" oninput="window.__updDraftLine(${idx},'isk',this.value,true)" onchange="window.__updDraftLine(${idx},'isk',this.value,false)" /></td>
+                <td class="num"><input type="number" min="1" value="${l.qty}" style="width:68px;text-align:right;" oninput="window.__updDraftLine(${idx},'qty',this.value,true)" onchange="window.__updDraftLine(${idx},'qty',this.value,false)" /></td>
+                <td class="num"><input type="text" value="${l.price}" style="width:88px;text-align:right;" oninput="window.__updDraftLine(${idx},'price',this.value,true)" onchange="window.__updDraftLine(${idx},'price',this.value,false)" /></td>
+                <td class="num"><input type="number" min="0" max="100" value="${l.isk || 0}" style="width:56px;text-align:right;" oninput="window.__updDraftLine(${idx},'isk',this.value,true)" onchange="window.__updDraftLine(${idx},'isk',this.value,false)" /></td>
                 <td class="num" id="dl-kdv-${idx}">${SD.fmt2(calc.kdv2)}</td>
                 <td class="num" id="dl-tut-${idx}"><strong>${SD.fmt2(calc.genel2)}</strong></td>
                 <td>
                   <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                    <button type="button" class="tb-btn" style="padding:2px 7px;min-height:24px;font-size:11px;" onclick="window.__toggleDraftLine(${idx})">${isAktif ? "Pasif Yap" : "Aktif Yap"}</button>
                     <button type="button" class="tb-btn" style="padding:2px 7px;min-height:24px;font-size:11px;" onclick="window.__editDraftLine(${idx})">✏️ Düzenle</button>
                     <button type="button" class="tb-btn danger" style="padding:2px 7px;min-height:24px;font-size:11px;" onclick="window.__delDraftLine(${idx})">🗑️ Sil</button>
                   </div>
@@ -3301,7 +3301,7 @@
             }).join("");
           }
         }
-        document.getElementById("fatDraftFoot").innerHTML = `<tr><td colspan="5">Alt Toplam</td><td class="num">SUM=${qtySum}</td><td></td><td></td><td></td><td class="num">${SD.fmt2(kdv2)}</td><td class="num">${SD.fmt2(ara2 + kdv2)}</td><td></td></tr>`;
+        document.getElementById("fatDraftFoot").innerHTML = `<tr><td colspan="3">Alt Toplam</td><td class="num">${qtySum} Adet</td><td></td><td></td><td class="num">${SD.fmt2(kdv2)}</td><td class="num">${SD.fmt2(ara2 + kdv2)}</td><td></td></tr>`;
         document.getElementById("fatAra").textContent = SD.fmt2(ara2);
         document.getElementById("fatKdv").textContent = SD.fmt2(kdv2);
         document.getElementById("fatGenel").textContent = SD.fmt2(ara2 + kdv2);
@@ -3353,7 +3353,7 @@
         document.getElementById("fatIsk").value = "";
         document.getElementById("fatKdvOran").value = "";
         const btnPost = document.getElementById("btnPostInvoice");
-        if (btnPost) btnPost.textContent = "✔ İşlemi Gerçekleştir (Yevmiye + Stok + Cari)";
+        if (btnPost) btnPost.textContent = "✔ Faturayı Kaydet & Onayla";
         draftLines = [];
         renderDraftLines();
         updateFatStockBanner();
@@ -3767,6 +3767,7 @@
         document.getElementById("tabRecord").classList.toggle("active", !isList);
         document.getElementById("paneList").classList.toggle("hidden", !isList);
         document.getElementById("paneRecord").classList.toggle("hidden", isList);
+        document.querySelectorAll(".action-toolbar .tb-btn").forEach(b => b.classList.toggle("hidden", currentMod === "fatura" && !isList));
         if (isList) renderListGrid();
       }
 
@@ -3942,14 +3943,14 @@
       function updateFatStockBanner() {
         const kod = document.getElementById("fatStok")?.value;
         const s = state.stoks.find(x => x.kod === kod);
+        const banner = document.getElementById("fatStockBanner");
+        if (!banner) return;
         if (!s) {
-          document.getElementById("fatStockBanner").innerHTML = `<span>Stok Kodu: — (Seçilmedi)</span><span>Depo Miktar: —</span><span>Genel Envanter: —</span>`;
+          banner.textContent = "";
           return;
         }
-        const depo = document.getElementById("fatDepo")?.value || "MAĞAZA DEPO";
-        const dSum = DomainEngine.getProductStockSummary(state, kod, depo);
         const gSum = DomainEngine.getProductStockSummary(state, kod);
-        document.getElementById("fatStockBanner").innerHTML = `<span>Stok Kodu: ${s.kod} ${s.adi}</span><span>Birim Fiyat: ${SD.fmt2(BigInt(s.satFiy2 || "0"))}</span><span>${depo} Miktar: ${dSum.kalan}</span><span>Genel Envanter: ${gSum.kalan}</span>`;
+        banner.innerHTML = `<span class="badge b-ok">${s.kod} · ${s.adi} · Birim Fiyat: ${SD.fmt2(BigInt(s.satFiy2 || "0"))} · Envanter: ${gSum.kalan}</span>`;
       }
       function applySelectedStokToFatInputs(s) {
         if (!s) return;
