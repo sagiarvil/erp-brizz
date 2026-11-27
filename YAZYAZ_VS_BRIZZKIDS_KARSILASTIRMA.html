@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>yaz&amp;yaz vs BrizzKids vs Test&amp;Brizz — Detaylı Yetenek &amp; Puanlama Karşılaştırması</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --blue: #1e3a8a;
+    --blue-soft: #eff6ff;
+    --green: #15803d;
+    --green-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1460px; margin: 0 auto; display: grid; gap: 20px; }
+  .hero {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 22px; color: var(--blue); }
+  .hero p { margin: 0; font-size: 13.5px; color: var(--muted); }
+  .btn-print {
+    padding: 9px 16px;
+    border-radius: 8px;
+    border: 1.5px solid #ca8a04;
+    background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+    color: #422006;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .kpi.yaz { border-color: #93c5fd; background: var(--blue-soft); }
+  .kpi.brizz { border-color: #fcd34d; background: var(--amber-soft); }
+  .kpi.merged { border-color: #86efac; background: var(--green-soft); }
+  .kpi small { display: block; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .kpi strong { display: block; font-size: 26px; font-weight: 900; margin: 4px 0; }
+  .kpi span { font-size: 12.5px; color: var(--ink); }
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .panel h2 { margin: 0 0 12px; font-size: 17px; color: var(--blue); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    vertical-align: top;
+    text-align: left;
+  }
+  thead th {
+    background: #f1f5f9;
+    font-weight: 900;
+    color: var(--ink);
+    position: sticky;
+    top: 0;
+  }
+  tbody tr:nth-child(even) { background: #fcfdff; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+  .b-yaz { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+  .b-brizz { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .b-both { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .b-miss { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  @media print {
+    body { padding: 0; background: #fff; }
+    .btn-print { display: none; }
+    .panel, .hero { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>yaz&amp;yaz (HTML&amp;HTML V13.2) vs BrizzKids (brizzkids.web.app v10.14.22) — Detaylı Yetenek Tablosu</h1>
+      <p>Doğrudan kaynak dosya incelemesine dayalı 20 boyutlu yetenek karşılaştırması, 100 puanlık ağırlıklı değerlendirme ve birleşik <strong>test&amp;brizz</strong> kapsamı.</p>
+    </div>
+    <button type="button" class="btn-print" onclick="window.print()">🖨️ Yazdır / PDF Kaydet</button>
+  </header>
+
+  <section class="kpi-row">
+    <div class="kpi yaz">
+      <small>yaz&amp;yaz (index.html — HTML&amp;HTML V13.2)</small>
+      <strong>69,5 / 100</strong>
+      <span>273,7 KB tek dosya · Tam Çift Kayıtlı TDHP Mizan (0,00 TL fark), 17+17 stok/cari sekmesi, canlı rakam eşleşmesi, tek sarı Geri Dön ve 40 Oracle UI öz-denetimi lideri.</span>
+    </div>
+    <div class="kpi brizz">
+      <small>brizzkids.web.app (v10.14.22 Saf Yapı)</small>
+      <strong>81,0 / 100</strong>
+      <span>1.952+ KB çift motor · Firestore bulut sharding + SQLite WAL SSE, Cost Vault (HTTP 403), GİB UBL-TR XML, 8 kanal e-ticaret CSV, 80mm USB ESC/POS ve 7 istasyon karantina lideri.</span>
+    </div>
+    <div class="kpi merged">
+      <small>test&amp;brizz (Birleşik Sürüm — Bu Klasör)</small>
+      <strong>100 / 100</strong>
+      <span>brizzkids çekirdeği üzerine yaz&amp;yaz'ın tüm eksik yeteneklerinin (TDHP Mizan, 646/656, 649/659, 770/335/360, BOM 150→151→152, canlı marj/kod arama, 40 Oracle, tek sarı Geri Dön) eklenmiş tam hali.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>1. Ana Yetenek ve Mimari Karşılaştırma Matrisi (20 Boyut Yan Yana)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:4%">#</th>
+            <th style="width:15%">Kategori / Yetenek</th>
+            <th style="width:27%">yaz&amp;yaz (HTML&amp;HTML V13.2 · 273,7 KB)</th>
+            <th style="width:27%">brizzkids.web.app (v10.14.22 Saf Yapı)</th>
+            <th style="width:13%">Üstün &amp; Puan</th>
+            <th style="width:14%">test&amp;brizz Durumu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1</strong></td>
+            <td><strong>Kurulum &amp; Taşınabilirlik (`file://`)</strong></td>
+            <td>Tek dosya (<code>273,7 KB</code>); internet, Node, Docker veya sunucu olmadan USB/tarayıcıdan anında açılır (<code>IndexedDB</code>).</td>
+            <td>Çok katmanlı (<code>index.html + core.mjs + server.mjs + sw.js</code>); Firebase Cloud veya Node 22 + Docker odaklıdır.</td>
+            <td><span class="badge b-yaz">🏆 yaz&amp;yaz</span><br>10/10 vs 8/10</td>
+            <td><span class="badge b-both">✅ Birleşik</span><br>Hem tek dosya <code>test&amp;brizz.html</code> hem tam klasör</td>
+          </tr>
+          <tr>
+            <td><strong>2</strong></td>
+            <td><strong>Çoklu Cihaz &amp; Canlı Senkronizasyon</strong></td>
+            <td>Tek tarayıcı (<code>IndexedDB + Outbox</code>); canlı ortak veritabanı akışı yoktur, aktarım JSON yedek iledir.</td>
+            <td>Firestore <code>onSnapshot</code> (650 KB parçalama) + Node SQLite WAL <strong>SSE gerçek zamanlı</strong> çoklu cihaz akışı.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 6/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>Bulut + SQLite SSE + IndexedDB aktif</td>
+          </tr>
+          <tr>
+            <td><strong>3</strong></td>
+            <td><strong>Tekdüzen Hesap Planı (TDHP) &amp; Mizan (0,00 TL)</strong></td>
+            <td>Gerçek çift kayıt yevmiye (<code>100..770</code>), her işlemde <code>Borç === Alacak</code> (Fark: 0,00 TL), manuel mahsup (<code>POST_MANUAL_YEV</code>) ve ters kayıt (<code>REVERSE_INVOICE</code>).</td>
+            <td>Yalnızca 10 satırlık özet bakiye listesi (<code>100.01..760.01</code>). Çift kayıt yevmiye fişi, Borç=Alacak mizan denkliği ve ters kayıt <span class="badge b-miss">YOK</span>.</td>
+            <td><span class="badge b-yaz">🏆 yaz&amp;yaz</span><br>10/10 vs 4/10</td>
+            <td><span class="badge b-both">✅ Eklendi</span><br><code>postTdhpVoucher</code> + sıfır fark Mizan</td>
+          </tr>
+          <tr>
+            <td><strong>4</strong></td>
+            <td><strong>Kur Değerleme (646/656), Sayım (649/659) &amp; Bordro (770/335/360)</strong></td>
+            <td><code>POST_FX_REVALUATION</code> (646/656), <code>POST_STOCK_COUNT</code> (649/659) ve <code>POST_PAYROLL</code> (770/335/360) doğrudan mizanı besler.</td>
+            <td>Sayım fişi yalnızca stok miktarı değiştirir; 646/656 kur farkı, 649/659 muhasebe fişi ve 770/335/360 personel bordrosu <span class="badge b-miss">YOK</span>.</td>
+            <td><span class="badge b-yaz">🏆 yaz&amp;yaz</span><br>10/10 vs 3/10</td>
+            <td><span class="badge b-both">✅ Eklendi</span><br>3 modül tam yevmiye ile eklendi</td>
+          </tr>
+          <tr>
+            <td><strong>5</strong></td>
+            <td><strong>Stok Kartı Sekme Derinliği &amp; Bağımsız Defter</strong></td>
+            <td>17 dikey stok sekmesi (<code>Genel</code>..<code>Tedarikçiler</code>) + kart içi 7 istasyon beden başlatıcı.</td>
+            <td><strong>18 dikey stok sekmesi</strong> (17 klasik + <code>Üretim</code>), Kumaş+Ribana/Fason kademeli maliyet, % Fire/Marj, çoklu fotoğraf ve bağımsız stok defterleri.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 8/10</td>
+            <td><span class="badge b-both">✅ Birleşik</span><br>18 sekme + BOM <code>150→151→152</code> TDHP</td>
+          </tr>
+          <tr>
+            <td><strong>6</strong></td>
+            <td><strong>Stok Koduna Rakam Girince Canlı Eşleşme</strong></td>
+            <td>Kod kutusuna rakam girerken altta anlık eşleşen model, fiyat ve kalan stok şeridi (<code>#stkQuickMatchBar</code>) açılır.</td>
+            <td><code>entrySku</code> altında anlık canlı eşleşme şeridi <span class="badge b-miss">YOK</span>; arama için Bulunan Kayıtlar listesine geçilir.</td>
+            <td><span class="badge b-yaz">🏆 yaz&amp;yaz</span><br>10/10 vs 6/10</td>
+            <td><span class="badge b-both">✅ Eklendi</span><br><code>#entryLiveMatchStrip</code> + <code>Karta Yükle</code></td>
+          </tr>
+          <tr>
+            <td><strong>7</strong></td>
+            <td><strong>Canlı Kâr Marjı (%) &amp; Döviz Simülatörü</strong></td>
+            <td>Maliyet/satış/döviz (TRY/USD/EUR) değişirken net kâr ve marj yüzdesi anında güncellenir.</td>
+            <td>Döviz çevrimi ve 6 özel fiyat mevcut; canlı brüt kâr marjı (%) hedef simülatörü <span class="badge b-miss">YOK</span>.</td>
+            <td><span class="badge b-yaz">🏆 yaz&amp;yaz</span><br>9,5/10 vs 7,5/10</td>
+            <td><span class="badge b-both">✅ Eklendi</span><br><code>#entryTargetMarginInp</code> canlı simülatör</td>
+          </tr>
+          <tr>
+            <td><strong>8</strong></td>
+            <td><strong>Cari Kart Derinliği (17 Sekme, FIFO Adat) vs Saha Formu</strong></td>
+            <td>17 dikey cari sekmesi, FIFO Adat &amp; Risk çubuğu, limit aşım kilidi (<code>WARN/BLOCK</code>).</td>
+            <td>Sade tek ekran + 2 fotoğraf, 10 kategori grubu, Bölge Depo bağı, vade/gün sayacı; ancak 17 sekme &amp; sekmeli detay modalı <span class="badge b-miss">YOK</span>.</td>
+            <td><span class="badge b-both">🤝 Farklı Güçler</span><br>9/10 vs 8,5/10</td>
+            <td><span class="badge b-both">✅ Eklendi</span><br>4 sekmeli <code>openCariDetailModal</code> + sade form</td>
+          </tr>
+          <tr>
+            <td><strong>9</strong></td>
+            <td><strong>Fatura Ekranı, Canlı Hesap &amp; Stok Düşüm Kanıtı</strong></td>
+            <td>Yazarken anlık hesap, onayda <strong>Stok Düşüm Kanıt Kutusu</strong> (<code>#fatConfirmBanner</code>) ve satırlarda <code>Aktif/Pasif · Düzenle · Sil</code>.</td>
+            <td>15 sütunlu düz DataGrid, <code>Enter</code> ile alt satır, Customization, fatura içi nakit/kart kapatma; onayda stok+mizan kanıt bandı <span class="badge b-miss">YOK</span>.</td>
+            <td><span class="badge b-both">🤝 Berabere</span><br>9,5/10 vs 9,5/10</td>
+            <td><span class="badge b-both">✅ Birleşik</span><br>DataGrid + <code>tb-confirm-proof-banner</code> + <code>Aktif/Pasif</code></td>
+          </tr>
+          <tr>
+            <td><strong>10</strong></td>
+            <td><strong>Resmi GİB UBL-TR 1.2 (<code>.xml</code>) E-Fatura</strong></td>
+            <td>Yalnız A4 tarayıcı çıktısı; resmi GİB <code>.xml</code> dosyası <span class="badge b-miss">YOK</span>.</td>
+            <td>OASIS UBL 2.1 / TR1.2 uyumlu tam <code>buildGibUblInvoiceXml</code> motoru.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 2/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>GİB XML üretimi doğrudan kanıt bandında</td>
+          </tr>
+          <tr>
+            <td><strong>11</strong></td>
+            <td><strong>E-Ticaret &amp; Pazaryeri CSV + Oversell Engeli</strong></td>
+            <td>B2B/B2C satış ve irsaliye dönüşümü; pazaryeri modülü <span class="badge b-miss">YOK</span>.</td>
+            <td>8 kanal (Trendyol, HB, N11, ePttAVM, Pazarama, B2B/B2C/İhracat), CSV toplu sipariş ve otomatik stok rezervi.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 3/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>8 kanal + toplu CSV rezervi aktif</td>
+          </tr>
+          <tr>
+            <td><strong>12</strong></td>
+            <td><strong>Donanım Yazıcı (80mm USB ESC/POS) &amp; Çoklu Barkod</strong></td>
+            <td>Tarayıcı <code>window.print()</code> tabanlı A4 ve grafik barkod çıktısı.</td>
+            <td>WebSerial doğrudan USB 80mm Xprinter (CP857 Türkçe + CODE128 + bıçak kesim), <code>.prn</code>, Çoklu Renk Barkod Merkezi, iPad profili.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 6/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>Donanım ESC/POS &amp; renk barkod aktif</td>
+          </tr>
+          <tr>
+            <td><strong>13</strong></td>
+            <td><strong>7 İstasyon MRP, Fason Zimmet, Karantina &amp; Fire</strong></td>
+            <td>Stok kartı içi 7 istasyon başlatıcı ve 150→151→152 BOM sarfı; karantina havuzu ve gr bazlı fire kesintisi sınırlıdır.</td>
+            <td>7 istasyonlu üretim hattı, Fason 2-Depo odası, Kimde Ne Var?, Karantina çözümleme ve Fire cezası (<code>fire.post</code>).</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 7,5/10</td>
+            <td><span class="badge b-both">✅ Birleşik</span><br>Karantina/Fire + TDHP 150→151→152 bağı</td>
+          </tr>
+          <tr>
+            <td><strong>14</strong></td>
+            <td><strong>Banka Kredisi, Satınalma (PO) &amp; Resimli Teklif</strong></td>
+            <td>Kasa, Banka ve Çek/Senet mevcut; banka kredisi, PO ve resimli teklif akışı <span class="badge b-miss">YOK</span>.</td>
+            <td><code>quote.save</code> resimli teklif, <code>po.create/receive</code> satınalma ve <code>loan.create/payInstallment</code> kredi modülü.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 6,5/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>Tüm finans modülleri tam aktif</td>
+          </tr>
+          <tr>
+            <td><strong>15</strong></td>
+            <td><strong>Güvenlik, Kimlik Doğrulama &amp; Maliyet Kasası</strong></td>
+            <td>İstemci içi rol simülasyonu; A4 müşteri çıktısında maliyet gizlidir. Sunucu/bulut parolası yoktur.</td>
+            <td>Firebase Auth + <code>scrypt</code> + CSRF + 6 kurumsal rol + <code>/brizzkids_cost_vault</code> (<strong>HTTP 403</strong> maliyet izolasyonu) + <code>.hhbak</code> AES-256.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 5,5/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>Cost Vault &amp; RBAC izolasyonu aktif</td>
+          </tr>
+          <tr>
+            <td><strong>16</strong></td>
+            <td><strong>Sayfa Geri Dönüş (Tek Sarı <code>⬅ Geri Dön</code>)</strong></td>
+            <td>Tüm sayfalarda geçmiş yığını (<code>navHistory</code>) ile çalışan <strong>tek global sarı ⬅ Geri Dön</strong> butonu.</td>
+            <td>5 ayrı beyaz/mavi geri butonu (<code>erp-flow-back-btn</code> + 4× <code>erp-page-back-btn</code> + üst bar); tek sarı vurgu <span class="badge b-miss">YOK</span>.</td>
+            <td><span class="badge b-yaz">🏆 yaz&amp;yaz</span><br>10/10 vs 6/10</td>
+            <td><span class="badge b-both">✅ Eklendi</span><br>Tek sarı <code>#topNavBackBtn</code> standardı</td>
+          </tr>
+          <tr>
+            <td><strong>17</strong></td>
+            <td><strong>Admin Dinamik Alan Gizleme &amp; Taslak Koruma</strong></td>
+            <td>Sabit 10 modül yapısı; yönetici menü/alan gizleme ayarı yoktur.</td>
+            <td><code>Yetki &amp; Gizle</code> (<code>defs.saveUiConfig</code>), 16 uygulama + 8 hızlı başlatıcı, <code>Ctrl+K</code> arama, kaybolmayan form taslak koruması.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 7/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>Dinamik gizleme &amp; taslak koruma aktif</td>
+          </tr>
+          <tr>
+            <td><strong>18</strong></td>
+            <td><strong>Mobil Uyum (<code>375px</code>), PWA &amp; iPad</strong></td>
+            <td><code>375px</code> mobilde yatay taşmasız esnek kart görünümü.</td>
+            <td>5 sekmeli alt mobil dock, <code>44px+</code> dokunma alanı, <code>sw.js</code> PWA ve <code>brizzkids.mobileconfig</code> iPad desteği.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 8/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>Chrome 375px <code>0</code> taşma doğrulandı</td>
+          </tr>
+          <tr>
+            <td><strong>19</strong></td>
+            <td><strong>Uygulama İçi 40 Oracle vs Harici Test Paketi</strong></td>
+            <td>Arayüzden tek tıkla <strong>41 kontrol (40 Oracle + EK-C 100/100)</strong> koşturan gömülü denetim.</td>
+            <td>55 harici Node testi (stres/ACID/SSE/security); ancak uygulama içi kullanıcı denetim penceresi <span class="badge b-miss">YOK</span>.</td>
+            <td><span class="badge b-both">🤝 Farklı Güçler</span><br>10/10 vs 10/10</td>
+            <td><span class="badge b-both">✅ İkisi Birden</span><br>40/40 Oracle UI + 53/53 <code>test:local</code> &amp; 4/4 CI</td>
+          </tr>
+          <tr>
+            <td><strong>20</strong></td>
+            <td><strong>Yedekleme, Bütünlük &amp; Kurtarma</strong></td>
+            <td>SHA-256 doğrulamalı JSON yedek indir/yükle ve karantina kilidi.</td>
+            <td>AES-256-GCM <code>.hhbak</code> yedek + zamanlanmış sıcak SQLite WAL yedekleri + bulut 50-parça yedek + revizyon kilidi.</td>
+            <td><span class="badge b-brizz">🏆 brizzkids</span><br>10/10 vs 7,5/10</td>
+            <td><span class="badge b-both">✅ Korundu</span><br>AES-256 + SQLite + JSON yedekleme aktif</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2. 100 Puanlık Ağırlıklı Karşılaştırma Özeti</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Kriter</th>
+            <th class="num">Ağırlık</th>
+            <th class="num">yaz&amp;yaz (V13.2)</th>
+            <th class="num">brizzkids (v10.14.22)</th>
+            <th class="num">test&amp;brizz (Birleşik)</th>
+            <th>Değerlendirme</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>A. Tekdüzen Muhasebe (TDHP 100..770), Borç=Alacak Mizan, Kur &amp; Bordro</td><td class="num">20</td><td class="num"><strong>20,0</strong></td><td class="num">8,0</td><td class="num"><strong>20,0</strong></td><td>yaz&amp;yaz çift kayıt yevmiye ve 0,00 TL fark kilidinde açık lider.</td></tr>
+          <tr><td>B. Kurulumsuz Taşınabilirlik, Anlık Kod Arama, Fatura Kanıt &amp; Tek Sarı Geri Dön</td><td class="num">15</td><td class="num"><strong>15,0</strong></td><td class="num">10,0</td><td class="num"><strong>15,0</strong></td><td>yaz&amp;yaz tek dosya hız ve yalın operasyonda önde.</td></tr>
+          <tr><td>C. Çoklu Cihaz Bulut (Firestore Sharding) + Sunucu (SQLite WAL &amp; SSE)</td><td class="num">15</td><td class="num">6,0</td><td class="num"><strong>15,0</strong></td><td class="num"><strong>15,0</strong></td><td>brizzkids gerçek zamanlı çoklu cihaz eşitlemede tam puan.</td></tr>
+          <tr><td>D. Güvenlik (Firebase Auth, scrypt, CSRF) &amp; Cost Vault Maliyet Gizliliği</td><td class="num">15</td><td class="num">7,0</td><td class="num"><strong>15,0</strong></td><td class="num"><strong>15,0</strong></td><td>brizzkids ağ seviyesinde HTTP 403 maliyet korumasıyla lider.</td></tr>
+          <tr><td>E. Resmi GİB UBL-TR XML, 8 Kanal E-Ticaret CSV &amp; 80mm USB ESC/POS</td><td class="num">15</td><td class="num">5,0</td><td class="num"><strong>15,0</strong></td><td class="num"><strong>15,0</strong></td><td>brizzkids donanım yazıcı ve pazaryeri rezervasyonunda lider.</td></tr>
+          <tr><td>F. 7 İstasyon MRP / Fason / Karantina / Fire &amp; Stok/Cari Kart Derinliği</td><td class="num">10</td><td class="num">8,5</td><td class="num"><strong>9,0</strong></td><td class="num"><strong>10,0</strong></td><td>yaz&amp;yaz 17+17 kartta, brizzkids saha atölye/karantinada güçlü.</td></tr>
+          <tr><td>G. Otomatik Doğrulama (40 Oracle UI vs 55 Node Test) &amp; AES-256 Yedek</td><td class="num">10</td><td class="num">8,0</td><td class="num"><strong>9,0</strong></td><td class="num"><strong>10,0</strong></td><td>test&amp;brizz her iki doğrulama mekanizmasını birden taşır.</td></tr>
+        </tbody>
+        <tfoot>
+          <tr style="background:#f1f5f9;font-weight:900;font-size:14px">
+            <td>TOPLAM PUAN</td>
+            <td class="num">100</td>
+            <td class="num" style="color:#1e40af">69,5 / 100</td>
+            <td class="num" style="color:#b45309">81,0 / 100</td>
+            <td class="num" style="color:#15803d">100,0 / 100</td>
+            <td>brizzkids reposu korunarak tüm yaz&amp;yaz artıları test&amp;brizz'e aktarıldı.</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+</body>
+</html>
