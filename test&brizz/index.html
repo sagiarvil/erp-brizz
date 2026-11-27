@@ -219,6 +219,63 @@ input:focus, select:focus, textarea:focus {
   background: currentColor;
 }
 
+/* Classic E-Yaz Style Menu Strip */
+.menubar {
+  background: #f8fafc;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  z-index: 39;
+}
+.menu-strip { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.menu-wrap { position: relative; }
+.menu-trigger {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+}
+.menu-trigger:hover, .menu-wrap.open .menu-trigger { background: #e2e8f0; color: #0f172a; }
+.menu-drop {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 265px;
+  background: #ffffff;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: var(--shadow-lg);
+  z-index: 80;
+}
+.menu-wrap.open .menu-drop { display: grid; gap: 3px; }
+.menu-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e293b;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.menu-item:hover { background: var(--brand-soft); color: #1e3a8a; }
+.menu-item.hidden-mod { display: none; }
+.stok-gal { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.stok-gal img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1.5px solid var(--line); }
+
 .main-wrap {
   width: 100%;
   max-width: 1380px;
@@ -504,7 +561,7 @@ table.data-tbl tbody tr:hover { background: #f8fafc; }
 .mobile-dock { display: none; }
 @media (max-width: 768px) {
   .topbar { padding: 8px 10px; }
-  .nav-tabs { display: none; }
+  .nav-tabs, .menubar { display: none; }
   .only-desktop { display: none !important; }
   .main-wrap { padding: 10px 10px 80px; }
   .grid-2 { grid-template-columns: 1fr; }
@@ -630,15 +687,72 @@ table.data-tbl tbody tr:hover { background: #f8fafc; }
           <button type="button" class="nav-tab" data-action="go-tab" data-tab="cari">👥 Cariler</button>
           <button type="button" class="nav-tab" data-action="go-tab" data-tab="stok">📦 Stoklar</button>
           <button type="button" class="nav-tab" data-action="go-tab" data-tab="kasa">💰 Kasa &amp; Mizan</button>
-          <button type="button" class="nav-tab" data-action="go-tab" data-tab="diger">⚙️ Diğer</button>
         </nav>
       </div>
       <div class="topbar-right">
+        <button type="button" class="btn sm ghost only-desktop" data-action="open-quick-find" title="⌘K Hızlı Bul">🔍 ⌘K Bul</button>
         <span id="syncPill" class="sync-pill" data-action="force-sync" title="Bulut / Sunucu Senkronu"><span class="sync-dot"></span><span id="syncText">Hazır</span></span>
         <span id="userLabel" class="only-desktop" style="font-size:12px;font-weight:800;color:#334155"></span>
         <button type="button" class="btn sm danger hidden" id="logoutBtn" data-action="auth-logout">Çıkış</button>
       </div>
     </header>
+
+    <div class="menubar" id="classicMenuBar" role="menubar" aria-label="Klasik Modül Menüsü">
+      <div class="menu-strip">
+        <div class="menu-wrap">
+          <button type="button" class="menu-trigger" data-action="toggle-menu" data-menu="kartlar">Kartlar ▾</button>
+          <div class="menu-drop" data-menu-panel="kartlar">
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="stok">📦 Stok Kartları (Beden / Galeri / 7 İstasyon)</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="defterler" data-mod="defterler">📚 Bağımsız Stok Defterleri (Mağaza / İmalat)</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="cari">👥 Cari Hesap Kartları &amp; Ekstre</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="cek" data-mod="cek">🏦 Çek / Senet &amp; Banka Kartları</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="teklif" data-mod="teklif">📄 Müşteri Teklif Kartları</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button type="button" class="menu-trigger" data-action="toggle-menu" data-menu="islemler">İşlemler ▾</button>
+          <div class="menu-drop" data-menu-panel="islemler">
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="fatura">🧾 Satış / Alış / İade Faturası</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="irsaliye" data-mod="irsaliye">🚚 İrsaliye / Sevk → Tek Tık Fatura</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="uretim" data-mod="uretim">🏭 7 İstasyon Atölye &amp; Fason Takip</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="bom" data-mod="bom">🧵 Kumaş / Ribana BOM &amp; Maliyet Hesabı</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="po" data-mod="po">📦 Kumaş / Tedarik Siparişleri (PO)</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="eticaret" data-mod="eticaret">🛒 E-Ticaret (Trendyol/HB/N11) &amp; Rezerve</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="kredi" data-mod="kredi">💳 Banka Kredisi &amp; Taksit Ödeme</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="kasa">💵 Tahsilat / Ödeme &amp; Manuel Mahsup</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button type="button" class="menu-trigger" data-action="toggle-menu" data-menu="raporlar">Raporlar ▾</button>
+          <div class="menu-drop" data-menu-panel="raporlar">
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="kasa">⚖️ Tekdüzen Genel Mizan (100–770)</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="cari">📒 Cari Bakiyeler &amp; Mutabakat Mektubu</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="rapor_stok">📊 7 İstasyon Depo &amp; Kritik Stok Matrisi</button>
+            <button type="button" class="menu-item" data-action="run-self-audit">🔍 40/40 Canlı Oracle &amp; EK-C Öz Denetim</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button type="button" class="menu-trigger" data-action="toggle-menu" data-menu="ayarlar">Ayarlar ▾</button>
+          <div class="menu-drop" data-menu-panel="ayarlar">
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="personel">👷 Personel &amp; Yetki Yönetimi (Cost Vault)</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="ayarlar">🔒 Modül Görünürlüğü &amp; Zorunlu Alanlar</button>
+            <button type="button" class="menu-item" data-action="open-password-modal">🔑 Kendi Şifremi Değiştir</button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button type="button" class="menu-trigger" data-action="toggle-menu" data-menu="hizmetler">Hizmetler ▾</button>
+          <div class="menu-drop" data-menu-panel="hizmetler">
+            <button type="button" class="menu-item" data-action="open-quick-find">🔍 ⌘K Hızlı Bul (Fatura / Stok / Cari)</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="yazici">🖨️ 80mm USB Termal Yazıcı &amp; Barkod Etiket</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="excel">📊 Excel Toplu Fiyat Güncelleme</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="ajanda">📝 Alarmlar, Görevler &amp; CRM Notları</button>
+            <button type="button" class="menu-item" data-action="go-tab" data-tab="diger">☁️ JSON / Bulut / Sunucu Yedekleme</button>
+          </div>
+        </div>
+        <button type="button" class="menu-trigger" data-action="app-exit">Çıkış</button>
+      </div>
+      <span style="font-size:11.5px;color:#64748b;font-weight:700" class="only-desktop">Sade E-Yaz Arayüzü · Çift Motor Gücü</span>
+    </div>
 
     <main class="main-wrap">
       <div id="message" role="status" aria-live="polite"></div>
@@ -650,7 +764,7 @@ table.data-tbl tbody tr:hover { background: #f8fafc; }
       <button type="button" class="mob-btn" data-action="go-tab" data-tab="cari"><span style="font-size:17px">👥</span><span>Cariler</span></button>
       <button type="button" class="mob-btn" data-action="go-tab" data-tab="stok"><span style="font-size:17px">📦</span><span>Stoklar</span></button>
       <button type="button" class="mob-btn" data-action="go-tab" data-tab="kasa"><span style="font-size:17px">💰</span><span>Kasa</span></button>
-      <button type="button" class="mob-btn" data-action="go-tab" data-tab="diger"><span style="font-size:17px">⚙️</span><span>Diğer</span></button>
+      <button type="button" class="mob-btn" data-action="go-tab" data-tab="mobil_menu"><span style="font-size:17px">☰</span><span>Menü</span></button>
     </nav>
   </div>
 
@@ -8094,6 +8208,10 @@ const ui = {
   navHistory: [],
   stokSearch: '',
   stokStatusFilter: 'ALL',
+  stokBookFilter: 'ALL',
+  bomCalc: null,
+  fxUsd: 34.5,
+  fxEur: 37.2,
   cariSearch: '',
   cariRoleFilter: 'ALL',
   faturaSearch: '',
@@ -8233,12 +8351,17 @@ function showAuthGate(errText = '') {
 function updateTopChrome() {
   const backBtn = el('topNavBackBtn');
   if (backBtn) {
-    const inSub = (ui.tab === 'stok' && ui.stokSub === 'form') || (ui.tab === 'cari' && ui.cariSub === 'form') || (ui.tab === 'fatura' && ui.faturaSub === 'list');
+    const inSub = ui.tab !== 'fatura' || ui.faturaSub === 'list' || (ui.tab === 'stok' && ui.stokSub === 'form') || (ui.tab === 'cari' && ui.cariSub === 'form');
     backBtn.classList.toggle('hidden', ui.navHistory.length === 0 && !inSub);
   }
   document.querySelectorAll('#topNavTabs .nav-tab, #mobileDock .mob-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.tab === ui.tab);
   });
+  const hiddenMods = new Set(ui.state?.uiConfig?.hiddenModules || []);
+  document.querySelectorAll('#classicMenuBar .menu-item[data-mod]').forEach(it => {
+    it.classList.toggle('hidden-mod', hiddenMods.has(it.dataset.mod));
+  });
+  document.querySelectorAll('.menu-wrap.open').forEach(w => w.classList.remove('open'));
   const sPill = el('syncPill');
   const sTxt = el('syncText');
   if (sPill && sTxt) {
@@ -8347,6 +8470,7 @@ function renderFaturaView() {
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" class="btn sm primary" data-action="print-invoice" data-iid="${escapeHtml(ui.fatProofBanner.id)}">🖨️ Yazdır</button>
+        <button type="button" class="btn sm" data-action="print-escpos-inv" data-iid="${escapeHtml(ui.fatProofBanner.id)}">🧾 80mm Fiş</button>
         <button type="button" class="btn sm ghost" data-action="download-xml" data-iid="${escapeHtml(ui.fatProofBanner.id)}">📄 GİB XML</button>
         <button type="button" class="btn sm success" data-action="new-fatura">+ Yeni Fatura</button>
         <button type="button" class="btn sm" data-action="close-proof">✕</button>
@@ -8371,8 +8495,9 @@ function renderFaturaView() {
               <option value="IADE_FATURA" ${ui.faturaKindFilter === 'IADE_FATURA' ? 'selected' : ''}>İade Faturaları</option>
             </select>
           </div>
-          <div>
-            <button type="button" class="btn success" data-action="new-fatura" style="width:100%">+ Yeni Fatura Kes</button>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn success" data-action="new-fatura" style="flex:1">+ Yeni Fatura</button>
+            <button type="button" class="btn ghost" data-action="export-fatura-csv" title="CSV / Excel İndir">📥 CSV</button>
           </div>
         </div>
 
@@ -8403,8 +8528,10 @@ function renderFaturaView() {
                     <div class="actions-row">
                       <button type="button" class="btn sm primary" data-action="edit-invoice" data-iid="${escapeHtml(inv.id)}" title="Düzenle">✏️ Düzenle</button>
                       ${ps.remainingMinor > 0n ? `<button type="button" class="btn sm success" data-action="quick-collect-inv" data-iid="${escapeHtml(inv.id)}" title="Tahsilat / Ödeme Kapat">💰 Öde</button>` : ''}
-                      <button type="button" class="btn sm" data-action="toggle-inv-passive" data-iid="${escapeHtml(inv.id)}">${inv.passive ? 'Aktif Et' : 'Pasif'}</button>
-                      <button type="button" class="btn sm" data-action="print-invoice" data-iid="${escapeHtml(inv.id)}">🖨️</button>
+                      <button type="button" class="btn sm ${inv.isApproved !== false ? 'ghost' : ''}" data-action="toggle-inv-approve" data-iid="${escapeHtml(inv.id)}" title="Onay Durumu">${inv.isApproved !== false ? '✓ Onaylı' : 'Onayla'}</button>
+                      <button type="button" class="btn sm" data-action="toggle-inv-passive" data-iid="${escapeHtml(inv.id)}">${inv.passive ? 'Aktif' : 'Pasif'}</button>
+                      <button type="button" class="btn sm" data-action="print-invoice" data-iid="${escapeHtml(inv.id)}" title="A4 Yazdır">🖨️</button>
+                      <button type="button" class="btn sm" data-action="print-escpos-inv" data-iid="${escapeHtml(inv.id)}" title="80mm Termal Fiş">🧾</button>
                       <button type="button" class="btn sm ghost" data-action="download-xml" data-iid="${escapeHtml(inv.id)}">XML</button>
                       ${canUserDelete() ? `<button type="button" class="btn sm danger" data-action="delete-invoice" data-iid="${escapeHtml(inv.id)}">🗑️</button>` : ''}
                     </div>
@@ -8464,11 +8591,12 @@ function renderFaturaView() {
           <table class="data-tbl responsive-tbl" id="fatLinesTbl">
             <thead>
               <tr>
-                <th style="width:15%">Stok Kodu</th>
-                <th style="width:30%">Ürün Adı</th>
-                <th style="width:12%" class="num">Miktar</th>
-                <th style="width:15%" class="num">Birim Fiyat (TL)</th>
-                <th style="width:10%" class="num">KDV %</th>
+                <th style="width:14%">Stok Kodu</th>
+                <th style="width:27%">Ürün Adı</th>
+                <th style="width:11%" class="num">Miktar</th>
+                <th style="width:14%" class="num">Birim Fiyat (TL)</th>
+                <th style="width:8%" class="num">İsk. %</th>
+                <th style="width:8%" class="num">KDV %</th>
                 <th style="width:13%" class="num">Satır Tutarı</th>
                 <th style="width:5%"></th>
               </tr>
@@ -8487,6 +8615,7 @@ function renderFaturaView() {
                   <td data-label="Ürün Adı"><input data-fline="productName" data-idx="${idx}" value="${escapeHtml(ln.productName)}" placeholder="Ürün adı"></td>
                   <td data-label="Miktar" class="num"><input inputmode="decimal" class="num" data-fline="qty" data-idx="${idx}" value="${escapeHtml(ln.qty)}"></td>
                   <td data-label="Birim Fiyat" class="num"><input inputmode="decimal" class="num" data-fline="unitPrice" data-idx="${idx}" value="${escapeHtml(ln.unitPrice)}"></td>
+                  <td data-label="İsk. %" class="num"><input inputmode="decimal" class="num" data-fline="discountPct" data-idx="${idx}" value="${escapeHtml(ln.discountPct || '0')}"></td>
                   <td data-label="KDV %" class="num"><input inputmode="decimal" class="num" data-fline="vatRate" data-idx="${idx}" value="${escapeHtml(ln.vatRate)}"></td>
                   <td data-label="Tutar" class="num"><strong class="fline-tot">${formatNumTr(lineTot)} ₺</strong></td>
                   <td data-label="Sil"><button type="button" class="btn sm danger" data-action="fline-del" data-idx="${idx}" title="Satırı Kaldır">✕</button></td>
@@ -8497,7 +8626,13 @@ function renderFaturaView() {
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-          <button type="button" class="btn ghost" data-action="fline-add">+ Yeni Kalem Satırı Ekle</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn ghost" data-action="fline-add">+ Yeni Kalem Satırı Ekle</button>
+            <button type="button" class="btn sm" data-action="fatura-f3">[F3] Stok Seç</button>
+            ${canUserSeeCost() ? `<button type="button" class="btn sm" data-action="fatura-f5">[F5] Alış / Maliyet</button>` : ''}
+            <button type="button" class="btn sm" data-action="fatura-f7">[F7] Depo Stok</button>
+            <button type="button" class="btn sm" data-action="fatura-reset-draft">✕ Temizle</button>
+          </div>
           <span style="font-size:12.5px;color:var(--muted);font-weight:700">Toplam Miktar: <b id="fatLiveQty">${formatNumTr(tot.totalQty, 0)}</b> Adet</span>
         </div>
 
@@ -8739,7 +8874,7 @@ function renderStokView() {
           </div>
 
           <details style="border:1px solid var(--line);border-radius:8px;padding:10px;background:#f8fafc">
-            <summary style="font-weight:800;cursor:pointer;font-size:13px">Detaylı Stok Alanları (Birim, KDV, ${showCost ? 'Maliyet & Kâr Marjı, ' : ''}Barkod)</summary>
+            <summary style="font-weight:800;cursor:pointer;font-size:13px">Detaylı Stok Alanları (Birim, Döviz USD/EUR, ${showCost ? 'Maliyet & Marj, ' : ''}Renk, Beden, Defter &amp; Barkod)</summary>
             <div class="form-grid" style="margin-top:10px">
               <div class="field"><label>Ana Birim</label><select name="unit">
                 ${['ADET', 'PAKET', 'TAKIM', 'KG', 'METRE'].map(u => `<option value="${u}" ${s.unit === u ? 'selected' : ''}>${u}</option>`).join('')}
@@ -8747,10 +8882,23 @@ function renderStokView() {
               <div class="field"><label>KDV (%)</label><input name="vatRate" inputmode="decimal" value="${escapeHtml(s.vatRate)}"></div>
               <div class="field"><label>Kritik Stok Alarmı</label><input name="minStock" inputmode="decimal" value="${escapeHtml(s.minStock)}"></div>
               <div class="field"><label>Barkod</label><input name="barcode" value="${escapeHtml(s.barcode)}"></div>
+              <div class="field"><label>Alternatif Ad / Kod</label><input name="altName" value="${escapeHtml(s.altName || '')}"></div>
+              <div class="field"><label>Bağlı Stok Defteri</label><select name="stockBookId">
+                <option value="main">Ana Stok Defteri</option>
+                ${(st.stockBooks || []).filter(b => b.id !== 'main').map(b => `<option value="${escapeHtml(b.id)}" ${s.stockBookId === b.id ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')}
+              </select></div>
+              <div class="field"><label>Renk Adı</label><input name="colorName" value="${escapeHtml(s.colorName || 'Ekru')}"></div>
+              <div class="field"><label>Bedenler / Seri (virgülle)</label><input name="sizesText" value="${escapeHtml(s.sizesText || '2-3 Yaş, 4-5 Yaş, 8-16 Yaş')}"></div>
+              <div class="field"><label>USD / EUR Karşılığı</label><input readonly value="${saleNum > 0 ? `$${formatNumTr(saleNum / ui.fxUsd)} · €${formatNumTr(saleNum / ui.fxEur)}` : '—'}" style="background:#f1f5f9"></div>
               ${showCost ? `
                 <div class="field"><label>Alış / Maliyet (TL)</label><input name="costPrice" inputmode="decimal" value="${escapeHtml(s.costPrice)}" placeholder="125,00"></div>
                 <div class="field"><label>Canlı Brüt Marj</label><input readonly value="${costNum > 0 ? `%${formatNumTr(marginPct)}` : '—'}" style="background:#f1f5f9"></div>` : ''}
             </div>
+            ${activeP ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              ${STATIONS.map(sn => `<span class="pill info">${STATION_LABELS[sn]}: <b>${qfmt(productStationQty(st, activeP.id, sn))}</b></span>`).join('')}
+              <button type="button" class="btn sm ghost" data-action="duplicate-to-book" data-pid="${escapeHtml(activeP.id)}">📚 İmalat Defterine Kopyala</button>
+              <button type="button" class="btn sm" data-action="print-barcode-label" data-pid="${escapeHtml(activeP.id)}">🏷️ Grafik Barkod Bas</button>
+            </div>` : ''}
           </details>
 
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -8761,7 +8909,9 @@ function renderStokView() {
       </div>`;
   }
 
+  const bookOf = (p) => (p.card?.stockBookId && p.card.stockBookId !== 'main') ? p.card.stockBookId : (p.card?.stockScope === 'imalat' ? 'book_imalat' : 'main');
   const filtered = prods.filter(p => {
+    if (ui.stokBookFilter !== 'ALL' && bookOf(p) !== ui.stokBookFilter) return false;
     if (ui.stokStatusFilter === 'ACTIVE' && p.passive) return false;
     if (ui.stokStatusFilter === 'PASSIVE' && !p.passive) return false;
     const q = ui.stokSearch.trim().toLocaleLowerCase('tr-TR');
@@ -8783,6 +8933,14 @@ function renderStokView() {
         <div class="field" style="grid-column:span 2">
           <label for="stokSearchInp">Stok Ara (Kod, İsim veya Barkod)</label>
           <input id="stokSearchInp" data-bind="stokSearch" value="${escapeHtml(ui.stokSearch)}" placeholder="1029 veya ürün adı yazın...">
+        </div>
+        <div class="field">
+          <label for="stokBookSel">Stok Defteri</label>
+          <select id="stokBookSel" data-bind-select="stokBookFilter">
+            <option value="ALL" ${ui.stokBookFilter === 'ALL' ? 'selected' : ''}>Tüm Defterler</option>
+            <option value="main" ${ui.stokBookFilter === 'main' ? 'selected' : ''}>Ana Defter (Mağaza)</option>
+            ${(st.stockBooks || []).filter(b => b.id !== 'main').map(b => `<option value="${escapeHtml(b.id)}" ${ui.stokBookFilter === b.id ? 'selected' : ''}>${escapeHtml(b.name)}</option>`).join('')}
+          </select>
         </div>
         <div class="field">
           <label for="stokStatSel">Durum</label>
@@ -8823,6 +8981,7 @@ function renderStokView() {
                     <button type="button" class="btn sm success" data-action="open-stok-move" data-mode="in" data-pid="${escapeHtml(p.id)}">+ Giriş</button>
                     <button type="button" class="btn sm warn" data-action="open-stok-move" data-mode="out" data-pid="${escapeHtml(p.id)}">- Çıkış</button>
                     <button type="button" class="btn sm primary" data-action="edit-stok" data-pid="${escapeHtml(p.id)}">✏️</button>
+                    <button type="button" class="btn sm" data-action="print-barcode-label" data-pid="${escapeHtml(p.id)}" title="Barkod Etiketi Yazdır">🏷️</button>
                     <button type="button" class="btn sm" data-action="toggle-stok-passive" data-pid="${escapeHtml(p.id)}">${p.passive ? 'Aktif' : 'Pasif'}</button>
                     ${canUserDelete() ? `<button type="button" class="btn sm danger" data-action="delete-stok" data-pid="${escapeHtml(p.id)}">🗑️</button>` : ''}
                   </div>
@@ -8925,6 +9084,16 @@ function renderKasaView() {
             </div>
             <button type="submit" class="btn success sm" style="margin-top:8px">Bordro Kes</button>
           </form>
+          <form data-form="tdhp-manual-voucher" class="panel" style="margin:0;grid-column:1/-1">
+            <strong style="display:block;margin-bottom:8px">Manuel Yevmiye Mahsup Fişi (Borç = Alacak)</strong>
+            <div class="form-grid" style="align-items:end">
+              <div class="field"><label>Borçlu Hesap</label><select name="debitAcc">${Object.entries(TDHP_ACCOUNTS).map(([k, v]) => `<option value="${k}">${k} · ${v}</option>`).join('')}</select></div>
+              <div class="field"><label>Alacaklı Hesap</label><select name="creditAcc">${Object.entries(TDHP_ACCOUNTS).map(([k, v]) => `<option value="${k}" ${k === '120' ? 'selected' : ''}>${k} · ${v}</option>`).join('')}</select></div>
+              <div class="field"><label>Tutar (TL) *</label><input name="amount" inputmode="decimal" required placeholder="1.000,00"></div>
+              <div class="field"><label>Açıklama *</label><input name="description" required placeholder="Virman / Mahsup açıklaması"></div>
+              <div><button type="submit" class="btn primary sm" style="width:100%">⚖️ Mahsup Kes</button></div>
+            </div>
+          </form>
         </div>
       </details>
     </div>`;
@@ -8984,6 +9153,7 @@ function openCariDetailModal(partyId) {
       <button type="button" class="btn sm success" data-action="quick-fatura-party" data-pid="${escapeHtml(p.id)}">🧾 Fatura Kes</button>
       <button type="button" class="btn sm ghost" data-action="quick-pay-party" data-pid="${escapeHtml(p.id)}">💰 Tahsilat Al</button>
       <button type="button" class="btn sm primary" data-action="print-ekstre" data-pid="${escapeHtml(p.id)}">🖨️ Ekstre Yazdır</button>
+      <button type="button" class="btn sm" data-action="print-mutabakat" data-pid="${escapeHtml(p.id)}">📃 Mutabakat Mektubu</button>
     </div>
     <div class="subtabs" id="cariModalTabs">
       <button type="button" class="subtab active" data-action="switch-cari-modal-tab" data-cpane="ekstre">Hareketler (${stm.length})</button>
@@ -9019,6 +9189,8 @@ function render() {
   updateTopChrome();
   const root = el('content');
   if (!root) return;
+  const modHtml = handleModularTabs(ui.tab);
+  if (modHtml !== null) { root.innerHTML = modHtml; return; }
   if (ui.tab === 'cari') root.innerHTML = renderCariView();
   else if (ui.tab === 'stok') root.innerHTML = renderStokView();
   else if (ui.tab === 'kasa') root.innerHTML = renderKasaView();
@@ -9085,6 +9257,7 @@ function updateLiveFaturaDom() {
 /* EVENT LISTENERS */
 document.addEventListener('input', (e) => {
   const t = e.target;
+  if (handleModularInputs(t)) return;
   if (t.dataset.bind) {
     ui[t.dataset.bind] = t.value;
     const sel = `[data-bind="${t.dataset.bind}"]`;
@@ -9188,10 +9361,14 @@ document.addEventListener('change', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !el('modalRoot')?.classList.contains('hidden')) {
-    closeModal();
-    return;
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.menu-wrap.open').forEach(w => w.classList.remove('open'));
+    if (!el('modalRoot')?.classList.contains('hidden')) { closeModal(); return; }
   }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openQuickFindModal(''); return; }
+  if (ui.ready && e.key === 'F3') { e.preventDefault(); void handleModularClicks('fatura-f3', document.body); return; }
+  if (ui.ready && e.key === 'F5' && canUserSeeCost()) { e.preventDefault(); void handleModularClicks('fatura-f5', document.body); return; }
+  if (ui.ready && e.key === 'F7') { e.preventDefault(); void handleModularClicks('fatura-f7', document.body); return; }
   if (e.key === 'Enter' && e.target?.dataset?.fline) {
     e.preventDefault();
     const idx = Number(e.target.dataset.idx);
@@ -9204,11 +9381,15 @@ document.addEventListener('keydown', (e) => {
 });
 
 document.addEventListener('click', async (e) => {
+  if (!e.target.closest('.menu-wrap')) {
+    document.querySelectorAll('.menu-wrap.open').forEach(w => w.classList.remove('open'));
+  }
   const actEl = e.target.closest('[data-action]');
   if (!actEl) return;
   const act = actEl.dataset.action;
 
   try {
+    if (await handleModularClicks(act, actEl)) return;
     if (act === 'close-msg') { clearMsg(); return; }
     if (act === 'close-modal') { closeModal(); return; }
     if (act === 'close-proof') { ui.fatProofBanner = null; render(); return; }
@@ -9428,9 +9609,10 @@ document.addEventListener('click', async (e) => {
       if (!p) return;
       pushNav();
       ui.stokDraft = {
-        id: p.id, sku: p.sku, name: p.name, unit: p.card?.unit || 'ADET',
+        id: p.id, sku: p.sku, name: p.name, altName: p.altName || '', unit: p.card?.unit || 'ADET',
         unitPrice: fmtPlain(p.unitPriceMinor), costPrice: fmtPlain(p.card?.costPriceMinor || '0'),
-        vatRate: p.card?.vatRate || '10', minStock: qfmt(p.minStockMills || '0'), barcode: p.barcode || ''
+        vatRate: p.card?.vatRate || '10', minStock: qfmt(p.minStockMills || '0'), barcode: p.barcode || '',
+        colorName: p.colorName || 'Ekru', stockBookId: p.card?.stockBookId || 'main', sizesText: (p.sizes || []).join(', ')
       };
       ui.stokSub = 'form';
       render();
@@ -9562,6 +9744,7 @@ document.addEventListener('submit', async (e) => {
   const fd = new FormData(form);
 
   try {
+    if (await handleModularSubmits(kind, fd, form)) return;
     if (kind === 'auth-login') {
       const u = String(fd.get('username') || '').trim();
       const pw = String(fd.get('password') || '');
@@ -9581,17 +9764,24 @@ document.addEventListener('submit', async (e) => {
       const sku = String(fd.get('sku') || '').trim();
       const name = String(fd.get('name') || '').trim();
       const price = String(fd.get('unitPrice') || '0').trim() || '0';
+      const bookId = String(fd.get('stockBookId') ?? s.stockBookId ?? 'main');
       const card = {
         unit: String(fd.get('unit') ?? s.unit ?? 'ADET'),
-        vatRate: String(fd.get('vatRate') ?? s.vatRate ?? '10')
+        vatRate: String(fd.get('vatRate') ?? s.vatRate ?? '10'),
+        stockBookId: bookId,
+        stockScope: bookId !== 'main' ? 'imalat' : 'magaza'
       };
       if (canUserSeeCost() && fd.has('costPrice')) {
         card.costPrice = String(fd.get('costPrice') || '0').trim() || '0';
       }
+      const sizesRaw = String(fd.get('sizesText') ?? s.sizesText ?? '').split(',').map(x => x.trim()).filter(Boolean);
       const payload = {
         id: s.id || newId('prd'),
-        sku, name, unitPrice: price, minStock: String(fd.get('minStock') ?? s.minStock ?? '0'), barcode: String(fd.get('barcode') ?? s.barcode ?? ''),
-        station: 'depo',
+        sku, name, altName: String(fd.get('altName') ?? s.altName ?? ''),
+        colorName: String(fd.get('colorName') ?? s.colorName ?? 'Ekru'),
+        sizes: sizesRaw.length ? sizesRaw : undefined,
+        unitPrice: price, minStock: String(fd.get('minStock') ?? s.minStock ?? '0'), barcode: String(fd.get('barcode') ?? s.barcode ?? ''),
+        station: bookId !== 'main' ? 'dikim' : 'depo',
         card
       };
       if (s.id) {
@@ -9790,6 +9980,1003 @@ async function completeAuthenticatedBoot() {
     showMsg('Sistem başlatılamadı: ' + (err?.message || 'Bilinmeyen hata'), 'error');
   }
 })();
+
+/* MODÜLER SADE EKRANLAR: Kartlar, İşlemler, Raporlar, Ayarlar, Hizmetler */
+
+function visibleHiddenModules() {
+  return new Set(ui.state?.uiConfig?.hiddenModules || []);
+}
+
+function renderKpiRow(items) {
+  return `<div class="kpi-grid reveal-item">${items.map(([lbl, val, style]) =>
+    `<div class="kpi-card" ${style ? `style="${style}"` : ''}><small>${escapeHtml(lbl)}</small><strong>${val}</strong></div>`
+  ).join('')}</div>`;
+}
+
+/* ---------- 1. BAĞIMSIZ STOK DEFTERLERİ ---------- */
+function renderDefterlerView() {
+  const st = ui.state;
+  const books = st.stockBooks || [];
+  const prods = st.products || [];
+  return `
+    <div class="panel reveal-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0;font-size:17px">📚 Bağımsız Stok Defterleri (Mağaza / İmalat Ayrımı)</h2>
+        <button type="button" class="btn ghost sm" data-action="go-tab" data-tab="stok">📦 Stoklara Git</button>
+      </div>
+      <form data-form="save-stock-book" class="form-grid" style="align-items:end;margin-bottom:14px">
+        <div class="field"><label>Yeni Defter / Grup Adı *</label><input name="name" required placeholder="Örn: Kış Koleksiyonu veya Toptan"></div>
+        <div class="field"><label>Mevcut Kartları Kopyala</label>
+          <select name="cloneFrom">
+            <option value="">Boş Defter Aç</option>
+            <option value="main">Ana Stok Defteri Kartlarını Kopyala</option>
+            ${books.filter(b => b.id !== 'main').map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} Kartlarını Kopyala</option>`).join('')}
+          </select>
+        </div>
+        <div><button type="submit" class="btn success" style="width:100%">+ Defter Oluştur</button></div>
+      </form>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Defter Kimliği</th><th>Defter Adı</th><th class="num">Kart Sayısı</th><th>İşlem</th></tr></thead>
+          <tbody>
+            ${[{ id: 'main', name: 'Ana Stok Defteri (Mağaza / Genel)' }, ...books.filter(b => b.id !== 'main')].map(b => {
+              const cnt = prods.filter(p => ((p.card?.stockBookId && p.card.stockBookId !== 'main') ? p.card.stockBookId : (p.card?.stockScope === 'imalat' ? 'book_imalat' : 'main')) === b.id).length;
+              return `<tr>
+                <td data-label="Kod"><code>${escapeHtml(b.id)}</code></td>
+                <td data-label="Defter Adı"><strong>${escapeHtml(b.name)}</strong></td>
+                <td data-label="Kart" class="num">${cnt} Ürün</td>
+                <td data-label="İşlem"><div class="actions-row">
+                  <button type="button" class="btn sm primary" data-action="open-stok-book" data-bid="${escapeHtml(b.id)}">Stokları Aç</button>
+                  ${b.id !== 'main' && canUserDelete() ? `<button type="button" class="btn sm danger" data-action="del-stock-book" data-bid="${escapeHtml(b.id)}">🗑️</button>` : ''}
+                </div></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 2. ÇEK / SENET VE BANKALAR ---------- */
+function renderCekView() {
+  const st = ui.state;
+  const chqs = [...(st.cheques || [])].reverse();
+  const banks = st.bankCards || [];
+  let portfoy = 0n, tahsil = 0n;
+  for (const c of chqs) {
+    if (c.status === 'PORTFÖYDE') portfoy += BigInt(c.amountMinor || '0');
+    if (c.status === 'TAHSİL EDİLDİ') tahsil += BigInt(c.amountMinor || '0');
+  }
+  return `
+    ${renderKpiRow([
+      ['Portföydeki Çek / Senet', fmt(portfoy.toString()), 'color:var(--brand)'],
+      ['Tahsil Edilen', fmt(tahsil.toString()), 'color:var(--ok)'],
+      ['Kayıtlı Banka Hesabı', `${banks.length} Banka`, 'color:#1e3a8a']
+    ])}
+    <div class="grid-2">
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🏦 Yeni Çek / Senet Girişi</h3>
+        <form data-form="save-cheque" class="form-grid" style="align-items:end">
+          <div class="field"><label>Evrak Türü</label>
+            <select name="kind"><option value="MUSTERI_CEK">Müşteri Çeki</option><option value="MUSTERI_SENET">Müşteri Senedi</option><option value="KENDI_CEKIMIZ">Kendi Çekimiz</option></select>
+          </div>
+          <div class="field"><label>Seri / Çek No</label><input name="serialNo" placeholder="CHK-9001"></div>
+          <div class="field"><label>Cari Hesap</label>
+            <select name="partyId"><option value="">— Seçin —</option>${(st.parties || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select>
+          </div>
+          <div class="field"><label>Vade Tarihi *</label><input type="date" name="dueDate" value="${todayIso()}" required></div>
+          <div class="field"><label>Tutar (TL) *</label><input name="amount" inputmode="decimal" required placeholder="15.000,00"></div>
+          <div class="field"><label>Banka</label><input name="bankName" placeholder="Garanti BBVA"></div>
+          <div style="grid-column:1/-1"><button type="submit" class="btn success">💾 Çek / Senet Kaydet</button></div>
+        </form>
+      </div>
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">💳 Banka Hesap Bakiyeleri</h3>
+        <div class="table-wrap">
+          <table class="data-tbl"><thead><tr><th>Banka / Hesap</th><th class="num">Bakiye</th></tr></thead>
+          <tbody>${banks.length ? banks.map(b => `<tr><td><strong>${escapeHtml(b.name)}</strong><br><small style="color:var(--muted)">${escapeHtml(b.iban || b.currency || 'TRY')}</small></td><td class="num"><strong>${fmt(b.amountMinor || '0')}</strong></td></tr>`).join('') : '<tr><td colspan="2">Banka kaydı yok.</td></tr>'}</tbody></table>
+        </div>
+      </div>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 Çek &amp; Senet Listesi (${chqs.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>No</th><th>Tür</th><th>Cari</th><th>Vade</th><th class="num">Tutar</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <tbody>${chqs.length ? chqs.map(c => `<tr>
+            <td data-label="No"><strong>${escapeHtml(c.serialNo)}</strong></td>
+            <td data-label="Tür">${escapeHtml(c.docType || c.kind)}</td>
+            <td data-label="Cari">${escapeHtml(c.partyName)}</td>
+            <td data-label="Vade">${trDate(c.dueDate)}</td>
+            <td data-label="Tutar" class="num"><strong>${fmt(c.amountMinor)}</strong></td>
+            <td data-label="Durum"><span class="pill ${c.status === 'TAHSİL EDİLDİ' || c.status === 'ÖDENDİ' ? '' : 'warn'}">${escapeHtml(c.status)}</span></td>
+            <td data-label="İşlem"><div class="actions-row">
+              ${c.status === 'PORTFÖYDE' ? `<button type="button" class="btn sm success" data-action="cheque-cash" data-cid="${escapeHtml(c.id)}">💰 Tahsil Et (+Kasa)</button>` : ''}
+              ${canUserDelete() ? `<button type="button" class="btn sm danger" data-action="cheque-del" data-cid="${escapeHtml(c.id)}">🗑️</button>` : ''}
+            </div></td>
+          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">Kayıtlı çek veya senet yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 3. RESİMLİ TEKLİFLER ---------- */
+function renderTeklifView() {
+  const st = ui.state;
+  const quotes = [...(st.quotes || [])].reverse();
+  return `
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📄 Yeni Müşteri Teklifi Oluştur</h3>
+      <form data-form="save-quote" class="form-grid" style="align-items:end">
+        <div class="field"><label>Müşteri / Cari</label>
+          <select name="partyId"><option value="">— Cari Dışı Müşteri —</option>${(st.parties || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Ürün / Model *</label>
+          <select name="productId" required>${(st.products || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku + ' · ' + p.name + ' (' + fmt(p.unitPriceMinor) + ')')}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Miktar *</label><input name="qty" inputmode="decimal" required value="50"></div>
+        <div class="field"><label>Teklif Fiyatı (TL) *</label><input name="unitPrice" inputmode="decimal" required placeholder="210,00"></div>
+        <div class="field"><label>Not</label><input name="note" placeholder="Teslim süresi 7 gün..."></div>
+        <div><button type="submit" class="btn success" style="width:100%">💾 Teklifi Kaydet</button></div>
+      </form>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 Hazırlanan Teklifler (${quotes.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Teklif No</th><th>Müşteri</th><th>Ürün</th><th class="num">Adet</th><th class="num">Toplam</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <tbody>${quotes.length ? quotes.map(q => `<tr>
+            <td data-label="No"><strong>${escapeHtml(q.quoteNo)}</strong></td>
+            <td data-label="Müşteri">${escapeHtml(q.customerName)}</td>
+            <td data-label="Ürün">${escapeHtml(q.sku + ' · ' + q.productName)}</td>
+            <td data-label="Adet" class="num">${qfmt(q.qtyMills)}</td>
+            <td data-label="Toplam" class="num"><strong>${fmt(q.totalMinor)}</strong></td>
+            <td data-label="Durum"><span class="pill ${q.status === 'onaylandi' ? '' : (q.status === 'reddedildi' ? 'danger' : 'warn')}">${escapeHtml(q.status)}</span></td>
+            <td data-label="İşlem"><div class="actions-row">
+              <button type="button" class="btn sm success" data-action="quote-to-fatura" data-qid="${escapeHtml(q.id)}">🧾 Faturaya Çevir</button>
+              <button type="button" class="btn sm ghost" data-action="quote-approve" data-qid="${escapeHtml(q.id)}">✓ Onayla</button>
+              <button type="button" class="btn sm" data-action="quote-print" data-qid="${escapeHtml(q.id)}">🖨️</button>
+              ${canUserDelete() ? `<button type="button" class="btn sm danger" data-action="quote-del" data-qid="${escapeHtml(q.id)}">🗑️</button>` : ''}
+            </div></td>
+          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">Teklif kaydı yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 4. İRSALİYE / SEVK → FATURA ---------- */
+function renderIrsaliyeView() {
+  const st = ui.state;
+  const dsps = [...(st.dispatches || [])].reverse();
+  return `
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">🚚 Yeni Sevk / İrsaliye Fişi Kes</h3>
+      <form data-form="save-dispatch" class="form-grid" style="align-items:end">
+        <div class="field"><label>Cari Hesap *</label>
+          <select name="partyId" required>${(st.parties || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml((p.code || '') + ' · ' + p.name)}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Ürün *</label>
+          <select name="productId" required>${(st.products || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku + ' · ' + p.name + ' (Stok: ' + qfmt(productTotalQty(st, p.id)) + ')')}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Çıkış Deposu</label>
+          <select name="fromStation">${STATIONS.slice().reverse().map(s => `<option value="${s}">${STATION_LABELS[s]}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Miktar (Adet) *</label><input name="qty" inputmode="decimal" required value="5"></div>
+        <div class="field"><label>Birim Fiyat (TL)</label><input name="unitPrice" inputmode="decimal" value="210,00"></div>
+        <div><button type="submit" class="btn success" style="width:100%">🚚 İrsaliye Kes</button></div>
+      </form>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 İrsaliye Listesi (${dsps.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Tarih</th><th>Cari</th><th>Ürün</th><th>Depo</th><th class="num">Miktar</th><th class="num">Tutar</th><th>İşlem</th></tr></thead>
+          <tbody>${dsps.length ? dsps.map(d => {
+            const invoiced = (st.invoices || []).some(i => i.dispatchId === d.id);
+            return `<tr>
+              <td data-label="Tarih">${trDate(d.at)}</td>
+              <td data-label="Cari"><strong>${escapeHtml(d.partyName)}</strong></td>
+              <td data-label="Ürün">${escapeHtml(d.sku + ' · ' + d.productName)}</td>
+              <td data-label="Depo">${STATION_LABELS[d.fromStation] || d.fromStation}</td>
+              <td data-label="Miktar" class="num">${qfmt(d.totalQtyMills)}</td>
+              <td data-label="Tutar" class="num"><strong>${fmt(d.amountMinor)}</strong></td>
+              <td data-label="İşlem"><div class="actions-row">
+                ${d.status === 'posted' && !invoiced ? `<button type="button" class="btn sm success" data-action="dispatch-to-fatura" data-did="${escapeHtml(d.id)}">🧾 Faturaya Aktar</button>` : (invoiced ? '<span class="pill">FATURALANDI</span>' : '<span class="pill danger">İPTAL</span>')}
+                ${d.status === 'posted' ? `<button type="button" class="btn sm warn" data-action="dispatch-void" data-did="${escapeHtml(d.id)}">İptal</button>` : ''}
+              </div></td>
+            </tr>`;
+          }).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">İrsaliye kaydı yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 5. 7 İSTASYON ATÖLYE, FASON & İŞ EMİRLERİ ---------- */
+function renderUretimView() {
+  const st = ui.state;
+  const summary = bk3DepotSummary(st);
+  const wos = [...(st.workOrders || [])].reverse();
+  const quars = (st.quarantineItems || []).filter(q => q.status === 'KARANTINADA');
+  return `
+    ${renderKpiRow(STATIONS.map(s => [STATION_LABELS[s], `${qfmt(summary[s]?.qtyMills || '0')} Ad`, s === 'depo' ? 'background:#eff6ff;border-color:#93c5fd' : '']))}
+    <div class="grid-2">
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🔀 İstasyonlar Arası Parti Sevk Et</h3>
+        <form data-form="route-station" class="form-grid" style="align-items:end">
+          <div class="field"><label>Ürün *</label><select name="productId" required>${(st.products || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku + ' · ' + p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Kaynak</label><select name="fromStation">${STATIONS.map(s => `<option value="${s}">${STATION_LABELS[s]}</option>`).join('')}</select></div>
+          <div class="field"><label>Hedef</label><select name="toStation">${STATIONS.slice(1).map(s => `<option value="${s}">${STATION_LABELS[s]}</option>`).join('')}</select></div>
+          <div class="field"><label>Miktar *</label><input name="qty" inputmode="decimal" required value="50"></div>
+          <div style="grid-column:1/-1"><button type="submit" class="btn primary">➡️ İstasyonu İlerlet</button></div>
+        </form>
+      </div>
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🏭 Fason İş Emri Aç</h3>
+        <form data-form="save-work-order" class="form-grid" style="align-items:end">
+          <div class="field"><label>Ürün *</label><select name="productId" required>${(st.products || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku + ' · ' + p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Fason / Atölye Carisi</label><select name="partyId"><option value="">— Seçin —</option>${(st.parties || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>İstasyon</label><select name="toStation"><option value="kesim">Kesim</option><option value="baski">Baskı</option><option value="dikim" selected>Dikim</option><option value="nakis">Nakış</option><option value="utu">Ütü/Paket</option></select></div>
+          <div class="field"><label>Miktar *</label><input name="qty" inputmode="decimal" required value="100"></div>
+          ${canUserSeeCost() ? `<div class="field"><label>Birim Fason (TL)</label><input name="unitFee" inputmode="decimal" value="25,00"></div>` : ''}
+          <div><button type="submit" class="btn success" style="width:100%">+ İş Emri Aç</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 Atölye İş Emirleri (${wos.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>İş Emri</th><th>Ürün</th><th>Atölye / İstasyon</th><th class="num">Planlanan</th><th class="num">Sağlam</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <tbody>${wos.length ? wos.map(w => `<tr>
+            <td data-label="No"><strong>${escapeHtml(w.woNo)}</strong></td>
+            <td data-label="Ürün">${escapeHtml(w.sku + ' · ' + w.productName)}</td>
+            <td data-label="Atölye">${escapeHtml(w.partyName || STATION_LABELS[w.toStation] || w.toStation)}</td>
+            <td data-label="Plan" class="num">${qfmt(w.plannedQtyMills || w.totalQtyMills)}</td>
+            <td data-label="Sağlam" class="num" style="color:var(--ok)">${qfmt(w.goodQtyMills || '0')}</td>
+            <td data-label="Durum"><span class="pill ${w.status === 'TAMAMLANDI' ? '' : 'warn'}">${escapeHtml(w.status)}</span></td>
+            <td data-label="İşlem"><div class="actions-row">
+              ${w.status !== 'TAMAMLANDI' ? `<button type="button" class="btn sm success" data-action="wo-complete" data-wid="${escapeHtml(w.id)}">✅ Mağazaya Al</button>` : ''}
+            </div></td>
+          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">Aktif iş emri yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+      ${quars.length ? `<div style="margin-top:12px"><strong>⚠️ Karantina / Defo Kayıtları (${quars.length})</strong>
+        <div class="actions-row" style="margin-top:6px;flex-wrap:wrap">${quars.map(q => `<button type="button" class="btn sm warn" data-action="quar-fix" data-qid="${escapeHtml(q.id)}">🔧 ${escapeHtml(q.sku)} (${qfmt(q.qtyMills)}) Tamir Et</button>`).join('')}</div></div>` : ''}
+    </div>`;
+}
+
+/* ---------- 6. KUMAŞ / RİBANA BOM & MALİYET HESAPLAYICI ---------- */
+function renderBomView() {
+  if (!canUserSeeCost()) {
+    return `<div class="panel reveal-item"><div class="alert error"><span>🔒 Maliyet Kasası Koruması: Üretim reçetesi ve hammadde maliyet bilgileri yalnızca yetkili rollere açıktır.</span></div></div>`;
+  }
+  const st = ui.state;
+  const boms = [...(st.boms || [])].reverse();
+  const c = ui.bomCalc || { batchQty: '500', fabricKg: '184', fabricPrice: '270', dikimFee: '25', kesimFee: '10', utuFee: '5', wastePct: '0' };
+  const m = calcTextileBatchMetrics([
+    { stage: 'Kumaş', itemName: 'Örme Kumaş', qty: c.fabricKg, unit: 'Kg', unitPrice: c.fabricPrice },
+    { stage: 'Kesim', itemName: 'Kesim', qty: '', unit: 'Adet', unitPrice: c.kesimFee },
+    { stage: 'Dikim', itemName: 'Dikim', qty: '', unit: 'Adet', unitPrice: c.dikimFee },
+    { stage: 'Ütü', itemName: 'Ütü/Paket', qty: '', unit: 'Adet', unitPrice: c.utuFee }
+  ], parseTrNumber(c.batchQty, 500), parseTrNumber(c.wastePct, 0));
+
+  return `
+    ${renderKpiRow([
+      ['Parti Adedi', `${formatNumTr(m.effBatchQty, 0)} Adet`],
+      ['1 Adet Gramaj', `${Math.round(m.fabricGramPerPiece)} gr/Ad`, 'color:var(--brand)'],
+      ['Toplam Parti Maliyeti', `${formatNumTr(m.totalCost)} ₺`],
+      ['1 ADET BİRİM MALİYET', `${formatNumTr(m.unitCost)} ₺`, 'background:#eff6ff;border-color:#93c5fd;color:#1e3a8a']
+    ])}
+    <div class="grid-2">
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🧮 Hızlı Kumaş &amp; Fason Birim Maliyet Hesapla</h3>
+        <div class="form-grid">
+          <div class="field"><label>Parti Adedi</label><input inputmode="decimal" data-bom-calc="batchQty" value="${escapeHtml(c.batchQty)}"></div>
+          <div class="field"><label>Kumaş (Kg)</label><input inputmode="decimal" data-bom-calc="fabricKg" value="${escapeHtml(c.fabricKg)}"></div>
+          <div class="field"><label>Kumaş Kg Fiyat (TL)</label><input inputmode="decimal" data-bom-calc="fabricPrice" value="${escapeHtml(c.fabricPrice)}"></div>
+          <div class="field"><label>Kesim / Adet (TL)</label><input inputmode="decimal" data-bom-calc="kesimFee" value="${escapeHtml(c.kesimFee)}"></div>
+          <div class="field"><label>Dikim / Adet (TL)</label><input inputmode="decimal" data-bom-calc="dikimFee" value="${escapeHtml(c.dikimFee)}"></div>
+          <div class="field"><label>Ütü / Adet (TL)</label><input inputmode="decimal" data-bom-calc="utuFee" value="${escapeHtml(c.utuFee)}"></div>
+        </div>
+      </div>
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🧵 Yeni Üretim Ağacı (BOM) Kaydet</h3>
+        <form data-form="save-bom" class="form-grid" style="align-items:end">
+          <div class="field"><label>Reçete Kodu *</label><input name="code" required placeholder="REC-1029"></div>
+          <div class="field"><label>Model Adı *</label><input name="name" required placeholder="Alt Üç İplik Takım"></div>
+          <div class="field"><label>Kumaş Kg / Adet *</label><input name="matQty" inputmode="decimal" required value="0,37"></div>
+          <div class="field"><label>Kumaş Kg Fiyat</label><input name="matPrice" inputmode="decimal" value="${escapeHtml(c.fabricPrice)}"></div>
+          <div class="field"><label>Toplam Fason (TL)</label><input name="opFee" inputmode="decimal" value="40"></div>
+          <div><button type="submit" class="btn success" style="width:100%">💾 Reçete Kaydet</button></div>
+        </form>
+      </div>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 Kayıtlı Üretim Reçeteleri (${boms.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Kod</th><th>Model Adı</th><th class="num">Birim Maliyet</th><th>İşlem</th></tr></thead>
+          <tbody>${boms.length ? boms.map(b => `<tr>
+            <td data-label="Kod"><strong>${escapeHtml(b.code)}</strong></td>
+            <td data-label="Model">${escapeHtml(b.name)}</td>
+            <td data-label="Maliyet" class="num"><strong>${fmt(b.totalUnitCostMinor || '0')}</strong></td>
+            <td data-label="İşlem"><div class="actions-row">
+              <button type="button" class="btn sm success" data-action="bom-produce-quick" data-bid="${escapeHtml(b.id)}">🏭 100 Ad Üret</button>
+              ${canUserDelete() ? `<button type="button" class="btn sm danger" data-action="bom-del" data-bid="${escapeHtml(b.id)}">🗑️</button>` : ''}
+            </div></td>
+          </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;padding:18px;color:var(--muted)">Kayıtlı reçete yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 7. KUMAŞ / TEDARİK SİPARİŞLERİ (PO) ---------- */
+function renderPoView() {
+  const st = ui.state;
+  const pos = [...(st.purchaseOrders || [])].reverse();
+  return `
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📦 Yeni Tedarik / Kumaş Siparişi (PO)</h3>
+      <form data-form="save-po" class="form-grid" style="align-items:end">
+        <div class="field"><label>Tedarikçi *</label><select name="partyId" required>${(st.parties || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select></div>
+        <div class="field"><label>Malzeme / Kumaş Adı *</label><input name="materialName" required placeholder="3 İplik Şardonlu Kumaş"></div>
+        <div class="field"><label>Miktar *</label><input name="qty" inputmode="decimal" required value="200"></div>
+        <div class="field"><label>Birim</label><select name="unit"><option value="KG">KG</option><option value="METRE">METRE</option><option value="ADET">ADET</option></select></div>
+        <div class="field"><label>Birim Fiyat (TL)</label><input name="unitPrice" inputmode="decimal" value="270,00"></div>
+        <div><button type="submit" class="btn success" style="width:100%">💾 Sipariş Oluştur</button></div>
+      </form>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 Tedarik Siparişleri (${pos.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Sipariş No</th><th>Tedarikçi</th><th>Malzeme</th><th class="num">Sipariş</th><th class="num">Teslim</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <tbody>${pos.length ? pos.map(p => `<tr>
+            <td data-label="No"><strong>${escapeHtml(p.poNo)}</strong></td>
+            <td data-label="Tedarikçi">${escapeHtml(p.partyName)}</td>
+            <td data-label="Malzeme">${escapeHtml(p.materialName)}</td>
+            <td data-label="Sipariş" class="num">${qfmt(p.qtyMills)} ${escapeHtml(p.unit)}</td>
+            <td data-label="Teslim" class="num">${qfmt(p.receivedQtyMills || '0')}</td>
+            <td data-label="Durum"><span class="pill ${p.status === 'TAMAMLANDI' ? '' : 'warn'}">${escapeHtml(p.status || 'BEKLİYOR')}</span></td>
+            <td data-label="İşlem">${p.status !== 'TAMAMLANDI' ? `<button type="button" class="btn sm success" data-action="po-receive-all" data-poid="${escapeHtml(p.id)}">✅ Teslim Al</button>` : '—'}</td>
+          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">Tedarik siparişi yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 8. E-TİCARET KANALLARI & SİPARİŞ REZERVE ---------- */
+function renderEticaretView() {
+  const st = ui.state;
+  const channels = st.ecomChannels || [];
+  const orders = [...(st.ecomOrders || [])].reverse();
+  return `
+    <div class="grid-2">
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🛒 Pazaryeri CSV Toplu Sipariş Aktar</h3>
+        <form data-form="import-marketplace-csv" style="display:grid;gap:8px">
+          <textarea name="rawCsv" rows="3" placeholder="Sipariş No;Kanal;Müşteri;Stok Kodu;Beden;Adet;Birim Fiyat&#10;TY-1001;Trendyol;Ali Kaya;1029;8-16 Yaş;2;210,00"></textarea>
+          <button type="submit" class="btn primary sm">📥 CSV Siparişlerini Aktar ve Stok Ayır</button>
+        </form>
+      </div>
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">➕ Tekil E-Ticaret Siparişi &amp; Stok Rezervi</h3>
+        <form data-form="save-ecom-order" class="form-grid" style="align-items:end">
+          <div class="field"><label>Kanal</label><select name="channelId">${channels.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Ürün *</label><select name="productId" required>${(st.products || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku + ' · ' + p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Müşteri Adı</label><input name="customerName" value="Trendyol Müşterisi"></div>
+          <div class="field"><label>Adet</label><input name="qty" inputmode="decimal" value="1"></div>
+          <button type="submit" class="btn success">📦 Sipariş &amp; Rezerv Aç</button>
+        </form>
+      </div>
+    </div>
+    <div class="panel reveal-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
+        <h3 style="margin:0;font-size:15px">🌐 Bağlı Kanallar (${channels.filter(c => c.active).length} Aktif) &amp; Siparişler (${orders.length})</h3>
+        <button type="button" class="btn sm ghost" data-action="ecom-sync">🔄 Kanallara Stok Eşitle</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Sipariş No</th><th>Kanal</th><th>Müşteri</th><th>Ürün</th><th class="num">Adet</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <tbody>${orders.length ? orders.map(o => `<tr>
+            <td data-label="No"><strong>${escapeHtml(o.orderNo)}</strong></td>
+            <td data-label="Kanal">${escapeHtml(o.channelName)}</td>
+            <td data-label="Müşteri">${escapeHtml(o.customerName)}</td>
+            <td data-label="Ürün">${escapeHtml(o.sku + ' · ' + o.productName)}</td>
+            <td data-label="Adet" class="num">${qfmt(o.totalQtyMills)}</td>
+            <td data-label="Durum"><span class="pill ${o.status === 'fulfilled' ? '' : (o.status === 'cancelled' ? 'danger' : 'warn')}">${escapeHtml(o.status)}</span></td>
+            <td data-label="İşlem"><div class="actions-row">
+              ${o.status === 'reserved' ? `<button type="button" class="btn sm success" data-action="ecom-fulfill" data-oid="${escapeHtml(o.id)}">🚚 Sevk Et</button><button type="button" class="btn sm danger" data-action="ecom-cancel" data-oid="${escapeHtml(o.id)}">İptal</button>` : '—'}
+            </div></td>
+          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">E-ticaret siparişi yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 9. BANKA KREDİLERİ ---------- */
+function renderKrediView() {
+  const st = ui.state;
+  const loans = [...(st.bankLoans || [])].reverse();
+  return `
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">💳 Yeni Banka Kredisi Kaydı</h3>
+      <form data-form="save-loan" class="form-grid" style="align-items:end">
+        <div class="field"><label>Ana Para (TL) *</label><input name="principal" inputmode="decimal" required placeholder="250.000,00"></div>
+        <div class="field"><label>Taksit Sayısı</label><input name="installmentCount" inputmode="numeric" value="12"></div>
+        <div class="field"><label>Toplam Geri Ödeme (TL)</label><input name="totalRepay" inputmode="decimal" placeholder="295.000,00"></div>
+        <div><button type="submit" class="btn success" style="width:100%">💾 Kredi Ekle</button></div>
+      </form>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 Banka Kredileri (${loans.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Kredi No</th><th>Banka</th><th class="num">Ana Para</th><th class="num">Kalan Borç</th><th>Taksit</th><th>İşlem</th></tr></thead>
+          <tbody>${loans.length ? loans.map(l => `<tr>
+            <td data-label="No"><strong>${escapeHtml(l.loanNo)}</strong></td>
+            <td data-label="Banka">${escapeHtml(l.bankName)}</td>
+            <td data-label="Ana Para" class="num">${fmt(l.principalMinor)}</td>
+            <td data-label="Kalan" class="num" style="color:var(--danger)"><strong>${fmt(l.remainingMinor)}</strong></td>
+            <td data-label="Taksit">${l.paidCount}/${l.installmentCount}</td>
+            <td data-label="İşlem">${BigInt(l.remainingMinor || '0') > 0n ? `<button type="button" class="btn sm primary" data-action="loan-pay" data-lid="${escapeHtml(l.id)}">💰 Taksit Öde</button>` : '<span class="pill">KAPANDI</span>'}</td>
+          </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;padding:18px;color:var(--muted)">Kayıtlı kredi yok.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 10. DEPO & KRİTİK STOK RAPORU ---------- */
+function renderRaporStokView() {
+  const st = ui.state;
+  const prods = st.products || [];
+  const crits = criticalStockProducts(st);
+  return `
+    ${renderKpiRow([
+      ['Toplam Ürün Çeşidi', `${prods.length}`],
+      ['Kritik Altı Ürünler', `${crits.length}`, crits.length ? 'color:var(--danger)' : 'color:var(--ok)'],
+      ['Dışa Aktarım', `<button type="button" class="btn sm primary" data-action="export-stok-csv">📥 Stok Envanter CSV</button>`]
+    ])}
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📊 7 İstasyon Depo Kırılım Matrisi</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Kod</th><th>Ürün</th>${STATIONS.map(s => `<th class="num">${STATION_LABELS[s]}</th>`).join('')}<th class="num">TOPLAM</th></tr></thead>
+          <tbody>${prods.map(p => `<tr>
+            <td data-label="Kod"><strong>${escapeHtml(p.sku)}</strong></td>
+            <td data-label="Ürün">${escapeHtml(p.name)}</td>
+            ${STATIONS.map(s => `<td data-label="${STATION_LABELS[s]}" class="num">${qfmt(productStationQty(st, p.id, s))}</td>`).join('')}
+            <td data-label="Toplam" class="num"><strong>${qfmt(productTotalQty(st, p.id))}</strong></td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 11. PERSONEL & YETKİ (COST VAULT) ---------- */
+function renderPersonelView() {
+  const users = ui.state?.erpUsers || [];
+  return `
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">👷 Yeni Personel &amp; Yetki Tanımı</h3>
+      <form data-form="save-user" class="form-grid" style="align-items:end">
+        <div class="field"><label>Kullanıcı Kodu *</label><input name="username" required placeholder="URT-05"></div>
+        <div class="field"><label>Ad Soyad *</label><input name="fullName" required placeholder="Ahmet Yılmaz"></div>
+        <div class="field"><label>Rol</label><select name="role"><option value="YÖNETİCİ">YÖNETİCİ</option><option value="MUHASEBE">MUHASEBE</option><option value="DEPO & SEVKİYAT">DEPO &amp; SEVKİYAT</option><option value="ÜRETİM / ATÖLYE">ÜRETİM / ATÖLYE</option></select></div>
+        <div class="field"><label>Maliyet Görünürlüğü</label><select name="canSeeCost"><option value="0">Gizli (Cost Vault)</option><option value="1">Maliyetleri Görsün</option></select></div>
+        <div class="field"><label>Silme Yetkisi</label><select name="canDelete"><option value="0">Silemez</option><option value="1">Silebilir</option></select></div>
+        <div><button type="submit" class="btn success" style="width:100%">💾 Personel Ekle</button></div>
+      </form>
+    </div>
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📋 Yetkili Personel Listesi (${users.length})</h3>
+      <div class="table-wrap">
+        <table class="data-tbl responsive-tbl">
+          <thead><tr><th>Kod</th><th>Ad Soyad</th><th>Rol</th><th>Maliyet Kasası</th><th>Silme</th><th>İşlem</th></tr></thead>
+          <tbody>${users.map(u => `<tr>
+            <td data-label="Kod"><strong>${escapeHtml(u.username)}</strong></td>
+            <td data-label="Ad">${escapeHtml(u.fullName)}</td>
+            <td data-label="Rol">${escapeHtml(u.role)}</td>
+            <td data-label="Maliyet">${u.canSeeCost ? '<span class="pill">AÇIK</span>' : '<span class="pill warn">GİZLİ (403)</span>'}</td>
+            <td data-label="Silme">${u.canDelete ? 'Evet' : 'Hayır'}</td>
+            <td data-label="İşlem">${canUserDelete() ? `<button type="button" class="btn sm danger" data-action="user-del" data-uid="${escapeHtml(u.id)}">🗑️</button>` : '—'}</td>
+          </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ---------- 12. MODÜL GİZLEME & ZORUNLU ALAN AYARLARI ---------- */
+function renderAyarlarView() {
+  const hidden = visibleHiddenModules();
+  const mand = ui.state?.mandatoryFields || {};
+  const toggleModules = [
+    ['defterler', 'Bağımsız Stok Defterleri'], ['cek', 'Çek / Senet & Bankalar'], ['teklif', 'Resimli Teklifler'],
+    ['irsaliye', 'İrsaliye / Sevk'], ['uretim', '7 İstasyon Atölye & Fason'], ['bom', 'Kumaş / BOM Maliyeti'],
+    ['po', 'Tedarik Siparişleri'], ['eticaret', 'E-Ticaret Kanalları'], ['kredi', 'Banka Kredisi']
+  ];
+  return `
+    <div class="grid-2">
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🔒 Menü Modülü Görünürlüğü (Sadeleştirme)</h3>
+        <form data-form="save-ui-config" style="display:grid;gap:8px">
+          ${toggleModules.map(([k, lbl]) => `
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer">
+              <input type="checkbox" name="showMod" value="${k}" ${!hidden.has(k) ? 'checked' : ''} style="width:18px;height:18px;min-height:auto">
+              <span>${lbl}</span>
+            </label>`).join('')}
+          <button type="submit" class="btn primary" style="margin-top:6px">💾 Görünürlük Ayarlarını Kaydet</button>
+        </form>
+      </div>
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">📝 Zorunlu Alan Kuralları &amp; Genel Tanımlar</h3>
+        <form data-form="save-mandatory" style="display:grid;gap:8px;margin-bottom:14px">
+          ${[['partyPhone', 'Caride Telefon Zorunlu'], ['partyTax', 'Caride Vergi No Zorunlu'], ['stockCost', 'Stok Kartında Maliyet Zorunlu']].map(([k, lbl]) => `
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700;cursor:pointer">
+              <input type="checkbox" name="${k}" ${mand[k] ? 'checked' : ''} style="width:18px;height:18px;min-height:auto">
+              <span>${lbl}</span>
+            </label>`).join('')}
+          <button type="submit" class="btn success">💾 Kuralları Kaydet</button>
+        </form>
+        <form data-form="add-general-def" class="form-grid" style="align-items:end">
+          <div class="field"><label>Grup</label><select name="listKey"><option value="units">Birimler</option><option value="seasons">Sezonlar</option><option value="brands">Markalar</option></select></div>
+          <div class="field"><label>Yeni Tanım *</label><input name="value" required placeholder="Örn: TAKIM"></div>
+          <button type="submit" class="btn ghost">+ Ekle</button>
+        </form>
+      </div>
+    </div>`;
+}
+
+/* ---------- 13. HİZMETLER: 80MM YAZICI, EXCEL FİYAT, AJANDA & MOBİL MENÜ ---------- */
+function renderYaziciView() {
+  const prods = ui.state?.products || [];
+  return `
+    <div class="grid-2">
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">🖨️ 80mm USB Termal Fiş &amp; Barkod (Xprinter ESC/POS)</h3>
+        <form data-form="print-thermal" class="form-grid" style="align-items:end">
+          <div class="field"><label>Ürün</label><select name="productId">${prods.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.sku + ' · ' + p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Cari / Başlık</label><input name="partyName" value="Perakende Satış"></div>
+          <div class="field"><label>Adet</label><input name="qty" inputmode="decimal" value="1"></div>
+          <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap">
+            <button type="submit" class="btn primary">🔌 USB Yazıcıya Gönder / .PRN İndir</button>
+            <button type="button" class="btn ghost" data-action="print-barcode-label">🏷️ 60×40 Barkod Etiketi Yazdır</button>
+          </div>
+        </form>
+      </div>
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">📱 iPad / Kurumsal Profil &amp; Sistem Bilgisi</h3>
+        <p style="font-size:13px;color:var(--muted);margin:0 0 12px">iPad veya masaüstünden tek tıkla tam ekran kurumsal uygulama profili yüklemek ve bulut moduna geçmek için:</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a href="brizzkids.mobileconfig" download class="btn success">📥 iPad Kurulum Profili (.mobileconfig)</a>
+          <button type="button" class="btn ghost" data-action="go-tab" data-tab="diger">☁️ Yedek &amp; 40 Oracle Denetim</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderExcelView() {
+  return `
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 10px;font-size:15px">📊 Excel / CSV Toplu Stok Fiyat Güncelleme</h3>
+      <form data-form="excel-price-import" style="display:grid;gap:10px">
+        <textarea name="rawLines" rows="5" placeholder="Stok Kodu;Satış Fiyatı;Maliyet;Para Birimi&#10;1029;225,00;130,00;TRY&#10;2057;350,00;195,00;TRY"></textarea>
+        <div><button type="submit" class="btn success">📊 Toplu Fiyatları Uygula</button></div>
+      </form>
+    </div>`;
+}
+
+function renderAjandaView() {
+  const st = ui.state;
+  const alarms = [...(st.alarms || [])].reverse();
+  const tasks = [...(st.tasks || [])].reverse();
+  const notes = [...(st.crmNotes || [])].reverse();
+  return `
+    <div class="grid-2">
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">⏰ Hatırlatıcı / Görev Ekle</h3>
+        <form data-form="save-alarm-task" class="form-grid" style="align-items:end">
+          <div class="field"><label>Tür</label><select name="kind"><option value="alarm">Alarm / Vade Hatırlatma</option><option value="task">Personel Görevi</option></select></div>
+          <div class="field"><label>Başlık *</label><input name="title" required placeholder="Tahsilat takibi / Kumaş kontrol"></div>
+          <div class="field"><label>Tarih</label><input type="date" name="dueAt" value="${todayIso()}"></div>
+          <button type="submit" class="btn primary">💾 Kaydet</button>
+        </form>
+        <div style="margin-top:10px;display:grid;gap:6px">
+          ${alarms.slice(0, 6).map(a => `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding:4px 0">
+            <span>🔔 <b>${escapeHtml(a.title)}</b> (${trDate(a.dueAt)})</span>
+            ${a.status !== 'tamam' ? `<button type="button" class="btn sm success" data-action="alarm-done" data-aid="${escapeHtml(a.id)}">✓</button>` : '<span class="pill">TAMAM</span>'}
+          </div>`).join('')}
+          ${tasks.slice(0, 6).map(t => `<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding:4px 0">
+            <span>☑️ <b>${escapeHtml(t.title)}</b></span>
+            <button type="button" class="btn sm ghost" data-action="task-toggle" data-tid="${escapeHtml(t.id)}">${t.done ? 'Aç' : 'Tamamla'}</button>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="panel reveal-item">
+        <h3 style="margin:0 0 10px;font-size:15px">📝 Cari Görüşme &amp; CRM Notu</h3>
+        <form data-form="save-crm-note" class="form-grid" style="align-items:end">
+          <div class="field"><label>Cari *</label><select name="partyId" required>${(st.parties || []).map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}</option>`).join('')}</select></div>
+          <div class="field"><label>Konu *</label><input name="subject" required placeholder="Örn: Sezon Fiyat Görüşmesi"></div>
+          <div class="field" style="grid-column:1/-1"><label>Detay</label><input name="detail" placeholder="Önemli müşteri notu..."></div>
+          <button type="submit" class="btn success">💾 CRM Notu Ekle</button>
+        </form>
+        <div style="margin-top:10px;display:grid;gap:6px">
+          ${notes.slice(0, 6).map(n => `<div style="font-size:12.5px;border-bottom:1px solid #e2e8f0;padding:4px 0"><b>${escapeHtml(n.partyName)}</b> · ${escapeHtml(n.subject)} — <span style="color:var(--muted)">${escapeHtml(n.detail || '')}</span></div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderMobilMenuView() {
+  const hidden = visibleHiddenModules();
+  const groups = [
+    ['Kartlar', [['📦 Stok Kartları', 'stok'], ['📚 Stok Defterleri', 'defterler'], ['👥 Cari Hesaplar', 'cari'], ['🏦 Çek / Senet', 'cek'], ['📄 Teklifler', 'teklif']]],
+    ['İşlemler', [['🧾 Fatura Kes', 'fatura'], ['🚚 İrsaliye / Sevk', 'irsaliye'], ['🏭 7 İstasyon Atölye', 'uretim'], ['🧵 BOM Kumaş Maliyeti', 'bom'], ['📦 Tedarik (PO)', 'po'], ['🛒 E-Ticaret', 'eticaret'], ['💳 Banka Kredisi', 'kredi']]],
+    ['Raporlar & Ayarlar', [['⚖️ Mizan & Kasa', 'kasa'], ['📊 Depo Stok Matrisi', 'rapor_stok'], ['🔍 Hızlı Bul (⌘K)', 'act:open-quick-find'], ['👷 Personel Yetki', 'personel'], ['🔒 Modül Ayarları', 'ayarlar']]],
+    ['Hizmetler & Çıkış', [['🖨️ 80mm USB Yazıcı', 'yazici'], ['📊 Excel Toplu Fiyat', 'excel'], ['📝 Alarmlar & CRM', 'ajanda'], ['☁️ Yedek & 40 Oracle', 'diger'], ['🚪 Çıkış', 'act:app-exit']]]
+  ];
+  return groups.map(([title, items]) => `
+    <div class="panel reveal-item">
+      <h3 style="margin:0 0 8px;font-size:14px;color:#1e3a8a">${escapeHtml(title)}</h3>
+      <div class="form-grid">${items.filter(([, tg]) => !hidden.has(tg)).map(([lbl, tg]) =>
+        tg.startsWith('act:')
+          ? `<button type="button" class="btn ${tg.includes('exit') ? 'danger' : 'ghost'}" data-action="${tg.slice(4)}">${lbl}</button>`
+          : `<button type="button" class="btn" style="justify-content:flex-start" data-action="go-tab" data-tab="${tg}">${lbl}</button>`
+      ).join('')}</div>
+    </div>`).join('');
+}
+
+function openQuickFindModal(initQ = '') {
+  const st = ui.state;
+  const q = initQ.trim().toLocaleLowerCase('tr-TR');
+  const prods = (st.products || []).filter(p => !q || `${p.sku} ${p.name}`.toLocaleLowerCase('tr-TR').includes(q)).slice(0, 6);
+  const parties = (st.parties || []).filter(p => !q || `${p.code} ${p.name}`.toLocaleLowerCase('tr-TR').includes(q)).slice(0, 6);
+  const invs = (st.invoices || []).filter(i => !q || `${i.invoiceNo} ${i.partyName}`.toLocaleLowerCase('tr-TR').includes(q)).slice(-6).reverse();
+  openModal('⌘K Hızlı Bul (Stok / Cari / Fatura)', `
+    <input id="quickFindInp" value="${escapeHtml(initQ)}" placeholder="Stok kodu, müşteri adı veya fatura no yazın..." style="margin-bottom:10px" autofocus>
+    <div id="quickFindResults" style="display:grid;gap:8px;max-height:55vh;overflow:auto">
+      ${prods.map(p => `<button type="button" class="btn" style="justify-content:space-between" data-action="qf-pick" data-qtype="stok" data-qid="${escapeHtml(p.id)}"><span>📦 <b>${escapeHtml(p.sku)}</b> · ${escapeHtml(p.name)}</span><span class="pill info">${qfmt(productTotalQty(st, p.id))} Ad</span></button>`).join('')}
+      ${parties.map(p => `<button type="button" class="btn" style="justify-content:space-between" data-action="qf-pick" data-qtype="cari" data-qid="${escapeHtml(p.id)}"><span>👥 <b>${escapeHtml(p.code || '')}</b> · ${escapeHtml(p.name)}</span><span class="pill">Ekstre</span></button>`).join('')}
+      ${invs.map(i => `<button type="button" class="btn" style="justify-content:space-between" data-action="qf-pick" data-qtype="inv" data-qid="${escapeHtml(i.id)}"><span>🧾 #${escapeHtml(i.invoiceNo)} · ${escapeHtml(i.partyName)}</span><strong>${fmt(i.grandMinor)}</strong></button>`).join('')}
+    </div>`);
+}
+
+function handleModularTabs(tab) {
+  if (tab === 'defterler') return renderDefterlerView();
+  if (tab === 'cek') return renderCekView();
+  if (tab === 'teklif') return renderTeklifView();
+  if (tab === 'irsaliye') return renderIrsaliyeView();
+  if (tab === 'uretim') return renderUretimView();
+  if (tab === 'bom') return renderBomView();
+  if (tab === 'po') return renderPoView();
+  if (tab === 'eticaret') return renderEticaretView();
+  if (tab === 'kredi') return renderKrediView();
+  if (tab === 'rapor_stok') return renderRaporStokView();
+  if (tab === 'personel') return renderPersonelView();
+  if (tab === 'ayarlar') return renderAyarlarView();
+  if (tab === 'yazici') return renderYaziciView();
+  if (tab === 'excel') return renderExcelView();
+  if (tab === 'ajanda') return renderAjandaView();
+  if (tab === 'mobil_menu') return renderMobilMenuView();
+  return null;
+}
+
+async function sendEscPosToPrinter(bytes, filename = 'fis-80mm.prn') {
+  if (typeof navigator !== 'undefined' && navigator.serial) {
+    try {
+      const port = await navigator.serial.requestPort();
+      await port.open({ baudRate: 9600 });
+      const writer = port.writable.getWriter();
+      await writer.write(bytes);
+      writer.releaseLock();
+      await port.close();
+      showMsg('80mm Termal Yazıcıya (USB) basıldı.');
+      return;
+    } catch {}
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+  a.download = filename;
+  a.click();
+  showMsg('Termal yazdırma dosyası (.prn) indirildi (USB WebSerial desteklenmiyorsa Xprinter yardımcı aracına verin).');
+}
+
+function printGraphicBarcode(p, copies = 1) {
+  const ps = el('printSheet');
+  if (!ps || !p) return;
+  const code = p.barcode || p.sku || '1029';
+  const cards = Array.from({ length: Math.min(20, Math.max(1, copies)) }, () => `
+    <div style="width:60mm;height:40mm;border:1px solid #000;padding:4mm;display:inline-flex;flex-direction:column;justify-content:space-between;margin:3mm;page-break-inside:avoid;font-family:monospace">
+      <div style="font-size:11px;font-weight:bold;overflow:hidden;white-space:nowrap">${escapeHtml(p.name)}</div>
+      <div style="text-align:center;font-size:16px;font-weight:900;letter-spacing:3px;border-top:2px solid #000;border-bottom:2px solid #000;padding:4px 0">*${escapeHtml(code)}*</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:800"><span>KOD: ${escapeHtml(p.sku)}</span><span>${fmt(p.unitPriceMinor)}</span></div>
+    </div>`).join('');
+  ps.innerHTML = cards;
+  window.print();
+}
+
+function handleModularInputs(t) {
+  if (t.dataset.bomCalc) {
+    if (!ui.bomCalc) ui.bomCalc = { batchQty: '500', fabricKg: '184', fabricPrice: '270', dikimFee: '25', kesimFee: '10', utuFee: '5', wastePct: '0' };
+    ui.bomCalc[t.dataset.bomCalc] = t.value;
+    const pos = t.selectionStart || t.value.length;
+    const k = t.dataset.bomCalc;
+    render();
+    const restored = el('content')?.querySelector(`[data-bom-calc="${k}"]`);
+    if (restored) { restored.focus(); try { restored.setSelectionRange(pos, pos); } catch {} }
+    return true;
+  }
+  if (t.id === 'quickFindInp') {
+    const q = t.value.trim().toLocaleLowerCase('tr-TR');
+    const st = ui.state;
+    const prods = (st.products || []).filter(p => !q || `${p.sku} ${p.name}`.toLocaleLowerCase('tr-TR').includes(q)).slice(0, 6);
+    const parties = (st.parties || []).filter(p => !q || `${p.code} ${p.name}`.toLocaleLowerCase('tr-TR').includes(q)).slice(0, 6);
+    const invs = (st.invoices || []).filter(i => !q || `${i.invoiceNo} ${i.partyName}`.toLocaleLowerCase('tr-TR').includes(q)).slice(-6).reverse();
+    const box = el('quickFindResults');
+    if (box) {
+      box.innerHTML = [
+        ...prods.map(p => `<button type="button" class="btn" style="justify-content:space-between" data-action="qf-pick" data-qtype="stok" data-qid="${escapeHtml(p.id)}"><span>📦 <b>${escapeHtml(p.sku)}</b> · ${escapeHtml(p.name)}</span><span class="pill info">${qfmt(productTotalQty(st, p.id))} Ad</span></button>`),
+        ...parties.map(p => `<button type="button" class="btn" style="justify-content:space-between" data-action="qf-pick" data-qtype="cari" data-qid="${escapeHtml(p.id)}"><span>👥 <b>${escapeHtml(p.code || '')}</b> · ${escapeHtml(p.name)}</span><span class="pill">Ekstre</span></button>`),
+        ...invs.map(i => `<button type="button" class="btn" style="justify-content:space-between" data-action="qf-pick" data-qtype="inv" data-qid="${escapeHtml(i.id)}"><span>🧾 #${escapeHtml(i.invoiceNo)} · ${escapeHtml(i.partyName)}</span><strong>${fmt(i.grandMinor)}</strong></button>`)
+      ].join('') || '<div style="padding:12px;color:var(--muted)">Eşleşme bulunamadı.</div>';
+    }
+    return true;
+  }
+  return false;
+}
+
+async function handleModularClicks(act, actEl) {
+  if (act === 'toggle-menu') {
+    const wrap = actEl.closest('.menu-wrap');
+    const wasOpen = wrap?.classList.contains('open');
+    document.querySelectorAll('.menu-wrap.open').forEach(w => w.classList.remove('open'));
+    if (wrap && !wasOpen) wrap.classList.add('open');
+    return true;
+  }
+  if (act === 'open-quick-find') { openQuickFindModal(''); return true; }
+  if (act === 'qf-pick') {
+    const { qtype, qid } = actEl.dataset;
+    closeModal();
+    pushNav();
+    if (qtype === 'stok') {
+      const p = (ui.state.products || []).find(x => x.id === qid);
+      if (p) {
+        ui.tab = 'stok';
+        ui.stokDraft = {
+          id: p.id, sku: p.sku, name: p.name, altName: p.altName || '', unit: p.card?.unit || 'ADET',
+          unitPrice: fmtPlain(p.unitPriceMinor), costPrice: fmtPlain(p.card?.costPriceMinor || '0'),
+          vatRate: p.card?.vatRate || '10', minStock: qfmt(p.minStockMills || '0'),
+          barcode: p.barcode || '', colorName: p.colorName || 'Ekru', colorHex: p.colorHex || '#f5f0e6',
+          stockBookId: p.card?.stockBookId || 'main', sizesText: (p.sizes || []).join(', '), images: p.images || []
+        };
+        ui.stokSub = 'form';
+        render();
+      }
+    } else if (qtype === 'cari') {
+      ui.tab = 'cari'; ui.cariSub = 'list'; render(); openCariDetailModal(qid);
+    } else if (qtype === 'inv') {
+      ui.tab = 'fatura'; ui.faturaSub = 'list'; ui.faturaSearch = qid; render();
+    }
+    return true;
+  }
+  if (act === 'app-exit') {
+    if (isOnlineAuthActive()) { await logoutOnline(); ui.ready = false; showAuthGate(''); }
+    else { ui.navHistory = []; ui.tab = 'fatura'; ui.faturaSub = 'form'; render(); showMsg('Ana giriş ekranına dönüldü (Yerel Mod).'); }
+    return true;
+  }
+  if (act === 'open-stok-book') { ui.stokBookFilter = actEl.dataset.bid || 'ALL'; pushNav(); ui.tab = 'stok'; ui.stokSub = 'list'; render(); return true; }
+  if (act === 'del-stock-book') { await dispatchCmd('stockBook.delete', { id: actEl.dataset.bid, forceCascade: true }, 'Stok defteri silindi.'); render(); return true; }
+  if (act === 'duplicate-to-book') {
+    const p = (ui.state.products || []).find(x => x.id === actEl.dataset.pid);
+    if (!p) return true;
+    await dispatchCmd('product.duplicate', { id: newId('prd'), sourceProductId: p.id, stockScope: 'imalat', stockBookId: 'book_imalat' }, `${p.sku} İmalat Defterine kopyalandı.`);
+    render();
+    return true;
+  }
+  if (act === 'cheque-cash') { await dispatchCmd('cheque.status', { id: actEl.dataset.cid, status: 'TAHSİL EDİLDİ', postToCash: true }, 'Çek/Senet kasaya tahsil edildi.'); render(); return true; }
+  if (act === 'cheque-del') { await dispatchCmd('cheque.delete', { id: actEl.dataset.cid }, 'Çek/Senet silindi.'); render(); return true; }
+  if (act === 'quote-approve') { await dispatchCmd('quote.status', { id: actEl.dataset.qid, status: 'onaylandi' }, 'Teklif onaylandı.'); render(); return true; }
+  if (act === 'quote-del') { await dispatchCmd('quote.delete', { id: actEl.dataset.qid }, 'Teklif silindi.'); render(); return true; }
+  if (act === 'quote-to-fatura') {
+    const q = (ui.state.quotes || []).find(x => x.id === actEl.dataset.qid);
+    if (!q) return true;
+    pushNav();
+    ui.faturaDraft = makeFreshFaturaDraft('SATIS_FATURA');
+    ui.faturaDraft.partyId = q.partyId || '';
+    ui.faturaDraft.partyName = q.customerName || '';
+    ui.faturaDraft.lines = [{ productId: q.productId, sku: q.sku, productName: q.productName, qty: qfmt(q.qtyMills), unitPrice: fmtPlain(q.unitPriceMinor), vatRate: '10', discountPct: '0', size: 'Adet' }];
+    ui.tab = 'fatura'; ui.faturaSub = 'form'; render();
+    return true;
+  }
+  if (act === 'quote-print') {
+    const q = (ui.state.quotes || []).find(x => x.id === actEl.dataset.qid);
+    if (!q) return true;
+    el('printSheet').innerHTML = `<h2>TEKLİF #${escapeHtml(q.quoteNo)}</h2><p><b>Müşteri:</b> ${escapeHtml(q.customerName)}</p><p><b>Ürün:</b> ${escapeHtml(q.sku + ' · ' + q.productName)} · <b>Adet:</b> ${qfmt(q.qtyMills)}</p><h3>Toplam Teklif: ${fmt(q.totalMinor)}</h3><p>${escapeHtml(q.note || '')}</p>`;
+    window.print();
+    return true;
+  }
+  if (act === 'dispatch-to-fatura') {
+    const dspId = actEl.dataset.did;
+    await dispatchCmd('invoice.post', { id: newId('inv'), dispatchId: dspId, docKind: 'SATIS_FATURA', isApproved: true, payMode: 'OPEN' }, 'İrsaliyeden fatura oluşturuldu ve muhasebeleşti.');
+    render();
+    return true;
+  }
+  if (act === 'dispatch-void') { await dispatchCmd('dispatch.void', { id: actEl.dataset.did }, 'İrsaliye iptal edildi.'); render(); return true; }
+  if (act === 'wo-complete') { await dispatchCmd('mrp.workOrderReturn', { woId: actEl.dataset.wid, nextStation: 'depo' }, 'İş emri tamamlandı ve Mağaza deposuna alındı.'); render(); return true; }
+  if (act === 'quar-fix') { await dispatchCmd('mrp.quarantineResolve', { id: actEl.dataset.qid, resolution: 'TAMIR_EDILDI', targetStation: 'depo' }, 'Ürün tamir edilip Mağaza deposuna alındı.'); render(); return true; }
+  if (act === 'bom-produce-quick') { await dispatchCmd('bom.produce', { bomId: actEl.dataset.bid, lotId: newId('lot'), station: 'depo', lines: [{ size: 'Standart', qty: '100' }] }, '100 Adet üretim tamamlandı ve stoğa girdi.'); render(); return true; }
+  if (act === 'bom-del') { await dispatchCmd('bom.delete', { id: actEl.dataset.bid }, 'Reçete silindi.'); render(); return true; }
+  if (act === 'po-receive-all') { await dispatchCmd('po.receive', { id: actEl.dataset.poid }, 'Sipariş eksiksiz teslim alındı ve GİRİŞ deposuna eklendi.'); render(); return true; }
+  if (act === 'ecom-sync') { await dispatchCmd('ecom.syncProducts', {}, 'Tüm kanallara stok ve fiyatlar eşitlendi.'); render(); return true; }
+  if (act === 'ecom-fulfill') { await dispatchCmd('ecom.orderFulfill', { orderId: actEl.dataset.oid }, 'E-Ticaret siparişi sevk edildi.'); render(); return true; }
+  if (act === 'ecom-cancel') { await dispatchCmd('ecom.orderCancel', { orderId: actEl.dataset.oid }, 'Sipariş iptal edildi, stok rezervi çözüldü.'); render(); return true; }
+  if (act === 'loan-pay') { await dispatchCmd('loan.payInstallment', { id: actEl.dataset.lid, payFrom: 'KASA' }, 'Kredi taksiti ödendi.'); render(); return true; }
+  if (act === 'user-del') { await dispatchCmd('user.delete', { id: actEl.dataset.uid }, 'Personel kaydı kaldırıldı.'); render(); return true; }
+  if (act === 'alarm-done') { await dispatchCmd('alarm.done', { id: actEl.dataset.aid }, 'Alarm tamamlandı.'); render(); return true; }
+  if (act === 'task-toggle') { await dispatchCmd('task.toggle', { id: actEl.dataset.tid }, 'Görev durumu güncellendi.'); render(); return true; }
+  if (act === 'export-stok-csv') {
+    const csv = ['Kod;Urun;Giris;Cikis;Kalan;SatisFiyati', ...(ui.state.products || []).map(p => [p.sku, p.name, qfmt(productEntryTotalQty(ui.state, p.id)), qfmt(productExitTotalQty(ui.state, p.id)), qfmt(productTotalQty(ui.state, p.id)), fmtPlain(p.unitPriceMinor)].join(';'))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'stok-envanter.csv'; a.click();
+    return true;
+  }
+  if (act === 'print-escpos-inv') {
+    const inv = (ui.state.invoices || []).find(i => i.id === actEl.dataset.iid);
+    if (!inv) return true;
+    const bytes = buildEscPos80mmBytes({ docNo: inv.invoiceNo, partyName: inv.partyName, sku: inv.sku || 'GENEL', productName: inv.productName || 'Fatura Kalemleri', totalQtyMills: inv.qtyMills || '1000', unitPriceMinor: inv.unitPriceMinor || inv.grandMinor, lines: [{ size: inv.size || 'Adet', qtyMills: inv.qtyMills || '1000' }] });
+    await sendEscPosToPrinter(bytes, `fis-${inv.invoiceNo}.prn`);
+    return true;
+  }
+  if (act === 'print-barcode-label') {
+    const p = actEl.dataset.pid ? (ui.state.products || []).find(x => x.id === actEl.dataset.pid) : (ui.state.products || [])[0];
+    if (p) printGraphicBarcode(p, 1);
+    return true;
+  }
+  if (act === 'print-mutabakat') {
+    const p = (ui.state.parties || []).find(x => x.id === actEl.dataset.pid);
+    if (!p) return true;
+    const b = partyOpenBalance(ui.state, p.id);
+    const net = BigInt(b.receivableMinor || '0') - BigInt(b.payableMinor || '0');
+    el('printSheet').innerHTML = `<h2>CARİ MUTABAKAT MEKTUBU</h2><p>Tarih: ${trDate(todayIso())}</p><p>Sayın <b>${escapeHtml(p.name)}</b> (${escapeHtml(p.code || '')}),</p><p>Kayıtlarımızda şirketimiz nezdindeki net cari bakiyeniz <b>${fmt(net.toString())}</b> (${net >= 0n ? 'Borcunuz / Alacağımız' : 'Alacağınız / Borcumuz'}) olarak görünmektedir.</p><br><p>Mutabık olduğunuzu bildirmenizi rica ederiz.</p>`;
+    window.print();
+    return true;
+  }
+  if (act === 'fatura-reset-draft') { ui.faturaDraft = makeFreshFaturaDraft('SATIS_FATURA'); ui.fatProofBanner = null; render(); return true; }
+  if (act === 'fatura-f3') { openQuickFindModal(''); return true; }
+  if (act === 'fatura-f5') {
+    if (!canUserSeeCost()) return true;
+    const rows = (ui.state.products || []).map(p => `<tr><td><b>${escapeHtml(p.sku)}</b></td><td>${escapeHtml(p.name)}</td><td class="num">${fmt(p.card?.costPriceMinor || '0')}</td><td class="num"><b>${fmt(p.unitPriceMinor)}</b></td></tr>`).join('');
+    openModal('🔒 [F5] Son Alış / Maliyet & Satış Karşılaştırması', `<div class="table-wrap"><table class="data-tbl"><thead><tr><th>Kod</th><th>Ürün</th><th class="num">Alış/Maliyet</th><th class="num">Satış</th></tr></thead><tbody>${rows}</tbody></table></div>`);
+    return true;
+  }
+  if (act === 'fatura-f7') { pushNav(); ui.tab = 'rapor_stok'; render(); return true; }
+  if (act === 'export-fatura-csv') {
+    const csv = ['Durum;BelgeNo;Tarih;Tur;Cari;Miktar;GenelToplam', ...(ui.state.invoices || []).map(i => [i.passive ? 'PASIF' : 'AKTIF', i.invoiceNo, trDate(i.createdAt || i.at), i.docKind, i.partyName, qfmt(i.qtyMills), fmtPlain(i.grandMinor)].join(';'))].join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'faturalar-listesi.csv'; a.click();
+    return true;
+  }
+  if (act === 'toggle-inv-approve') {
+    const inv = (ui.state.invoices || []).find(i => i.id === actEl.dataset.iid);
+    if (!inv) return true;
+    await dispatchCmd('invoice.updateApproval', { id: inv.id, isApproved: !inv.isApproved }, 'Fatura onay durumu güncellendi.');
+    render();
+    return true;
+  }
+  return false;
+}
+
+function primaryProdSize(prodId, station = '') {
+  const p = (ui.state?.products || []).find(x => x.id === prodId);
+  if (!p) return 'Adet';
+  const sizes = [...new Set([...(p.sizes || []), ...((ui.state?.stockMovements || []).filter(m => m.productId === prodId).map(m => m.size))])].filter(Boolean);
+  if (station) {
+    const hit = sizes.find(sz => BigInt(sizeStationQty(ui.state, prodId, station, sz)) > 0n);
+    if (hit) return hit;
+  }
+  return sizes[0] || 'Adet';
+}
+
+async function handleModularSubmits(kind, fd, form) {
+  if (kind === 'save-stock-book') {
+    const cf = String(fd.get('cloneFrom') || '').trim();
+    await dispatchCmd('stockBook.save', { id: newId('book'), name: String(fd.get('name') || ''), cloneCards: Boolean(cf), copyFromBookId: cf || 'main' }, 'Stok defteri oluşturuldu.');
+    render();
+    return true;
+  }
+  if (kind === 'save-cheque') {
+    await dispatchCmd('cheque.save', { id: newId('chk'), kind: fd.get('kind'), serialNo: fd.get('serialNo'), partyId: fd.get('partyId'), dueDate: fd.get('dueDate'), amount: fd.get('amount'), bankName: fd.get('bankName') }, 'Çek/Senet kaydedildi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-quote') {
+    await dispatchCmd('quote.save', { id: newId('qte'), partyId: fd.get('partyId'), productId: fd.get('productId'), qty: fd.get('qty'), unitPrice: fd.get('unitPrice'), note: fd.get('note') }, 'Teklif kaydedildi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-dispatch') {
+    const pid = String(fd.get('productId') || '');
+    const stn = String(fd.get('fromStation') || 'depo');
+    await dispatchCmd('dispatch.post', { id: newId('dsp'), partyId: fd.get('partyId'), productId: pid, fromStation: stn, unitPrice: fd.get('unitPrice'), lines: [{ size: primaryProdSize(pid, stn), qty: fd.get('qty') }] }, 'İrsaliye kesildi.');
+    render(); return true;
+  }
+  if (kind === 'route-station') {
+    const pid = String(fd.get('productId') || '');
+    const fst = String(fd.get('fromStation') || 'giris');
+    await dispatchCmd('route.post', { id: newId('rt'), productId: pid, fromStation: fst, toStation: fd.get('toStation'), lines: [{ size: primaryProdSize(pid, fst), qty: fd.get('qty') }] }, 'İstasyon sevki işlendi.');
+    render(); return true;
+  }
+  if (kind === 'save-work-order') {
+    const pid = String(fd.get('productId') || '');
+    await dispatchCmd('mrp.workOrderCreate', { id: newId('wo'), productId: pid, partyId: fd.get('partyId'), toStation: fd.get('toStation'), size: primaryProdSize(pid), qty: fd.get('qty'), unitFee: fd.get('unitFee') || '0' }, 'Fason iş emri açıldı.');
+    render(); return true;
+  }
+  if (kind === 'save-bom') {
+    await dispatchCmd('bom.save', { id: newId('bom'), code: fd.get('code'), name: fd.get('name'), materials: [{ name: 'Ana Kumaş', unit: 'Kg', netQty: fd.get('matQty'), wastePct: '0', unitPrice: fd.get('matPrice') || '0' }], operations: [{ name: 'Toplam Fason', place: 'DIS_FASON', fee: fd.get('opFee') || '0' }] }, 'Üretim reçetesi kaydedildi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-po') {
+    await dispatchCmd('po.create', { id: newId('po'), partyId: fd.get('partyId'), materialName: fd.get('materialName'), qty: fd.get('qty'), unit: fd.get('unit'), unitPrice: fd.get('unitPrice') || '0' }, 'Tedarik siparişi açıldı.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-ecom-order') {
+    const pid = String(fd.get('productId') || '');
+    await dispatchCmd('ecom.orderCreate', { id: newId('eco'), channelId: fd.get('channelId'), productId: pid, customerName: fd.get('customerName'), lines: [{ size: primaryProdSize(pid, 'depo'), qty: fd.get('qty') }] }, 'E-Ticaret siparişi ve stok rezervi açıldı.');
+    render(); return true;
+  }
+  if (kind === 'save-loan') {
+    await dispatchCmd('loan.create', { id: newId('ln'), principal: fd.get('principal'), installmentCount: fd.get('installmentCount'), totalRepay: fd.get('totalRepay') || undefined, postToCash: true }, 'Banka kredisi eklendi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-user') {
+    await dispatchCmd('user.save', { id: newId('usr'), username: fd.get('username'), fullName: fd.get('fullName'), role: fd.get('role'), canSeeCost: fd.get('canSeeCost') === '1', canDelete: fd.get('canDelete') === '1' }, 'Personel kaydedildi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-ui-config') {
+    const all = ['defterler', 'cek', 'teklif', 'irsaliye', 'uretim', 'bom', 'po', 'eticaret', 'kredi'];
+    const checked = new Set(fd.getAll('showMod'));
+    await dispatchCmd('defs.saveUiConfig', { hiddenModules: all.filter(x => !checked.has(x)) }, 'Menü görünürlük ayarları kaydedildi.');
+    render(); return true;
+  }
+  if (kind === 'save-mandatory') {
+    await dispatchCmd('defs.saveMandatory', { partyPhone: fd.has('partyPhone'), partyTax: fd.has('partyTax'), stockCost: fd.has('stockCost') }, 'Zorunlu alan kuralları kaydedildi.');
+    render(); return true;
+  }
+  if (kind === 'add-general-def') {
+    await dispatchCmd('defs.addGeneral', { listKey: fd.get('listKey'), value: fd.get('value') }, 'Tanım listeye eklendi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'print-thermal') {
+    const p = (ui.state.products || []).find(x => x.id === fd.get('productId'));
+    if (!p) return true;
+    const qtyStr = String(fd.get('qty') || '1');
+    const qm = BigInt(parseQuantity(qtyStr));
+    const bytes = buildEscPos80mmBytes({ docNo: `FIS-${Date.now().toString().slice(-4)}`, partyName: String(fd.get('partyName') || 'Müşteri'), sku: p.sku, productName: p.name, totalQtyMills: qm.toString(), unitPriceMinor: p.unitPriceMinor, lines: [{ size: p.sizes?.[0] || 'Adet', qtyMills: qm.toString() }] });
+    await sendEscPosToPrinter(bytes);
+    return true;
+  }
+  if (kind === 'excel-price-import') {
+    await dispatchCmd('stock.excelPriceImport', { rawLines: String(fd.get('rawLines') || '') }, 'Excel fiyat listesi güncellendi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-alarm-task') {
+    const isTask = fd.get('kind') === 'task';
+    await dispatchCmd(isTask ? 'task.save' : 'alarm.save', { id: newId(isTask ? 'tsk' : 'alm'), title: fd.get('title'), dueAt: fd.get('dueAt') }, isTask ? 'Görev eklendi.' : 'Alarm eklendi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'save-crm-note') {
+    await dispatchCmd('crm.saveNote', { id: newId('crm'), partyId: fd.get('partyId'), subject: fd.get('subject'), detail: fd.get('detail') }, 'CRM notu eklendi.');
+    form.reset(); render(); return true;
+  }
+  if (kind === 'tdhp-manual-voucher') {
+    const amtM = parseMoney(String(fd.get('amount') || '0'));
+    await dispatchCmd('tdhp.manualVoucher', {
+      description: String(fd.get('description') || 'Manuel Mahsup'),
+      lines: [
+        { accountCode: String(fd.get('debitAcc') || '100'), debitMinor: amtM, creditMinor: '0' },
+        { accountCode: String(fd.get('creditAcc') || '120'), debitMinor: '0', creditMinor: amtM }
+      ]
+    }, 'Manuel TDHP mahsup fişi kesildi.');
+    form.reset(); render(); return true;
+  }
+  return false;
+}
 </script>
 </body>
 </html>

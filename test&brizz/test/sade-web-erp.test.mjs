@@ -19,9 +19,16 @@ test('SW-01: Karmaşık eski menü yığını yok (<550 KB), 5 sade ana ekran ve
   assert.equal(html.includes('eyaz-col-resizer'), false);
   assert.equal(html.includes('erp-flow-back-btn'), false);
 
-  // Tam 5 ana ekran: Fatura, Cariler, Stoklar, Kasa & Mizan, Diğer
-  for (const tab of ['fatura', 'cari', 'stok', 'kasa', 'diger']) {
+  // Tam 4 ana hızlı sekme + klasik menü çubuğu (Kartlar / İşlemler / Raporlar / Ayarlar / Hizmetler / Çıkış) + mobil ☰ Menü
+  for (const tab of ['fatura', 'cari', 'stok', 'kasa', 'mobil_menu']) {
     assert.ok(html.includes(`data-tab="${tab}"`), `Ana sekme "${tab}" tanımlı olmalı`);
+  }
+  assert.ok(html.includes('id="classicMenuBar"'), 'Klasik E-Yaz üst menü çubuğu (#classicMenuBar) mevcut olmalı');
+  for (const menu of ['kartlar', 'islemler', 'raporlar', 'ayarlar', 'hizmetler']) {
+    assert.ok(html.includes(`data-menu="${menu}"`), `Üst menü grubu "${menu}" tanımlı olmalı`);
+  }
+  for (const fn of ['renderDefterlerView', 'renderCekView', 'renderTeklifView', 'renderIrsaliyeView', 'renderUretimView', 'renderBomView', 'renderPoView', 'renderEticaretView', 'renderKrediView', 'renderPersonelView', 'renderAyarlarView', 'renderYaziciView', 'openQuickFindModal']) {
+    assert.ok(html.includes(fn), `Modüler sade ekran "${fn}" mevcut olmalı`);
   }
   assert.ok(html.includes('id="topNavBackBtn"'), 'Tek sarı Geri Dön tuşu mevcut olmalı');
   assert.ok(html.includes('id="authGate"'), 'Çok kullanıcılı giriş kapısı korunmalı');
