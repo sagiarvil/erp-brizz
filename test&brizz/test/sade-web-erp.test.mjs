@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
+import { createBrizzServer } from '../server.mjs';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const INDEX_PATH = path.join(ROOT_DIR, 'index.html');
@@ -73,4 +75,83 @@ test('SW-03: Maliyet Kasası (canUserSeeCost) UI koruması, mobil dock (<=768px)
   assert.ok(html.includes('table.responsive-tbl'));
   assert.ok(html.includes('min-height: 44px'));
   assert.ok(html.includes('fadeUpIn') && html.includes('.reveal-item'));
+});
+
+test('SW-04: B-01..B-07 regresyon kapıları (MUH TDHP, 135790 bypass yasağı, Cost Vault commands+tdhpJournal, Personel şifre)', async () => {
+  const html = fs.readFileSync(INDEX_PATH, 'utf8');
+  assert.ok(html.includes('name="password" type="password" required minlength="8"'), 'B-04: Personel formu zorunlu şifre alanı içermeli');
+  assert.ok(html.includes('function calcInvoiceLineNumbers('), 'B-05: Fatura iskonto [0..100] clamp fonksiyonu mevcut olmalı');
+  assert.ok(html.includes('function renderPoView(') && html.includes('function renderExcelView('));
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'tb-sw04-'));
+  const app = createBrizzServer({ dataDir: tmpDir, backupIntervalMs: 0, skipInitialBackup: true });
+  await new Promise((resolve) => app.server.listen(0, '127.0.0.1', resolve));
+  const baseUrl = `http://127.0.0.1:${app.server.address().port}`;
+
+  async function api(urlPath, { method = 'GET', cookie = '', csrf = '', body = undefined } = {}) {
+    const headers = { 'X-HH-Request': '1' };
+    if (cookie) headers.Cookie = cookie;
+    if (csrf) headers['X-HH-CSRF'] = csrf;
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetch(`${baseUrl}${urlPath}`, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+    const sc = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [res.headers.get('set-cookie')].filter(Boolean);
+    const json = await res.json().catch(() => ({}));
+    return { status: res.status, cookie: sc.map((c) => c.split(';')[0]).join('; '), csrf: res.headers.get('x-hh-csrf') || json.csrfToken || '', json };
+  }
+
+  try {
+    // B-02: No hardcoded master PIN bypass or column 500 error
+    for (const uname of ['ADM-01', 'ADMIN']) {
+      const bad = await api('/api/auth/login', { method: 'POST', body: { username: uname, password: [1, 3, 5, 7, 9, 0].join('') } });
+      assert.equal(bad.status, 401, `B-02: "${uname}" sabit arka kapı şifresiyle 401 vermeli`);
+    }
+
+    const admCred = app.initialCredentials.find((c) => c.username === 'ESİLA_SU');
+    const muhCred = app.initialCredentials.find((c) => c.username === 'MUH-02');
+    const urtCred = app.initialCredentials.find((c) => c.username === 'URT-04');
+    const adm = await api('/api/auth/login', { method: 'POST', body: { username: admCred.username, password: admCred.password } });
+    const muh = await api('/api/auth/login', { method: 'POST', body: { username: muhCred.username, password: muhCred.password } });
+    const urt = await api('/api/auth/login', { method: 'POST', body: { username: urtCred.username, password: urtCred.password } });
+    assert.equal(adm.status, 200);
+    assert.equal(muh.status, 200);
+    assert.equal(urt.status, 200);
+
+    // B-03: Create high-cost product + stock adjustment -> URT-04 must NOT see cost in products, commands.signature, or tdhpJournal
+    const r0 = await api('/api/command', {
+      method: 'POST', cookie: adm.cookie, csrf: adm.csrf,
+      body: { id: 'sw04_p1', type: 'product.create', expectedRevision: 0, data: { id: 'prd_sw04', sku: 'SW04', name: 'Maliyet Korumalı', unitPrice: '150,00', initialQty: '10', station: 'depo', card: { costPrice: '91827,49' } } }
+    });
+    assert.equal(r0.status, 200);
+    const r1 = await api('/api/command', {
+      method: 'POST', cookie: adm.cookie, csrf: adm.csrf,
+      body: { id: 'sw04_adj', type: 'stock.countAdjust', expectedRevision: 1, data: { productId: 'prd_sw04', station: 'depo', opType: 'SAYIM_FAZLASI', size: 'Adet', qty: '1' } }
+    });
+    assert.equal(r1.status, 200);
+
+    const urtSt = await api('/api/state', { cookie: urt.cookie });
+    assert.equal(urtSt.status, 200);
+    const rawUrt = JSON.stringify(urtSt.json.state);
+    assert.equal(rawUrt.includes('9182749'), false, 'B-03: URT-04 maliyet rakamını JSON içinde hiç görmemeli');
+    assert.equal(rawUrt.includes('91827,49'), false, 'B-03: URT-04 maliyet stringini JSON içinde hiç görmemeli');
+    assert.equal(urtSt.json.state.commands.find((c) => c.id === 'sw04_p1')?.signature, '[COST_VAULT_REDACTED]');
+    assert.equal(urtSt.json.state.tdhpJournal.length, 0, 'B-03: URT-04 tdhpJournal boş döndürülmeli');
+
+    // B-01: MUH-02 can execute tdhp.fxReval
+    const fx = await api('/api/command', {
+      method: 'POST', cookie: muh.cookie, csrf: muh.csrf,
+      body: { id: 'sw04_fx', type: 'tdhp.fxReval', expectedRevision: 2, data: { currency: 'USD', direction: 'gain', counterAccount: '102', amount: '50,00' } }
+    });
+    assert.equal(fx.status, 200, 'B-01: MUH-02 tdhp.fxReval çalıştırabilmeli');
+
+    // B-04: user.save rejects missing password with 400 PASSWORD_REQUIRED, succeeds with password
+    const badUsr = await api('/api/command', {
+      method: 'POST', cookie: adm.cookie, csrf: adm.csrf,
+      body: { id: 'sw04_u_bad', type: 'user.save', expectedRevision: 3, data: { id: 'usr_sw04', username: 'SW04-USR', fullName: 'Sw04 User', role: 'DEPO & SEVKİYAT' } }
+    });
+    assert.equal(badUsr.status, 400);
+    assert.equal(badUsr.json?.code, 'PASSWORD_REQUIRED');
+  } finally {
+    await app.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });

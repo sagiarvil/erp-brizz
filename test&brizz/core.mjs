@@ -5389,8 +5389,42 @@ function extractCostVault(state) {
       };
     }
   }
-  return { schemaVersion: 1, products, boms };
+  const purchaseOrders = {};
+  for (const po of (state?.purchaseOrders || [])) {
+    if (po && po.id) {
+      purchaseOrders[po.id] = {
+        unitPriceMinor: String(po.unitPriceMinor || '0'),
+        totalMinor: String(po.totalMinor || '0'),
+        billedMinor: String(po.billedMinor || '0')
+      };
+    }
+  }
+  const workOrders = {};
+  for (const wo of (state?.workOrders || [])) {
+    if (wo && wo.id) {
+      workOrders[wo.id] = {
+        unitFeeMinor: String(wo.unitFeeMinor || '0'),
+        earnedFeeMinor: String(wo.earnedFeeMinor || '0'),
+        accruedFeeMinor: String(wo.accruedFeeMinor || '0')
+      };
+    }
+  }
+  const commands = {};
+  for (const c of (state?.commands || [])) {
+    if (c && c.id && c.signature && c.signature !== '[COST_VAULT_REDACTED]') {
+      commands[c.id] = String(c.signature);
+    }
+  }
+  const tdhpJournal = Array.isArray(state?.tdhpJournal) ? structuredClone(state.tdhpJournal) : [];
+  const tdhpPayrolls = Array.isArray(state?.tdhpPayrolls) ? structuredClone(state.tdhpPayrolls) : [];
+  const tdhpFxRevals = Array.isArray(state?.tdhpFxRevals) ? structuredClone(state.tdhpFxRevals) : [];
+  return { schemaVersion: 1, products, boms, purchaseOrders, workOrders, commands, tdhpJournal, tdhpPayrolls, tdhpFxRevals };
 }
+
+const COST_VAULT_REDACT_CMD_PREFIXES = [
+  'product.', 'stock.entry', 'stock.countAdjust', 'stock.excelPriceImport', 'stock.quickBulkUpdate',
+  'bom.', 'po.', 'mrp.', 'fason.', 'invoice.', 'tdhp.'
+];
 
 function stripCostsFromState(state) {
   const cloned = structuredClone(state);
@@ -5430,6 +5464,30 @@ function stripCostsFromState(state) {
       }
     }
   }
+  if (Array.isArray(cloned.purchaseOrders)) {
+    for (const po of cloned.purchaseOrders) {
+      po.unitPriceMinor = '0';
+      po.totalMinor = '0';
+      po.billedMinor = '0';
+    }
+  }
+  if (Array.isArray(cloned.workOrders)) {
+    for (const wo of cloned.workOrders) {
+      wo.unitFeeMinor = '0';
+      wo.earnedFeeMinor = '0';
+      wo.accruedFeeMinor = '0';
+    }
+  }
+  if (Array.isArray(cloned.commands)) {
+    for (const c of cloned.commands) {
+      if (c && COST_VAULT_REDACT_CMD_PREFIXES.some(pf => String(c.type || '').startsWith(pf))) {
+        c.signature = '[COST_VAULT_REDACTED]';
+      }
+    }
+  }
+  if (Array.isArray(cloned.tdhpJournal)) cloned.tdhpJournal = [];
+  if (Array.isArray(cloned.tdhpPayrolls)) cloned.tdhpPayrolls = [];
+  if (Array.isArray(cloned.tdhpFxRevals)) cloned.tdhpFxRevals = [];
   return cloned;
 }
 
@@ -5480,6 +5538,33 @@ function mergeCostVaultIntoState(state, vault) {
       }
     }
   }
+  const poMap = vault.purchaseOrders || {};
+  for (const po of (cloned.purchaseOrders || [])) {
+    const pv = poMap[po.id];
+    if (pv) {
+      po.unitPriceMinor = String(pv.unitPriceMinor ?? po.unitPriceMinor ?? '0');
+      po.totalMinor = String(pv.totalMinor ?? po.totalMinor ?? '0');
+      po.billedMinor = String(pv.billedMinor ?? po.billedMinor ?? '0');
+    }
+  }
+  const woMap = vault.workOrders || {};
+  for (const wo of (cloned.workOrders || [])) {
+    const wv = woMap[wo.id];
+    if (wv) {
+      wo.unitFeeMinor = String(wv.unitFeeMinor ?? wo.unitFeeMinor ?? '0');
+      wo.earnedFeeMinor = String(wv.earnedFeeMinor ?? wo.earnedFeeMinor ?? '0');
+      wo.accruedFeeMinor = String(wv.accruedFeeMinor ?? wo.accruedFeeMinor ?? '0');
+    }
+  }
+  const cmdMap = vault.commands || {};
+  for (const c of (cloned.commands || [])) {
+    if (c && cmdMap[c.id]) {
+      c.signature = String(cmdMap[c.id]);
+    }
+  }
+  if (Array.isArray(vault.tdhpJournal)) cloned.tdhpJournal = structuredClone(vault.tdhpJournal);
+  if (Array.isArray(vault.tdhpPayrolls)) cloned.tdhpPayrolls = structuredClone(vault.tdhpPayrolls);
+  if (Array.isArray(vault.tdhpFxRevals)) cloned.tdhpFxRevals = structuredClone(vault.tdhpFxRevals);
   return cloned;
 }
 

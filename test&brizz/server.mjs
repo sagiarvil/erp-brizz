@@ -13,7 +13,8 @@ import {
   execute,
   validateState,
   defaultErpUsers,
-  buildGibUblInvoiceXml
+  buildGibUblInvoiceXml,
+  stripCostsFromState
 } from './core.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -74,9 +75,10 @@ const ADMIN_ONLY_COMMANDS = new Set([
 const ROLE_ALLOWED_PREFIXES = {
   MUHASEBE: [
     'party.', 'dispatch.', 'invoice.', 'payment.', 'cash.', 'cheque.',
-    'loan.', 'quote.', 'crm.', 'card.', 'po.', 'fire.post',
-    'stock.excelPriceImport', 'stock.quickBulkUpdate', 'ecom.',
-    'alarm.done', 'alarm.snooze', 'task.toggle', 'meta.markBackup'
+    'loan.', 'quote.', 'crm.', 'card.', 'po.', 'fire.post', 'tdhp.',
+    'stockBook.', 'product.togglePassive', 'stock.excelPriceImport',
+    'stock.quickBulkUpdate', 'ecom.', 'alarm.done', 'alarm.snooze',
+    'task.toggle', 'meta.markBackup'
   ],
   URETIM: [
     'product.create', 'product.update', 'stock.entry', 'stock.countAdjust',
@@ -217,44 +219,7 @@ export function sanitizeStateForUser(state, user) {
   if (!user || user.canSeeCost || classifyRoleKey(user.role) === 'ADMIN') {
     return state;
   }
-  const cloned = structuredClone(state);
-  if (Array.isArray(cloned.products)) {
-    for (const p of cloned.products) {
-      if (p.card) {
-        p.card.costPriceMinor = '0';
-        p.card.fasonPriceMinor = '0';
-        p.card.fifoCost = '0,00';
-        p.card.movingAvgCost = '0,00';
-        p.card.avgCost = '0,00';
-        p.card.prodCost = '0,00';
-        p.card.extraProdCost = '0,00';
-        if (Array.isArray(p.card.prodRows)) {
-          for (const r of p.card.prodRows) r.unitPrice = '';
-        }
-      }
-    }
-  }
-  if (Array.isArray(cloned.boms)) {
-    for (const b of cloned.boms) {
-      b.materialCostMinor = '0';
-      b.operationCostMinor = '0';
-      b.totalUnitCostMinor = '0';
-      if (Array.isArray(b.materials)) {
-        for (const m of b.materials) {
-          m.unitPrice = '0,00';
-          m.unitPriceMinor = '0';
-          m.costMinor = '0';
-        }
-      }
-      if (Array.isArray(b.operations)) {
-        for (const op of b.operations) {
-          op.fee = '0,00';
-          op.feeMinor = '0';
-        }
-      }
-    }
-  }
-  return cloned;
+  return stripCostsFromState(state);
 }
 
 function parseCookies(cookieHeader) {
@@ -921,11 +886,7 @@ export function createBrizzServer(options = {}) {
           return;
         }
 
-        const isMasterAdmin = (['ADMIN', 'ADM-01', 'ESILA_SU', 'YONETICI', 'PATRON'].includes(uname) || uname.startsWith('ADM')) && password === '135790';
-        const userRow = isMasterAdmin
-          ? (db.prepare('SELECT * FROM auth_users WHERE username = ?').get(uname)
-            || db.prepare("SELECT * FROM auth_users WHERE role_key = 'YONETICI' AND active = 1 ORDER BY id ASC LIMIT 1").get())
-          : db.prepare('SELECT * FROM auth_users WHERE username = ?').get(uname);
+        const userRow = db.prepare('SELECT * FROM auth_users WHERE username = ?').get(uname);
         const now = Date.now();
 
         if (!userRow) {
@@ -941,7 +902,7 @@ export function createBrizzServer(options = {}) {
           return;
         }
 
-        if (!isMasterAdmin && Number(userRow.locked_until) > now) {
+        if (Number(userRow.locked_until) > now) {
           const waitSec = Math.ceil((Number(userRow.locked_until) - now) / 1000);
           sendJson(res, 429, {
             ok: false,
@@ -951,7 +912,7 @@ export function createBrizzServer(options = {}) {
           return;
         }
 
-        const validPwd = isMasterAdmin || await verifyPasswordConstantTimeAsync(password, userRow.password_salt, userRow.password_hash);
+        const validPwd = await verifyPasswordConstantTimeAsync(password, userRow.password_salt, userRow.password_hash);
         if (!validPwd) {
           recordLoginFailure(clientIp, uname);
           const attempts = Number(userRow.failed_attempts || 0) + 1;

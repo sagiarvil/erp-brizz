@@ -6164,8 +6164,42 @@ function extractCostVault(state) {
       };
     }
   }
-  return { schemaVersion: 1, products, boms };
+  const purchaseOrders = {};
+  for (const po of (state?.purchaseOrders || [])) {
+    if (po && po.id) {
+      purchaseOrders[po.id] = {
+        unitPriceMinor: String(po.unitPriceMinor || '0'),
+        totalMinor: String(po.totalMinor || '0'),
+        billedMinor: String(po.billedMinor || '0')
+      };
+    }
+  }
+  const workOrders = {};
+  for (const wo of (state?.workOrders || [])) {
+    if (wo && wo.id) {
+      workOrders[wo.id] = {
+        unitFeeMinor: String(wo.unitFeeMinor || '0'),
+        earnedFeeMinor: String(wo.earnedFeeMinor || '0'),
+        accruedFeeMinor: String(wo.accruedFeeMinor || '0')
+      };
+    }
+  }
+  const commands = {};
+  for (const c of (state?.commands || [])) {
+    if (c && c.id && c.signature && c.signature !== '[COST_VAULT_REDACTED]') {
+      commands[c.id] = String(c.signature);
+    }
+  }
+  const tdhpJournal = Array.isArray(state?.tdhpJournal) ? structuredClone(state.tdhpJournal) : [];
+  const tdhpPayrolls = Array.isArray(state?.tdhpPayrolls) ? structuredClone(state.tdhpPayrolls) : [];
+  const tdhpFxRevals = Array.isArray(state?.tdhpFxRevals) ? structuredClone(state.tdhpFxRevals) : [];
+  return { schemaVersion: 1, products, boms, purchaseOrders, workOrders, commands, tdhpJournal, tdhpPayrolls, tdhpFxRevals };
 }
+
+const COST_VAULT_REDACT_CMD_PREFIXES = [
+  'product.', 'stock.entry', 'stock.countAdjust', 'stock.excelPriceImport', 'stock.quickBulkUpdate',
+  'bom.', 'po.', 'mrp.', 'fason.', 'invoice.', 'tdhp.'
+];
 
 function stripCostsFromState(state) {
   const cloned = structuredClone(state);
@@ -6205,6 +6239,30 @@ function stripCostsFromState(state) {
       }
     }
   }
+  if (Array.isArray(cloned.purchaseOrders)) {
+    for (const po of cloned.purchaseOrders) {
+      po.unitPriceMinor = '0';
+      po.totalMinor = '0';
+      po.billedMinor = '0';
+    }
+  }
+  if (Array.isArray(cloned.workOrders)) {
+    for (const wo of cloned.workOrders) {
+      wo.unitFeeMinor = '0';
+      wo.earnedFeeMinor = '0';
+      wo.accruedFeeMinor = '0';
+    }
+  }
+  if (Array.isArray(cloned.commands)) {
+    for (const c of cloned.commands) {
+      if (c && COST_VAULT_REDACT_CMD_PREFIXES.some(pf => String(c.type || '').startsWith(pf))) {
+        c.signature = '[COST_VAULT_REDACTED]';
+      }
+    }
+  }
+  if (Array.isArray(cloned.tdhpJournal)) cloned.tdhpJournal = [];
+  if (Array.isArray(cloned.tdhpPayrolls)) cloned.tdhpPayrolls = [];
+  if (Array.isArray(cloned.tdhpFxRevals)) cloned.tdhpFxRevals = [];
   return cloned;
 }
 
@@ -6255,6 +6313,33 @@ function mergeCostVaultIntoState(state, vault) {
       }
     }
   }
+  const poMap = vault.purchaseOrders || {};
+  for (const po of (cloned.purchaseOrders || [])) {
+    const pv = poMap[po.id];
+    if (pv) {
+      po.unitPriceMinor = String(pv.unitPriceMinor ?? po.unitPriceMinor ?? '0');
+      po.totalMinor = String(pv.totalMinor ?? po.totalMinor ?? '0');
+      po.billedMinor = String(pv.billedMinor ?? po.billedMinor ?? '0');
+    }
+  }
+  const woMap = vault.workOrders || {};
+  for (const wo of (cloned.workOrders || [])) {
+    const wv = woMap[wo.id];
+    if (wv) {
+      wo.unitFeeMinor = String(wv.unitFeeMinor ?? wo.unitFeeMinor ?? '0');
+      wo.earnedFeeMinor = String(wv.earnedFeeMinor ?? wo.earnedFeeMinor ?? '0');
+      wo.accruedFeeMinor = String(wv.accruedFeeMinor ?? wo.accruedFeeMinor ?? '0');
+    }
+  }
+  const cmdMap = vault.commands || {};
+  for (const c of (cloned.commands || [])) {
+    if (c && cmdMap[c.id]) {
+      c.signature = String(cmdMap[c.id]);
+    }
+  }
+  if (Array.isArray(vault.tdhpJournal)) cloned.tdhpJournal = structuredClone(vault.tdhpJournal);
+  if (Array.isArray(vault.tdhpPayrolls)) cloned.tdhpPayrolls = structuredClone(vault.tdhpPayrolls);
+  if (Array.isArray(vault.tdhpFxRevals)) cloned.tdhpFxRevals = structuredClone(vault.tdhpFxRevals);
   return cloned;
 }
 
@@ -8387,16 +8472,28 @@ function updateTopChrome() {
 }
 
 async function dispatchCmd(type, data, successMsg = '') {
-  const res = await writeCommand({
-    id: newId('cmd'),
-    type,
-    data,
-    at: new Date().toISOString(),
-    expectedRevision: Number(ui.state?.revision || 0)
-  });
-  ui.state = res.state;
-  if (successMsg) showMsg(successMsg);
-  return res.state;
+  try {
+    const res = await writeCommand({
+      id: newId('cmd'),
+      type,
+      data,
+      at: new Date().toISOString(),
+      expectedRevision: Number(ui.state?.revision || 0)
+    });
+    ui.state = res.state;
+    if (successMsg) showMsg(successMsg);
+    return res.state;
+  } catch (err) {
+    const msg = String(err?.message || '');
+    if (err?.code === 'CONFLICT' || err?.statusCode === 409 || msg.includes('Sürüm') || msg.includes('güncellendi')) {
+      try {
+        ui.state = await readDatabase();
+        render();
+      } catch {}
+      throw new Error('Başka bir cihaz işlem yaptığı için ekran güncel veriye (#Rev ' + (ui.state?.revision ?? '?') + ') senkronize edildi. Lütfen tekrar deneyin.');
+    }
+    throw err;
+  }
 }
 
 function findStockProduct(q, exactOnly = false) {
@@ -8422,19 +8519,24 @@ function findParty(q) {
     || null;
 }
 
+function calcInvoiceLineNumbers(ln) {
+  const q = Math.max(0, parseTrNumber(ln.qty, 0));
+  const pr = Math.max(0, parseTrNumber(ln.unitPrice, 0));
+  const disc = Math.max(0, Math.min(100, parseTrNumber(ln.discountPct, 0)));
+  const vr = Math.max(0, Math.min(100, parseTrNumber(ln.vatRate, 0)));
+  const net = (q * pr) * (1 - disc / 100);
+  const vat = net * (vr / 100);
+  return { q, pr, disc, vr, net, vat, tot: net + vat };
+}
+
 function getFaturaTotals(draft) {
   let subNet = 0, vat = 0, grand = 0, totalQty = 0;
   for (const ln of (draft?.lines || [])) {
     const has = Boolean(ln.productId || (ln.sku && ln.sku.trim()) || (ln.productName && ln.productName.trim()));
-    const q = parseTrNumber(ln.qty, 0);
-    const pr = parseTrNumber(ln.unitPrice, 0);
-    const disc = parseTrNumber(ln.discountPct, 0);
-    const vr = parseTrNumber(ln.vatRate, 0);
-    const net = (q * pr) * (1 - disc / 100);
-    const v = net * (vr / 100);
+    const { q, net, vat: v, tot } = calcInvoiceLineNumbers(ln);
     subNet += net;
     vat += v;
-    grand += net + v;
+    grand += tot;
     if (has && q > 0) totalQty += q;
   }
   return { subNet, vat, grand, totalQty };
@@ -8605,8 +8707,7 @@ function renderFaturaView() {
               ${(d.lines || []).map((ln, idx) => {
                 const matchedP = ln.productId ? (st.products || []).find(x => x.id === ln.productId) : findStockProduct(ln.sku, false);
                 const availQty = matchedP ? qfmt(productTotalQty(st, matchedP.id)) : '';
-                const lineNet = (parseTrNumber(ln.qty, 0) * parseTrNumber(ln.unitPrice, 0)) * (1 - parseTrNumber(ln.discountPct, 0) / 100);
-                const lineTot = lineNet * (1 + parseTrNumber(ln.vatRate, 0) / 100);
+                const lineTot = calcInvoiceLineNumbers(ln).tot;
                 return `<tr data-fline-row="${idx}">
                   <td data-label="Stok Kodu">
                     <input list="dlProducts" data-fline="sku" data-idx="${idx}" value="${escapeHtml(ln.sku)}" placeholder="1029..." autocomplete="off">
@@ -9317,8 +9418,7 @@ document.addEventListener('input', (e) => {
         }
       }
     }
-    const lineNet = (parseTrNumber(ln.qty, 0) * parseTrNumber(ln.unitPrice, 0)) * (1 - parseTrNumber(ln.discountPct, 0) / 100);
-    const lineTot = lineNet * (1 + parseTrNumber(ln.vatRate, 0) / 100);
+    const lineTot = calcInvoiceLineNumbers(ln).tot;
     const totCell = row?.querySelector('.fline-tot');
     if (totCell) totCell.textContent = `${formatNumTr(lineTot)} ₺`;
     updateLiveFaturaDom();
@@ -9450,6 +9550,8 @@ document.addEventListener('click', async (e) => {
       for (const ln of (d.lines || [])) {
         const p = ln.productId ? (ui.state.products || []).find(x => x.id === ln.productId) : findStockProduct(ln.sku || ln.productName, false);
         if (!p) continue;
+        const parsed = calcInvoiceLineNumbers(ln);
+        if (parsed.q <= 0) { showMsg(`${p.sku} için miktar 0'dan büyük olmalıdır.`, 'error'); return; }
         validLines.push({
           productId: p.id,
           sku: p.sku,
@@ -9457,8 +9559,8 @@ document.addEventListener('click', async (e) => {
           size: ln.size || p.sizes?.[0] || 'Adet',
           qty: ln.qty || '1',
           unitPrice: ln.unitPrice || fmtPlain(p.unitPriceMinor),
-          discountPct: ln.discountPct || '0',
-          vatRate: ln.vatRate || '10'
+          discountPct: String(parsed.disc),
+          vatRate: String(parsed.vr)
         });
       }
       if (!validLines.length) { showMsg('En az 1 geçerli stok satırı girin.', 'error'); return; }
@@ -9894,14 +9996,20 @@ function startRealtimeSync() {
       onOpen: () => { ui.sseConnected = true; updateTopChrome(); },
       onError: () => { ui.sseConnected = false; updateTopChrome(); },
       onPresence: (p) => { ui.presence = p; updateTopChrome(); },
-      onStateUpdated: async () => { try { ui.state = await readDatabase(); render(); } catch {} }
+      onStateUpdated: async () => {
+        try { ui.state = await readDatabase(); render(); }
+        catch (err) { ui.sseConnected = false; updateTopChrome(); showMsg('Canlı senkron yenilenemedi: ' + (err?.message || 'bağlantı hatası'), 'error'); }
+      }
     });
   } else if (isCloudActive()) {
     connectCloudRealtime({
       onOpen: () => { ui.sseConnected = true; updateTopChrome(); },
       onError: () => { ui.sseConnected = false; updateTopChrome(); },
       onPresence: (p) => { ui.presence = p; updateTopChrome(); },
-      onStateUpdated: async () => { try { ui.state = await readDatabase(); render(); } catch {} }
+      onStateUpdated: async () => {
+        try { ui.state = await readDatabase(); render(); }
+        catch (err) { ui.sseConnected = false; updateTopChrome(); showMsg('Bulut senkronu yenilenemedi: ' + (err?.message || 'bağlantı hatası'), 'error'); }
+      }
     });
   }
 }
@@ -9919,21 +10027,27 @@ async function seedStandaloneSampleWorkspaceIfEmpty(cur) {
     const r = await writeCommand({ id: `sd_${cleanType}_${cur.revision + 1}`, type: t, data: d, at: new Date().toISOString(), expectedRevision: cur.revision });
     if (r?.state) cur = r.state;
   };
-  await step('product.create', { id: 'prd_1029', sku: '1029', name: 'Alt Üç İplik 8-16 Yaş', unitPrice: '210,00', minStock: '25', initialQty: '453', station: 'depo', sizes: ['8-16 Yaş'], card: { costPrice: '125,00', vatRate: '10', unit: 'ADET' } });
-  await step('product.create', { id: 'prd_2057', sku: '2057', name: 'Polar Çocuk Eşofman Takımı', unitPrice: '340,00', minStock: '20', initialQty: '180', station: 'depo', sizes: ['4-5 Yaş'], card: { costPrice: '195,00', vatRate: '10', unit: 'TAKIM' } });
-  await step('party.create', { id: 'par_1', code: 'CRI-001', name: 'Yıldız Bebe Tekstil Ltd.', role: 'musteri', phone: '0212 555 14 20', city: 'İstanbul' });
-  await step('party.create', { id: 'par_2', code: 'CRI-002', name: 'Güneş Çocuk Giyim A.Ş.', role: 'musteri', phone: '0312 441 88 90', city: 'Ankara' });
-  await step('party.create', { id: 'par_3', code: 'TED-001', name: 'Ege Örme Kumaş San.', role: 'tedarikci', phone: '0224 271 55 00', city: 'Bursa' });
-  await step('invoice.post', {
-    id: 'inv_s1', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-2026-70558', partyId: 'par_1', productId: 'prd_1029',
-    station: 'depo', qty: '10', unitPrice: '210,00', vatRate: '10', isApproved: true, payMode: 'CASH', payAmount: '2310.00',
-    lines: [{ productId: 'prd_1029', sku: '1029', productName: 'Alt Üç İplik 8-16 Yaş', size: '8-16 Yaş', qty: '10', unitPrice: '210,00', discountPct: '0', vatRate: '10' }]
-  });
-  await step('invoice.post', {
-    id: 'inv_s2', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-2026-70559', partyId: 'par_2', productId: 'prd_2057',
-    station: 'depo', qty: '5', unitPrice: '340,00', vatRate: '10', isApproved: true, payMode: 'OPEN',
-    lines: [{ productId: 'prd_2057', sku: '2057', productName: 'Polar Çocuk Eşofman Takımı', size: '4-5 Yaş', qty: '5', unitPrice: '340,00', discountPct: '0', vatRate: '10' }]
-  });
+  try {
+    await step('product.create', { id: 'prd_1029', sku: '1029', name: 'Alt Üç İplik 8-16 Yaş', unitPrice: '210,00', minStock: '25', initialQty: '453', station: 'depo', sizes: ['8-16 Yaş'], card: { costPrice: '125,00', vatRate: '10', unit: 'ADET' } });
+    await step('product.create', { id: 'prd_2057', sku: '2057', name: 'Polar Çocuk Eşofman Takımı', unitPrice: '340,00', minStock: '20', initialQty: '180', station: 'depo', sizes: ['4-5 Yaş'], card: { costPrice: '195,00', vatRate: '10', unit: 'TAKIM' } });
+    await step('party.create', { id: 'par_1', code: 'CRI-001', name: 'Yıldız Bebe Tekstil Ltd.', role: 'musteri', phone: '0212 555 14 20', city: 'İstanbul' });
+    await step('party.create', { id: 'par_2', code: 'CRI-002', name: 'Güneş Çocuk Giyim A.Ş.', role: 'musteri', phone: '0312 441 88 90', city: 'Ankara' });
+    await step('party.create', { id: 'par_3', code: 'TED-001', name: 'Ege Örme Kumaş San.', role: 'tedarikci', phone: '0224 271 55 00', city: 'Bursa' });
+    await step('invoice.post', {
+      id: 'inv_s1', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-2026-70558', partyId: 'par_1', productId: 'prd_1029',
+      station: 'depo', qty: '10', unitPrice: '210,00', vatRate: '10', isApproved: true, payMode: 'CASH', payAmount: '2310.00',
+      lines: [{ productId: 'prd_1029', sku: '1029', productName: 'Alt Üç İplik 8-16 Yaş', size: '8-16 Yaş', qty: '10', unitPrice: '210,00', discountPct: '0', vatRate: '10' }]
+    });
+    await step('invoice.post', {
+      id: 'inv_s2', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-2026-70559', partyId: 'par_2', productId: 'prd_2057',
+      station: 'depo', qty: '5', unitPrice: '340,00', vatRate: '10', isApproved: true, payMode: 'OPEN',
+      lines: [{ productId: 'prd_2057', sku: '2057', productName: 'Polar Çocuk Eşofman Takımı', size: '4-5 Yaş', qty: '5', unitPrice: '340,00', discountPct: '0', vatRate: '10' }]
+    });
+  } catch (err) {
+    const latest = await readDatabase().catch(() => null);
+    if (latest && Number(latest.revision || 0) > 0) return latest;
+    throw err;
+  }
   return cur;
 }
 
@@ -10314,6 +10428,7 @@ function renderBomView() {
 function renderPoView() {
   const st = ui.state;
   const pos = [...(st.purchaseOrders || [])].reverse();
+  const showCost = canUserSeeCost();
   return `
     <div class="panel reveal-item">
       <h3 style="margin:0 0 10px;font-size:15px">📦 Yeni Tedarik / Kumaş Siparişi (PO)</h3>
@@ -10322,7 +10437,7 @@ function renderPoView() {
         <div class="field"><label>Malzeme / Kumaş Adı *</label><input name="materialName" required placeholder="3 İplik Şardonlu Kumaş"></div>
         <div class="field"><label>Miktar *</label><input name="qty" inputmode="decimal" required value="200"></div>
         <div class="field"><label>Birim</label><select name="unit"><option value="KG">KG</option><option value="METRE">METRE</option><option value="ADET">ADET</option></select></div>
-        <div class="field"><label>Birim Fiyat (TL)</label><input name="unitPrice" inputmode="decimal" value="270,00"></div>
+        ${showCost ? `<div class="field"><label>Birim Fiyat (TL)</label><input name="unitPrice" inputmode="decimal" value="270,00"></div>` : ''}
         <div><button type="submit" class="btn success" style="width:100%">💾 Sipariş Oluştur</button></div>
       </form>
     </div>
@@ -10330,16 +10445,17 @@ function renderPoView() {
       <h3 style="margin:0 0 10px;font-size:15px">📋 Tedarik Siparişleri (${pos.length})</h3>
       <div class="table-wrap">
         <table class="data-tbl responsive-tbl">
-          <thead><tr><th>Sipariş No</th><th>Tedarikçi</th><th>Malzeme</th><th class="num">Sipariş</th><th class="num">Teslim</th><th>Durum</th><th>İşlem</th></tr></thead>
+          <thead><tr><th>Sipariş No</th><th>Tedarikçi</th><th>Malzeme</th><th class="num">Sipariş</th><th class="num">Teslim</th>${showCost ? '<th class="num">Birim</th>' : ''}<th>Durum</th><th>İşlem</th></tr></thead>
           <tbody>${pos.length ? pos.map(p => `<tr>
             <td data-label="No"><strong>${escapeHtml(p.poNo)}</strong></td>
             <td data-label="Tedarikçi">${escapeHtml(p.partyName)}</td>
             <td data-label="Malzeme">${escapeHtml(p.materialName)}</td>
             <td data-label="Sipariş" class="num">${qfmt(p.qtyMills)} ${escapeHtml(p.unit)}</td>
             <td data-label="Teslim" class="num">${qfmt(p.receivedQtyMills || '0')}</td>
+            ${showCost ? `<td data-label="Birim" class="num">${fmt(p.unitPriceMinor || '0')}</td>` : ''}
             <td data-label="Durum"><span class="pill ${p.status === 'TAMAMLANDI' ? '' : 'warn'}">${escapeHtml(p.status || 'BEKLİYOR')}</span></td>
             <td data-label="İşlem">${p.status !== 'TAMAMLANDI' ? `<button type="button" class="btn sm success" data-action="po-receive-all" data-poid="${escapeHtml(p.id)}">✅ Teslim Al</button>` : '—'}</td>
-          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:18px;color:var(--muted)">Tedarik siparişi yok.</td></tr>'}</tbody>
+          </tr>`).join('') : '<tr><td colspan="8" style="text-align:center;padding:18px;color:var(--muted)">Tedarik siparişi yok.</td></tr>'}</tbody>
         </table>
       </div>
     </div>`;
@@ -10462,6 +10578,7 @@ function renderPersonelView() {
       <form data-form="save-user" class="form-grid" style="align-items:end">
         <div class="field"><label>Kullanıcı Kodu *</label><input name="username" required placeholder="URT-05"></div>
         <div class="field"><label>Ad Soyad *</label><input name="fullName" required placeholder="Ahmet Yılmaz"></div>
+        <div class="field"><label>Başlangıç Şifresi * (en az 8)</label><input name="password" type="password" required minlength="8" placeholder="Güçlü şifre..."></div>
         <div class="field"><label>Rol</label><select name="role"><option value="YÖNETİCİ">YÖNETİCİ</option><option value="MUHASEBE">MUHASEBE</option><option value="DEPO & SEVKİYAT">DEPO &amp; SEVKİYAT</option><option value="ÜRETİM / ATÖLYE">ÜRETİM / ATÖLYE</option></select></div>
         <div class="field"><label>Maliyet Görünürlüğü</label><select name="canSeeCost"><option value="0">Gizli (Cost Vault)</option><option value="1">Maliyetleri Görsün</option></select></div>
         <div class="field"><label>Silme Yetkisi</label><select name="canDelete"><option value="0">Silemez</option><option value="1">Silebilir</option></select></div>
@@ -10556,11 +10673,13 @@ function renderYaziciView() {
 }
 
 function renderExcelView() {
+  const showCost = canUserSeeCost();
   return `
     <div class="panel reveal-item">
       <h3 style="margin:0 0 10px;font-size:15px">📊 Excel / CSV Toplu Stok Fiyat Güncelleme</h3>
+      ${!showCost ? '<div class="alert"><span>🔒 Maliyet Kasası aktif: Yalnızca satış fiyatları güncellenebilir; maliyet sütunu devre dışıdır.</span></div>' : ''}
       <form data-form="excel-price-import" style="display:grid;gap:10px">
-        <textarea name="rawLines" rows="5" placeholder="Stok Kodu;Satış Fiyatı;Maliyet;Para Birimi&#10;1029;225,00;130,00;TRY&#10;2057;350,00;195,00;TRY"></textarea>
+        <textarea name="rawLines" rows="5" placeholder="${showCost ? 'Stok Kodu;Satış Fiyatı;Maliyet;Para Birimi&#10;1029;225,00;130,00;TRY' : 'Stok Kodu;Satış Fiyatı&#10;1029;225,00'}"></textarea>
         <div><button type="submit" class="btn success">📊 Toplu Fiyatları Uygula</button></div>
       </form>
     </div>`;
@@ -10672,7 +10791,11 @@ async function sendEscPosToPrinter(bytes, filename = 'fis-80mm.prn') {
       await port.close();
       showMsg('80mm Termal Yazıcıya (USB) basıldı.');
       return;
-    } catch {}
+    } catch (err) {
+      if (err?.name && err.name !== 'NotFoundError' && err.name !== 'AbortError') {
+        showMsg('USB yazıcı bağlantı hatası (' + err.message + '); yedek .prn dosyası indiriliyor.', 'error');
+      }
+    }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
@@ -10925,7 +11048,8 @@ async function handleModularSubmits(kind, fd, form) {
     form.reset(); render(); return true;
   }
   if (kind === 'save-user') {
-    await dispatchCmd('user.save', { id: newId('usr'), username: fd.get('username'), fullName: fd.get('fullName'), role: fd.get('role'), canSeeCost: fd.get('canSeeCost') === '1', canDelete: fd.get('canDelete') === '1' }, 'Personel kaydedildi.');
+    const pw = String(fd.get('password') || '');
+    await dispatchCmd('user.save', { id: newId('usr'), username: fd.get('username'), fullName: fd.get('fullName'), password: pw, initialPassword: pw, role: fd.get('role'), canSeeCost: fd.get('canSeeCost') === '1', canDelete: fd.get('canDelete') === '1' }, 'Personel kaydedildi ve şifreli oturum açabilir.');
     form.reset(); render(); return true;
   }
   if (kind === 'save-ui-config') {
