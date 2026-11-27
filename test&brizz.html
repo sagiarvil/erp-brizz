@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="BrizzKids ERP">
+  <meta name="apple-mobile-web-app-title" content="Test&amp;Brizz ERP">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -17,7 +17,7 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js">
-  <title>Test-Brizz Demo | Ferah Cari &amp; Kolay Fatura ERP (BrizzKids + HTML&amp;HTML)</title>
+  <title>Test&amp;Brizz ERP | Ferah Cari, Kolay Fatura &amp; TDHP Mizan (BrizzKids + HTML&amp;HTML V13.2)</title>
   <style>/* BrizzKids ERP — Kurumsal, Kullanıcı Dostu ve Ferah Açık Tuval Tasarım Sistemi (Sıfır Yapay Renk / Gerçek ERP Standardı) */
 :root {
   --bg: #f8fafc;
@@ -3121,6 +3121,43 @@ html[data-theme="noir"] .pill.warn { color: var(--warn); }
   }
   .tb-detail-stat small { display: block; font-size: 11px; color: #64748b; font-weight: 700; margin-bottom: 4px; }
   .tb-detail-stat strong { font-size: 16px; font-weight: 900; color: #0f172a; }
+  .tb-match-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+    border: 1.5px solid #93c5fd;
+    border-radius: 7px;
+    padding: 6px 12px;
+    margin: 4px 0 8px 0;
+    font-size: 12px;
+  }
+  .tb-cari-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+  .tb-cari-tab-btn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    border: 1.5px solid #cbd5e1;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .tb-cari-tab-btn.active {
+    background: #1e3a8a;
+    border-color: #1e3a8a;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(30, 58, 138, 0.2);
+  }
   .erp-search-wrap {
     flex: 1 !important;
     min-width: 0 !important;
@@ -5281,10 +5318,10 @@ html, body, .app, .layout, .main, .content, #content, .bk-window {
     <div class="backdrop" id="navBackdrop" aria-hidden="true"></div>
 
     <div class="main">
-      <div class="bk-sys-titlebar" id="bkSysTitlebar" aria-label="Test-Brizz Demo Sistem Başlığı">
+      <div class="bk-sys-titlebar" id="bkSysTitlebar" aria-label="Test&amp;Brizz ERP Sistem Başlığı">
         <div class="bk-sys-title-left">
-          <span class="bk-sys-badge" style="background:#facc15;color:#422006;font-weight:950">TEST-BRIZZ DEMO</span>
-          <span id="bkSysTitleText">Test-Brizz Ferah ERP (BrizzKids + HTML&amp;HTML V13.2) — Sürüm: <strong style="color:#fde047;font-weight:900">v10.14.22</strong> <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;margin-left:4px" title="Canlı &amp; Çevrimdışı Hazır"></span></span>
+          <span class="bk-sys-badge" style="background:#facc15;color:#422006;font-weight:950">TEST&amp;BRIZZ ERP</span>
+          <span id="bkSysTitleText">Test&amp;Brizz ERP (BrizzKids + HTML&amp;HTML V13.2) — Sürüm: <strong style="color:#fde047;font-weight:900">v10.14.22</strong> <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#10b981;margin-left:4px" title="Canlı &amp; Çevrimdışı Hazır"></span></span>
         </div>
         <div class="bk-sys-title-right">
           <span id="bkSyncBadge" class="sync-pill"><span class="sync-dot"></span><span>Canlı Bağlantı</span></span>
@@ -5298,7 +5335,7 @@ html, body, .app, .layout, .main, .content, #content, .bk-window {
       <header class="top">
         <div class="top-left">
           <button class="drawer-lead-btn" id="menuToggle" aria-label="Menüyü aç" title="Hızlı Menü" type="button">▶|</button>
-          <button type="button" class="top-brand-pill" data-page="kokpit" title="Test-Brizz Ana Ekran"><span class="bk-emblem">TB</span><span>Test<span class="bk-brand-accent">-Brizz</span></span></button>
+          <button type="button" class="top-brand-pill" data-page="kokpit" title="Test&amp;Brizz Ana Ekran"><span class="bk-emblem">TB</span><span>Test<span class="bk-brand-accent">&amp;Brizz</span></span></button>
           <button type="button" class="btn sm erp-top-back-btn" id="topNavBackBtn" data-action="nav-go-back" title="Bir Önceki Sayfaya Geri Dön" style="font-weight:900;font-size:12px;padding:4px 12px;margin-right:4px;background:linear-gradient(180deg,#fde047 0%,#facc15 100%);border:2px solid #ca8a04;color:#422006;border-radius:7px;box-shadow:0 2px 6px rgba(202,138,4,0.3);display:inline-flex;align-items:center;gap:4px;cursor:pointer"><span aria-hidden="true">⬅</span><span>Geri Dön</span></button>
           <div class="erp-menubar" id="erpMenubar" role="menubar" aria-label="Üst Menü"></div>
         </div>
@@ -12568,7 +12605,7 @@ async function readDatabase() {
         _storageMode = 'idb';
         return parsedLs;
       }
-      const fresh = newState('TEST-BRIZZ-2026', 'Test-Brizz Demo Tekstil & Üretim');
+      const fresh = newState('TEST-BRIZZ-2026', 'Test&Brizz ERP Tekstil & Üretim');
       const raw = JSON.stringify(fresh);
       const checksum = await computeDigest(raw);
       const env = { instanceId: fresh.instanceId, revision: fresh.revision, raw, checksum, updatedAt: new Date().toISOString() };
@@ -12591,7 +12628,7 @@ async function readDatabase() {
       if (lsEnv && lsEnv.raw && (await computeDigest(lsEnv.raw)) === lsEnv.checksum) {
         _previewEnvelope = lsEnv;
       } else if (!_previewEnvelope) {
-        const fresh = newState('TEST-BRIZZ-2026', 'Test-Brizz Demo Tekstil & Üretim');
+        const fresh = newState('TEST-BRIZZ-2026', 'Test&Brizz ERP Tekstil & Üretim');
         const raw = JSON.stringify(fresh);
         const checksum = await computeDigest(raw);
         _previewEnvelope = { instanceId: fresh.instanceId, revision: 0, raw, checksum };
@@ -12650,7 +12687,7 @@ async function resetCleanDatabase() {
   if (isOnlineAuthActive()) {
     throw new Error('Canlı veritabanı modunda çalışma alanı tarayıcıdan sıfırlanamaz.');
   }
-  const fresh = newState('TEST-BRIZZ-2026', 'Test-Brizz Demo Tekstil & Üretim');
+  const fresh = newState('TEST-BRIZZ-2026', 'Test&Brizz ERP Tekstil & Üretim');
   fresh.userResetClean = true;
   const raw = JSON.stringify(fresh);
   const checksum = await computeDigest(raw);
@@ -14590,7 +14627,7 @@ function renderBkChromeBars(st) {
       const sec = SECTIONS.find(s => s[0] === ui.page);
       if (sec) winSuffix = sec[1];
     }
-    titleEl.textContent = `Test-Brizz Demo · [${winSuffix}]`;
+    titleEl.textContent = `Test&Brizz ERP · [${winSuffix}]`;
   }
 
   const activeUser = ui.sessionUser?.username || st?.erpUsers?.[0]?.username || 'YÖNETİCİ';
@@ -18119,6 +18156,7 @@ function viewStok(st) {
                   <label for="entrySku">Model / Repete Kodu</label>
                   <input id="entrySku" data-entry-field="sku" value="${escapeHtml(ui.entry.sku || '')}" maxlength="40" placeholder="Model / Repete No (Örn: 2032 / 2057 - El ile giriniz)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true">
                 </div>
+                <div id="entryLiveMatchStrip">${renderEntryLiveMatchHtml(st, ui.entry.sku || '', bookMeta.id)}</div>
                 <div class="bk-ft-row" data-hideable-field="stok_parti_kodu">
                   <label for="entryBatchCode" style="color:#0369a1;font-weight:800">Parti Kodu</label>
                   <div style="display:flex;align-items:center;gap:6px;flex:1">
@@ -19382,7 +19420,7 @@ function renderBkCariWindow(st, winTitle = 'Cari Hesap Tanımları') {
         </div>
       </div>
 
-      <!-- e-yaz Masaüstü Tarzı Temiz Arama Paneli -->
+      <!-- Masaüstü Tarzı Temiz Arama Paneli -->
       <div class="bk-filter-clean" style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:6px 12px;margin-bottom:6px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1">
@@ -19499,7 +19537,7 @@ function renderBkCariWindow(st, winTitle = 'Cari Hesap Tanımları') {
         </div>
       </div>
 
-      <!-- Müşteri Talebi: e-yaz gibi sade, lüzumsuz sekmeleri temizlenmiş ve Cariye Fotoğraf Eklemeli Kart -->
+      <!-- Müşteri Talebi: HTML&HTML tarzında sade, lüzumsuz sekmeleri temizlenmiş ve Cariye Fotoğraf Eklemeli Kart -->
       <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:12px">
         <!-- Sol Taraf: Cari Tanım Bilgileri -->
         <div style="background:#fff;border:1.5px solid #cbd5e1;border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:10px">
@@ -20335,6 +20373,43 @@ function findPartyByCodeOrName(st, inputVal, allowPrefix = false) {
   return null;
 }
 
+function renderEntryLiveMatchHtml(st, rawSku, bookId = 'main') {
+  const q = String(rawSku || '').trim();
+  if (!q || !st?.products?.length) return '';
+  const norm = (s) => String(s || '').trim().toLocaleLowerCase('tr-TR');
+  const qLow = norm(q);
+  const qDigits = qLow.replace(/\D/g, '');
+  const pool = (st.products || []).filter(p => !bookId || resolveProductStockBookId(st, p) === bookId || bookId === 'main');
+  const matches = pool.filter(p => {
+    const skuLow = norm(p.sku);
+    const barLow = norm(p.barcode);
+    const spLow = norm(p.card?.specialCode1 || '');
+    const nmLow = norm(p.name);
+    if (skuLow === qLow || barLow === qLow || spLow === qLow) return true;
+    if (skuLow.includes(qLow) || spLow.includes(qLow) || nmLow.includes(qLow)) return true;
+    if (qDigits.length >= 2) {
+      const pDig = String(p.sku || '').replace(/\D/g, '');
+      if (pDig === qDigits || pDig.includes(qDigits)) return true;
+    }
+    return false;
+  }).slice(0, 4);
+  if (!matches.length) return '';
+  return `<div class="tb-match-strip" role="region" aria-label="Hızlı Stok Rakam ve Kod Eşleşmesi">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+      <strong style="color:#1e3a8a;font-size:11.5px;white-space:nowrap">⚡ Hızlı Stok Rakam / Kod Eşleşmesi:</strong>
+      ${matches.map(m => {
+        const remStr = qfmt(productTotalQty(st, m.id));
+        const prStr = fmt(m.unitPriceMinor || '0');
+        return `<button type="button" class="btn sm ghost" data-action="load-matched-stok" data-pid="${escapeHtml(m.id)}" style="background:#ffffff;border:1.5px solid #3b82f6;color:#1e3a8a;font-weight:800;padding:3px 9px;font-size:11.5px;border-radius:6px;display:inline-flex;align-items:center;gap:5px;cursor:pointer" title="Bu stok kartını aç">
+          <span><strong>${escapeHtml(m.sku)}</strong> · ${escapeHtml(m.name)}</span>
+          <span style="color:#15803d;font-weight:900">${escapeHtml(prStr)}</span>
+          <span style="background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-size:10.5px">Kalan: ${escapeHtml(remStr)}</span>
+        </button>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
 function pushNavHistory() {
   if (!Array.isArray(ui.navHistory)) ui.navHistory = [];
   const stateSnapshot = {
@@ -20458,7 +20533,7 @@ function saveFaturaCustomColWidth(colKey, widthPx) {
 function renderBkFaturaWindow(st, scopedToActiveBook = false) {
   if (!ui.faturaDraft) ui.faturaDraft = makeFreshFaturaDraft(st);
   const f = ui.faturaFilters || (ui.faturaFilters = makeFreshFaturaFilters());
-  const activeTab = ui.faturaTab || 'list'; // E-Yaz standart akışı: İşlemler -> Fatura -> Satış Listesi (Bulunan İşlemler Listesi)
+  const activeTab = ui.faturaTab || 'list'; // Standart akış: İşlemler -> Fatura -> Satış Listesi (Bulunan İşlemler Listesi)
   const targetBookId = scopedToActiveBook ? getActiveStockBookMeta(st).id : 'main';
   const targetBookMeta = scopedToActiveBook ? getActiveStockBookMeta(st) : { id: 'main', name: 'Fatura' };
   const scopedProds = (st.products || []).filter(p => resolveProductStockBookId(st, p) === targetBookId);
@@ -20505,7 +20580,7 @@ function renderBkFaturaWindow(st, scopedToActiveBook = false) {
 
   const selectedInv = (st.invoices || []).find(i => i.id === ui.selectedInvoiceId) || filteredInvoices[0] || null;
 
-  // TAB 1: BULUNAN İŞLEMLER LİSTESİ (MÜŞTERİNİN E-YAZ CSV FORMATIYLA BİREBİR 15 SÜTUN)
+  // TAB 1: BULUNAN İŞLEMLER LİSTESİ (15 SÜTUNLU FATURA DATA-GRID)
   // Onay | Ch.Kodu | Fatura Miktar Toplamı | Ekleme Saati | Tarih | Ch.Adı | Tutar | Döviz Türü | Şube Adı | Döviz Tutarı | Vade Tarihi | Güncellenme Saati | Güncellenme Tarihi | Evrak Id | Tahsilat Tutarı
   const listRowsHtml = filteredInvoices.map((inv, idx) => {
     const isSel = ui.selectedInvoiceId === inv.id;
@@ -20567,7 +20642,7 @@ function renderBkFaturaWindow(st, scopedToActiveBook = false) {
   }).join('');
 
   const listTabContent = `
-    <!-- Filtre Kutusu (E-Yaz İşlem Listesi Filtreleme Kriterleri) -->
+    <!-- Filtre Kutusu (İşlem Listesi Filtreleme Kriterleri) -->
     <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:6px;padding:8px 12px;margin-bottom:8px">
       <div style="font-weight:800;font-size:11.5px;color:#1e3a8a;margin-bottom:6px;border-bottom:1px solid #e2e8f0;padding-bottom:3px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
         <span>İşlem Listesi Filtreleme Kriterleri</span>
@@ -20633,7 +20708,7 @@ function renderBkFaturaWindow(st, scopedToActiveBook = false) {
       </div>
     </div>
 
-    <!-- E-Yaz Birebir Bulunan İşlemler Listesi Tablosu -->
+    <!-- Bulunan İşlemler Listesi Tablosu -->
     <div class="table-scroll" style="min-height:260px;max-height:460px;border:1.5px solid #94a3b8;background:#fff;border-radius:3px;overflow-x:hidden !important;width:100% !important;max-width:100% !important;box-sizing:border-box !important">
       <table class="bk-grid bk-fit-grid" id="bkFaturaListGrid" style="width:100%;border-collapse:collapse">
         <colgroup>
@@ -20682,7 +20757,7 @@ function renderBkFaturaWindow(st, scopedToActiveBook = false) {
       </table>
     </div>
 
-    <!-- E-Yaz Alt SUM Satırı -->
+    <!-- Alt SUM Satırı -->
     <div style="display:flex;align-items:center;justify-content:space-between;background:#e2e8f0;border:1px solid #94a3b8;border-top:none;padding:3px 10px;font-size:11px;font-weight:800;color:#1e293b">
       <div>Toplam Kayıt: <b>${filteredInvoices.length}</b> · Miktar SUM=<b>${TR_PLAIN_NUM_FMT.format(totalQtyCountAll)}</b></div>
       <div style="display:flex;gap:14px">
@@ -20691,7 +20766,7 @@ function renderBkFaturaWindow(st, scopedToActiveBook = false) {
       </div>
     </div>
 
-    <!-- Alt Toolbar & Kırmızı Tutar Kutusu (E-Yaz Birebir Alt Bar) -->
+    <!-- Alt Toolbar & Kırmızı Tutar Kutusu -->
     <div style="margin-top:6px;padding:6px 10px;background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:4px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
         <select id="newInvoiceDocKindSelect" style="height:28px;padding:2px 8px;font-size:11.5px;font-weight:800;border:1px solid #94a3b8;border-radius:3px;background:#fff">
@@ -21036,14 +21111,14 @@ function renderBkFaturaWindow(st, scopedToActiveBook = false) {
           <span><strong>Genel Envanter:</strong> <span id="bannerTotalQty" style="color:#1e3a8a;font-weight:900">${qfmt(inTotalQty)}</span> Ad</span>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-          <button type="button" class="btn sm" data-action="toggle-eyaz-customization" style="height:24px;padding:0 8px;font-size:11px;font-weight:800;background:${ui.showFaturaCustomization ? '#1e3a8a' : '#fff'};color:${ui.showFaturaCustomization ? '#fff' : '#1e3a8a'};border:1px solid #1e3a8a;border-radius:3px" title="E-Yaz Customization: Sütun Ekle / Kaldır / Tikle">⚙️ Sütun Özelleştirme (Customization)</button>
+          <button type="button" class="btn sm" data-action="toggle-eyaz-customization" style="height:24px;padding:0 8px;font-size:11px;font-weight:800;background:${ui.showFaturaCustomization ? '#1e3a8a' : '#fff'};color:${ui.showFaturaCustomization ? '#fff' : '#1e3a8a'};border:1px solid #1e3a8a;border-radius:3px" title="HTML&amp;HTML Sütun Özelleştirme (Customization): Sütun Ekle / Kaldır / Tikle">⚙️ Sütun Özelleştirme (Customization)</button>
           <button type="button" class="btn sm" data-action="export-fatura-lines-csv" style="height:24px;padding:0 8px;font-size:11px;font-weight:800;background:#f0fdf4;color:#15803d;border:1px solid #16a34a;border-radius:3px" title="Kalemleri Excel (CSV) Olarak İndir">📤 Excel'e Gönder</button>
           <button type="button" class="btn sm" data-action="open-fatura-excel-import-modal" style="height:24px;padding:0 8px;font-size:11px;font-weight:800;background:#eff6ff;color:#1d4ed8;border:1px solid #3b82f6;border-radius:3px" title="Excel'den Kalem Yapıştır / Veri Al">📥 Excel'den Veri Al</button>
           <button type="button" class="btn sm ghost" data-action="reset-fatura-col-widths" style="height:24px;padding:0 6px;font-size:10.5px;font-weight:700" title="Sütun Genişliklerini Sıfırla">↺ Genişlik Sıfırla</button>
         </div>
       </div>
 
-      <!-- E-Yaz Kutucuksuz Düz Excel DataGrid + Sağ Customization Kutusu -->
+      <!-- Kutucuksuz Düz Excel DataGrid + Sağ Customization Kutusu -->
       <div style="display:flex;gap:8px;align-items:flex-start">
         <div class="table-scroll fatura-table-scroll" style="flex:1;min-width:0;width:100% !important;max-width:100% !important;overflow-x:hidden !important;border:1.5px solid #94a3b8;background:#fff;border-radius:0;min-height:210px;max-height:360px;box-sizing:border-box">
           <table class="bk-grid fatura-kalem-grid" id="bkFaturaGrid" style="width:100% !important;max-width:100% !important;font-size:12px;table-layout:fixed;border-collapse:collapse;box-sizing:border-box">
@@ -21090,7 +21165,7 @@ function renderBkFaturaWindow(st, scopedToActiveBook = false) {
         ` : ''}
       </div>
 
-      <!-- E-Yaz Alt SUM Satırı (SUM=3 | SUM=630) -->
+      <!-- Alt SUM Satırı (SUM=3 | SUM=630) -->
       <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 10px;background:#e2e8f0;border:1.5px solid #94a3b8;border-top:none;font-size:11.5px;color:#1e293b">
         <div style="display:flex;align-items:center;gap:10px">
           <span style="background:#fff;border:1px solid #94a3b8;padding:1px 10px;font-weight:900;color:#1e3a8a">SUM=<span id="faturaGridSumQty">${TR_PLAIN_NUM_FMT.format(sumLineQty)}</span></span>
@@ -24140,13 +24215,15 @@ function openCariDetailModal(partyId) {
   const net = arOpen - apOpen;
   const invs = [...(st.invoices || [])].filter(i => i.partyId === p.id).reverse();
   const chqs = (st.cheques || []).filter(c => c.partyId === p.id && c.status !== 'TAHSİL EDİLDİ' && c.status !== 'ÖDENDİ');
+  const allChqs = (st.cheques || []).filter(c => c.partyId === p.id);
   const chqSum = chqs.reduce((s, c) => s + BigInt(c.amountMinor || '0'), 0n);
   const stmRows = partyStatementRows(st, p.id, 0).slice().reverse();
   const totalInvSum = invs.reduce((s, i) => s + BigInt(i.grandMinor || i.grandTotalMinor || '0'), 0n);
   const term = calcPartyTermMetrics(p.visitDate, p.dueDate, p.termDays);
   const groupObj = CARI_CATEGORY_GROUPS.find(cg => cg.id === resolvePartyCategoryGroup(p)) || CARI_CATEGORY_GROUPS[0];
+  const boundDepotName = STATION_META[resolvePartyBoundDepot(p)]?.name || 'MAĞAZA DEPO';
 
-  const invRowsHtml = invs.slice(0, 12).map(inv => {
+  const invRowsHtml = invs.slice(0, 15).map(inv => {
     const paySt = getInvoicePaymentStatus(st, inv);
     return `<tr>
       <td><strong>#${escapeHtml(inv.invoiceNo || inv.id)}</strong></td>
@@ -24162,13 +24239,22 @@ function openCariDetailModal(partyId) {
     </tr>`;
   }).join('');
 
-  const stmHtml = stmRows.slice(0, 15).map(r => `<tr>
+  const stmHtml = stmRows.slice(0, 20).map(r => `<tr>
     <td>${when(r.at)}</td>
     <td><strong>#${escapeHtml(r.docNo)}</strong></td>
     <td>${escapeHtml(r.desc)}</td>
     <td class="numeric">${BigInt(r.debitMinor) > 0n ? fmt(r.debitMinor) : '—'}</td>
     <td class="numeric">${BigInt(r.creditMinor) > 0n ? fmt(r.creditMinor) : '—'}</td>
     <td class="numeric"><strong>${fmt(r.runningMinor)}</strong></td>
+  </tr>`).join('');
+
+  const chqRowsHtml = allChqs.slice().reverse().map(c => `<tr>
+    <td><strong>${escapeHtml(c.serialNo || c.id)}</strong></td>
+    <td>${escapeHtml(c.kind === 'KENDI_CEKIMIZ' ? 'Verilen Çek/Senet' : 'Alınan Müşteri Çeki')}</td>
+    <td>${escapeHtml(c.bankName || '—')}</td>
+    <td>${escapeHtml(c.dueDate || '—')}</td>
+    <td class="numeric"><strong>${fmt(c.amountMinor || '0')}</strong></td>
+    <td><span class="pill ${c.status === 'TAHSİL EDİLDİ' || c.status === 'ÖDENDİ' ? '' : 'warn'}">${escapeHtml(c.status || 'PORTFÖYDE')}</span></td>
   </tr>`).join('');
 
   openModal(`📊 Cari Hesap Detayı — ${p.code || 'CRI'} · ${p.name}`, `<div style="display:grid;gap:14px">
@@ -24203,14 +24289,46 @@ function openCariDetailModal(partyId) {
       </div>
     </div>
 
-    <div>
-      <strong style="font-size:13px;display:block;margin-bottom:6px">🧾 Cariye Kesilen Faturalar (${invs.length})</strong>
-      ${invs.length ? `<div class="table-scroll" style="max-height:200px"><table class="table"><thead><tr><th>Belge No</th><th>Tarih</th><th>Tür</th><th class="numeric">Toplam</th><th class="numeric">Kalan</th><th>Durum</th><th></th></tr></thead><tbody>${invRowsHtml}</tbody></table></div>` : `<div class="empty">Bu cari için henüz fatura kesilmedi.</div>`}
+    <div class="tb-cari-tabs" role="tablist" aria-label="Cari Detay Sekmeleri">
+      <button type="button" class="tb-cari-tab-btn active" data-action="switch-cari-modal-tab" data-cpane="ozet">🧾 Faturalar &amp; Özet (${invs.length})</button>
+      <button type="button" class="tb-cari-tab-btn" data-action="switch-cari-modal-tab" data-cpane="ekstre">📒 Cari Ekstre &amp; Hareket (${stmRows.length})</button>
+      <button type="button" class="tb-cari-tab-btn" data-action="switch-cari-modal-tab" data-cpane="cek">📜 Çek / Senet &amp; Vade (${allChqs.length})</button>
+      <button type="button" class="tb-cari-tab-btn" data-action="switch-cari-modal-tab" data-cpane="ticari">🏢 Ticari, Vergi, Banka &amp; İletişim</button>
     </div>
 
-    <div>
-      <strong style="font-size:13px;display:block;margin-bottom:6px">📒 Cari Hareket &amp; Tahsilat Özeti (${stmRows.length})</strong>
-      ${stmRows.length ? `<div class="table-scroll" style="max-height:200px"><table class="table"><thead><tr><th>Tarih</th><th>Belge</th><th>Açıklama</th><th class="numeric">Borç</th><th class="numeric">Alacak</th><th class="numeric">Bakiye</th></tr></thead><tbody>${stmHtml}</tbody></table></div>` : `<div class="empty">Henüz cari hesap hareketi yok.</div>`}
+    <div class="tb-cari-pane" data-cpane="ozet">
+      ${invs.length ? `<div class="table-scroll" style="max-height:240px"><table class="table"><thead><tr><th>Belge No</th><th>Tarih</th><th>Tür</th><th class="numeric">Toplam</th><th class="numeric">Kalan</th><th>Durum</th><th></th></tr></thead><tbody>${invRowsHtml}</tbody></table></div>` : `<div class="empty">Bu cari için henüz fatura kesilmedi.</div>`}
+    </div>
+
+    <div class="tb-cari-pane" data-cpane="ekstre" style="display:none">
+      ${stmRows.length ? `<div class="table-scroll" style="max-height:240px"><table class="table"><thead><tr><th>Tarih</th><th>Belge</th><th>Açıklama</th><th class="numeric">Borç</th><th class="numeric">Alacak</th><th class="numeric">Bakiye</th></tr></thead><tbody>${stmHtml}</tbody></table></div>` : `<div class="empty">Henüz cari hesap hareketi yok.</div>`}
+    </div>
+
+    <div class="tb-cari-pane" data-cpane="cek" style="display:none">
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:10px 12px;margin-bottom:10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px">
+        <span><strong>Vade Günü:</strong> ${escapeHtml(String(p.termDays || '0'))} Gün (${escapeHtml(p.dueDate || '—')})</span>
+        <span><strong>Açık Çek / Senet Portföyü:</strong> <b style="color:#b45309">${fmt(chqSum.toString())}</b></span>
+      </div>
+      ${allChqs.length ? `<div class="table-scroll" style="max-height:220px"><table class="table"><thead><tr><th>Seri No</th><th>Tür</th><th>Banka</th><th>Vade</th><th class="numeric">Tutar</th><th>Durum</th></tr></thead><tbody>${chqRowsHtml}</tbody></table></div>` : `<div class="empty">Bu cariye ait kayıtlı çek veya senet bulunmuyor.</div>`}
+    </div>
+
+    <div class="tb-cari-pane" data-cpane="ticari" style="display:none">
+      <div class="bk-two-col" style="gap:10px">
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;display:grid;gap:6px;font-size:12.5px">
+          <strong style="color:#1e3a8a">Vergi, Kimlik &amp; E-Dönüşüm Bilgileri</strong>
+          <div><b>Vergi Dairesi / No:</b> ${escapeHtml(p.taxOffice || '—')} / ${escapeHtml(p.taxNo || p.tcKimlikNo || '—')}</div>
+          <div><b>Fiyat Grubu &amp; Kuru:</b> ${escapeHtml(p.priceGroup || 'STANDART')} (${escapeHtml(p.currency || 'TRY')})</div>
+          <div><b>Bağlı Bölge Deposu:</b> ${escapeHtml(boundDepotName)}</div>
+          <div><b>E-Fatura / GİB Alias:</b> ${escapeHtml(p.efaturaAlias || p.email || '—')}</div>
+        </div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;display:grid;gap:6px;font-size:12.5px">
+          <strong style="color:#1e3a8a">Adres, Yetkili &amp; Ticari Şartlar</strong>
+          <div><b>Yetkili Kişi:</b> ${escapeHtml(p.contactPerson || '—')} · Tel: ${escapeHtml(p.phone || '—')}</div>
+          <div><b>Fatura Adresi:</b> ${escapeHtml(p.billingAddress || p.address || '—')} (${escapeHtml(p.city || '—')})</div>
+          <div><b>Sevkiyat Adresi:</b> ${escapeHtml(p.shipAddress || p.billingAddress || '—')}</div>
+          <div><b>Banka / IBAN &amp; Not:</b> ${escapeHtml(p.iban || '—')} ${p.notes ? '· ' + escapeHtml(p.notes) : ''}</div>
+        </div>
+      </div>
     </div>
   </div>`);
 }
@@ -25013,7 +25131,7 @@ function runLiveSelfAudit() {
     return `${tb.voucherCount} Fiş · Fark: 0,00 TL`;
   });
 
-  let probe = newState('AUDIT-PROBE-2026', 'Test-Brizz Öz Denetim');
+  let probe = newState('AUDIT-PROBE-2026', 'Test&Brizz Öz Denetim');
   const runP = (type, data) => {
     probe = execute(probe, { id: newId('prb'), type, data, at: new Date().toISOString(), expectedRevision: probe.revision }).state;
     return probe;
@@ -25648,6 +25766,10 @@ document.addEventListener('input', (e) => {
   }
   if (e.target.dataset.entryField) {
     ui.entry[e.target.dataset.entryField] = e.target.value;
+    if (e.target.dataset.entryField === 'sku') {
+      const strip = el('content')?.querySelector('#entryLiveMatchStrip');
+      if (strip) strip.innerHTML = renderEntryLiveMatchHtml(ui.state, e.target.value, getActiveStockBookMeta(ui.state).id);
+    }
     if (e.target.dataset.entryField === 'unitPrice') updateLiveFxSummaryDom(true);
     if (e.target.dataset.entryField === 'quickQty') {
       if (!ui.entry.card) ui.entry.card = makeFreshEntryCard(ui.entry.sku);
@@ -25833,7 +25955,7 @@ document.addEventListener('keydown', (e) => {
       e.preventDefault();
       const row = e.target.closest('tr');
       handleFlineFieldUpdate(e.target, true);
-      // Müşteri E-Yaz Video Talebi (02:25-02:36): Stok Kodu yazıp Enter dediği anda satır dolup hemen altına yeni boş satır açılması ve aşağı atması
+      // Stok Kodu yazıp Enter dediği anda satır dolup hemen altına yeni boş satır açılması ve aşağı atması
       const allRows = Array.from(document.querySelectorAll('#faturaLinesTbody tr'));
       const curIdx = allRows.indexOf(row);
       if (curIdx >= 0 && curIdx < allRows.length - 1) {
@@ -26925,7 +27047,7 @@ document.addEventListener('click', async (e) => {
     "cari-mode", "erp-nav-jump", "bk-cari-new", "erp-cari-edit",
     "open-cari-window", "bk-cari-from-menu", "pick-fatura-tab",
     "erp-cari-edit-id", "erp-product-edit-id", "open-stock-book",
-    "pick-card-tab", "pick-islem-tab", "pick-finans-tab", "entry-mode",
+    "pick-islem-tab", "pick-finans-tab", "entry-mode",
     "bk-card-search", "bk-cari-search"
   ]);
   if (navActions.has(act)) {
@@ -27524,7 +27646,7 @@ document.addEventListener('click', async (e) => {
       try { localStorage.removeItem('bk_eyaz_fatura_col_widths_v1'); } catch (_e) {}
       setFaturaVisibleOptionalCols([...EYAZ_DEFAULT_VISIBLE_COLS]);
       render();
-      showMsg('Sütun genişlikleri ve E-Yaz kolonları varsayılana sıfırlandı.');
+      showMsg('Sütun genişlikleri ve fatura tablosu kolonları varsayılana sıfırlandı.');
       return;
     } else if (act === 'export-fatura-list-csv') {
       const st = ui.state;
@@ -28520,6 +28642,24 @@ document.addEventListener('click', async (e) => {
         loadPartyIntoCariDraft(ui.state, newPid);
       }
       render();
+    } else if (act === 'load-matched-stok') {
+      const pid = actEl.dataset.pid;
+      if (pid) {
+        loadProductIntoEntry(ui.state, pid);
+        ui.page = 'stok';
+        ui.entry.mode = 'existing';
+        render();
+        showMsg('Eşleşen stok kartı anlık olarak yüklendi.');
+      }
+      return;
+    } else if (act === 'switch-cari-modal-tab') {
+      const targetPane = actEl.dataset.cpane;
+      const mRoot = el('modalRoot');
+      if (mRoot && targetPane) {
+        mRoot.querySelectorAll('.tb-cari-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.cpane === targetPane));
+        mRoot.querySelectorAll('.tb-cari-pane').forEach(p => { p.style.display = p.dataset.cpane === targetPane ? 'block' : 'none'; });
+      }
+      return;
     } else if (act === 'quick-invoice-from-dispatch') {
       const did = actEl.dataset.did;
       const newInvId = newId('inv');
@@ -31489,7 +31629,7 @@ async function seedStandaloneSampleWorkspaceIfEmpty(curState) {
       grossAmount: '32000,00', taxAmount: '5200,00', note: 'Kasım 2026 Maaş + SGK Tahakkuku'
     });
   } catch (_seedErr) {
-    console.warn('[Test-Brizz Demo] Başlangıç verisi yüklenirken uyarı:', _seedErr?.message || _seedErr);
+    console.warn('[Test&Brizz ERP] Başlangıç verisi yüklenirken uyarı:', _seedErr?.message || _seedErr);
   }
   return cur;
 }

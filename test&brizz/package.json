@@ -1,0 +1,22 @@
+{
+  "name": "test-brizz-erp",
+  "version": "10.14.22",
+  "private": true,
+  "description": "Test&Brizz ERP — BrizzKids (Bulut Firestore + SQLite WAL + UBL-TR + 80mm ESC/POS + Pazaryeri) ve HTML&HTML V13.2 (TDHP Mizan, 40 Oracle, Kolay Fatura, Canlı Rakam Arama) Birleşik Sistemi",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --no-warnings server.mjs",
+    "dev": "node --no-warnings --watch server.mjs",
+    "backup": "node --no-warnings server.mjs --backup-once",
+    "tunnel": "cloudflared tunnel --url http://127.0.0.1:8787",
+    "provision:cloud": "node --no-warnings scripts/provision-cloud.mjs",
+    "deploy:cloud": "firebase deploy --only firestore:rules,hosting --project erp-proje-51aa1",
+    "test:synergy": "node --no-warnings --test test/test-brizz-synergy.test.mjs",
+    "test:local": "node --no-warnings --test test/p2-server.test.mjs test/stress-and-360-audit.test.mjs test/test-brizz-synergy.test.mjs",
+    "test": "node --no-warnings --test test/p2-server.test.mjs test/stress-and-360-audit.test.mjs test/cloud-and-integrations.test.mjs test/test-brizz-synergy.test.mjs",
+    "check": "node --check core.mjs && node --check server.mjs && node --check sw.js && node --check scripts/provision-cloud.mjs && node --check test/p2-server.test.mjs && node --check test/stress-and-360-audit.test.mjs && node --check test/cloud-and-integrations.test.mjs && node --check test/test-brizz-synergy.test.mjs"
+  }
+}
