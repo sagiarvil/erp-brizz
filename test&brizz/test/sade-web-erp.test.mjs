@@ -155,3 +155,52 @@ test('SW-04: B-01..B-07 regresyon kapıları (MUH TDHP, 135790 bypass yasağı, 
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('SW-05: BrizzKids parite modülleri (.hhbak AES-256, Barkod/QR SVG, WhatsApp, Toplu Stok, Fire/Fason, Yardımcı Kartlar)', async () => {
+  const html = fs.readFileSync(INDEX_PATH, 'utf8');
+  for (const sym of [
+    'function barcodeSvg(', 'function qrMatrixSvg(', 'function openBarcodeModal(',
+    'function openWhatsAppModal(', 'function encryptVaultBrowser(', 'function decryptVaultBrowser(',
+    'function exportStandaloneSingleHtml(', 'function build80mmTicketHtml(', 'function openPreviewQuotePdfModal(',
+    'function openStokToolsModal(', 'function openFirePostModal(', 'function openAuxCardsModal(',
+    'BRIZZKIDS-HHBAK-AES256GCM-V1', 'stock.quickBulkUpdate', 'stock.mergeCards', 'fire.post', 'card.save', 'invoice.edonusum'
+  ]) {
+    assert.ok(html.includes(sym), `SW-05: "${sym}" gömülü HTML içinde bulunmalı`);
+  }
+
+  // Test AES-256-GCM .hhbak encrypt -> decrypt round-trip & negative wrong-passphrase rejection in VM
+  const appScript = html.slice(html.indexOf('/* MODULE app.js */'), html.lastIndexOf('</script>'));
+  const sandbox = {
+    globalThis: { crypto: globalThis.crypto },
+    crypto: globalThis.crypto,
+    TextEncoder,
+    TextDecoder,
+    Uint8Array,
+    btoa: (s) => Buffer.from(s, 'binary').toString('base64'),
+    atob: (s) => Buffer.from(s, 'base64').toString('binary'),
+    document: { getElementById: () => null, addEventListener: () => {}, createElement: () => ({ style: {}, classList: { add() {}, remove() {} } }), querySelectorAll: () => [] },
+    window: { addEventListener: () => {}, scrollY: 0 },
+    navigator: {},
+    location: { protocol: 'file:', pathname: '/' },
+    formatMoney: (x) => String(x),
+    formatMoneyPlain: (x) => String(x),
+    formatQty: (x) => String(x),
+    probeP2Session: async () => ({ available: false }),
+    probeCloudSession: async () => ({ available: false })
+  };
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  const encMatch = html.match(/async function encryptVaultBrowser\([\s\S]*?function downloadBlob\(/);
+  assert.ok(encMatch, 'encryptVaultBrowser ve decryptVaultBrowser çıkarılmalı');
+  const fnBlock = encMatch[0].slice(0, encMatch[0].lastIndexOf('function downloadBlob'));
+  const escapeStub = 'function escapeHtml(s){return String(s);}function _H(s){return escapeHtml(s);}';
+  vm.runInContext(`${escapeStub}\n${fnBlock}`, sandbox);
+
+  const sampleJson = JSON.stringify({ instanceId: 'TB-1', revision: 7, note: 'Şğüşıöçİ Maliyet: 125,00' });
+  const vaultPkgText = await sandbox.encryptVaultBrowser(sampleJson, 'BrizzKasa!2026');
+  const pkg = JSON.parse(vaultPkgText);
+  assert.equal(pkg.vault, 'BRIZZKIDS-HHBAK-AES256GCM-V1');
+  const decrypted = await sandbox.decryptVaultBrowser(vaultPkgText, 'BrizzKasa!2026');
+  assert.equal(decrypted, sampleJson, '.hhbak şifreli yedek kayıpsız çözülmeli');
+  await assert.rejects(() => sandbox.decryptVaultBrowser(vaultPkgText, 'YanlisParola1'), 'Yanlış parola reddedilmeli');
+});
