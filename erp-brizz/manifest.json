@@ -1,7 +1,7 @@
 {
-  "name": "BrizzKids — Tekstil & Fason Üretim Yönetimi",
-  "short_name": "BrizzKids",
-  "description": "BrizzKids Çocuk Giyim, Fason Tekstil & Üretim Yönetim Sistemi",
+  "name": "ERP-Brizz — Sade Cari, Fatura & Stok Yönetimi",
+  "short_name": "ERP-Brizz",
+  "description": "ERP-Brizz Web & Mobil Cari, Fatura, Stok & Tekstil Yönetim Sistemi",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#F3F5F8",

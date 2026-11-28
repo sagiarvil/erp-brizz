@@ -16,7 +16,7 @@ import {
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const INDEX_PATH = path.join(ROOT_DIR, 'index.html');
-const STANDALONE_PATH = path.resolve(ROOT_DIR, '..', 'test&brizz.html');
+const STANDALONE_PATH = path.resolve(ROOT_DIR, '..', 'erp-brizz.html');
 
 const runCmd = (st, type, data) => {
   return execute(st, {
@@ -155,12 +155,12 @@ test('SY-02: Aktif/Pasif kilitleme + GİB UBL-TR XML + 80mm ESC/POS + Pazaryeri 
   assert.equal(csvRows[0].sku, '2057');
 });
 
-test('SY-03: index.html ve tek dosya test&brizz.html tam senkron, BOM-suz ve UX kapılarına uyumlu', () => {
+test('SY-03: index.html ve tek dosya erp-brizz.html tam senkron, BOM-suz ve UX kapılarına uyumlu', () => {
   const indexBuf = fs.readFileSync(INDEX_PATH);
   const standaloneBuf = fs.readFileSync(STANDALONE_PATH);
   assert.equal(indexBuf[0] === 0xEF && indexBuf[1] === 0xBB && indexBuf[2] === 0xBF, false);
   assert.equal(standaloneBuf[0] === 0xEF && standaloneBuf[1] === 0xBB && standaloneBuf[2] === 0xBF, false);
-  assert.equal(Buffer.compare(indexBuf, standaloneBuf), 0, 'test&brizz.html, test&brizz/index.html ile birebir aynı olmalıdır.');
+  assert.equal(Buffer.compare(indexBuf, standaloneBuf), 0, 'erp-brizz.html, erp-brizz/index.html ile birebir aynı olmalıdır.');
 
   const html = indexBuf.toString('utf8');
   assert.ok(html.includes('id="topNavBackBtn"'), 'Tek sarı Geri Dön tuşu mevcut olmalı');
@@ -171,9 +171,9 @@ test('SY-03: index.html ve tek dosya test&brizz.html tam senkron, BOM-suz ve UX 
   assert.ok(html.includes('40/40 ORACLE PASS'), '40 Canlı Oracle + EK-C 100/100 öz-denetim tanımlı olmalı');
 });
 
-test('SY-04: Test&Brizz markalaması, canlı stok rakam eşleştirme ve 4 sekmeli Cari Detay doğrulaması', () => {
+test('SY-04: ERP-Brizz markalaması, canlı stok rakam eşleştirme ve 4 sekmeli Cari Detay doğrulaması', () => {
   const html = fs.readFileSync(INDEX_PATH, 'utf8');
-  assert.ok(html.includes('TEST&amp;BRIZZ ERP') || html.includes('Test&amp;Brizz ERP'), 'Test&Brizz markalaması mevcut olmalı');
+  assert.ok(html.includes('ERP-BRIZZ ERP') || html.includes('ERP-Brizz Web ERP'), 'ERP-Brizz markalaması mevcut olmalı');
   assert.equal(html.includes('e-yaz Masaüstü'), false, 'Eski e-yaz yorumu kalmamalı');
   assert.equal(html.includes('title="E-Yaz Customization'), false, 'Eski E-Yaz kullanıcı etiketi kalmamalı');
   assert.ok(html.includes('id="entryLiveMatchStrip"'), 'Stok kartında anlık rakam/kod eşleştirme şeridi olmalı');

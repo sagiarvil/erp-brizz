@@ -1,9 +1,9 @@
 {
-  "project_id": "BRIZZ-KIDS-ERP",
-  "project_name": "Brizz Kids Çocuk Giyim & Tekstil Üretim Yönetim Sistemi",
+  "project_id": "ERP-BRIZZ",
+  "project_name": "ERP-Brizz — Sade Cari, Fatura, Stok & Tekstil Üretim Yönetim Sistemi",
   "version": "10.14.22",
-  "build_date": "2026-11-25",
-  "live_url": "https://brizzkids.web.app",
+  "build_date": "2026-11-28",
+  "live_url": "https://erp-brizz.web.app",
   "firebase_project": "erp-proje-51aa1",
   "profile": "DUAL-LIVE-CLOUD-FIRESTORE-SHARDED-AND-SQLITE-WAL-SSE",
   "cloud_engine": "FirebaseAuth-FirestoreACID-MultiChunk650KB-CostVault-AutoCloudBackup",

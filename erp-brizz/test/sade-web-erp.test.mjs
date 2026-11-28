@@ -8,7 +8,7 @@ import { createBrizzServer } from '../server.mjs';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
 const INDEX_PATH = path.join(ROOT_DIR, 'index.html');
-const STANDALONE_PATH = path.resolve(ROOT_DIR, '..', 'test&brizz.html');
+const STANDALONE_PATH = path.resolve(ROOT_DIR, '..', 'erp-brizz.html');
 
 test('SW-01: Karmaşık eski menü yığını yok (<550 KB), 5 sade ana ekran ve tek sarı Geri Dön tuşu mevcut', () => {
   const html = fs.readFileSync(INDEX_PATH, 'utf8');
@@ -42,7 +42,7 @@ test('SW-01: Karmaşık eski menü yığını yok (<550 KB), 5 sade ana ekran ve
 
   // Kök klasördeki standalone dosya birebir eşit ve BOM-suz olmalı
   const standalone = fs.readFileSync(STANDALONE_PATH, 'utf8');
-  assert.equal(html, standalone, 'test&brizz.html ile test&brizz/index.html birebir aynı olmalı');
+  assert.equal(html, standalone, 'erp-brizz.html ile erp-brizz/index.html birebir aynı olmalı');
 });
 
 test('SW-02: E-Yaz tarzı Cari (Borç/Alacak/Net/Ekstre), Stok (Giriş/Çıkış/Kalan) ve Canlı Fatura sözleşmesi', () => {

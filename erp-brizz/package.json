@@ -1,8 +1,8 @@
 {
-  "name": "test-brizz-erp",
+  "name": "erp-brizz",
   "version": "10.14.22",
   "private": true,
-  "description": "Test&Brizz ERP — BrizzKids (Bulut Firestore + SQLite WAL + UBL-TR + 80mm ESC/POS + Pazaryeri) ve HTML&HTML V13.2 (TDHP Mizan, 40 Oracle, Kolay Fatura, Canlı Rakam Arama) Birleşik Sistemi",
+  "description": "ERP-Brizz — Sade Web & Mobil Cari, Fatura, Stok + BrizzKids Çift Motoru (TDHP Mizan, 7 İstasyon Atölye, GİB UBL-TR, 80mm ESC/POS, .hhbak AES-256)",
   "type": "module",
   "engines": {
     "node": ">=22.5.0"
@@ -13,7 +13,7 @@
     "backup": "node --no-warnings server.mjs --backup-once",
     "tunnel": "cloudflared tunnel --url http://127.0.0.1:8787",
     "provision:cloud": "node --no-warnings scripts/provision-cloud.mjs",
-    "deploy:cloud": "firebase deploy --only firestore:rules,hosting --project erp-proje-51aa1",
+    "deploy:cloud": "firebase deploy --only hosting:erp-brizz --project erp-proje-51aa1",
     "test:synergy": "node --no-warnings --test test/test-brizz-synergy.test.mjs",
     "test:local": "node --no-warnings --test test/p2-server.test.mjs test/stress-and-360-audit.test.mjs test/test-brizz-synergy.test.mjs test/sade-web-erp.test.mjs",
     "test": "node --no-warnings --test test/p2-server.test.mjs test/stress-and-360-audit.test.mjs test/cloud-and-integrations.test.mjs test/test-brizz-synergy.test.mjs test/sade-web-erp.test.mjs",

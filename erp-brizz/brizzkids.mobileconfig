@@ -14,13 +14,13 @@ iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6
             <key>IsRemovable</key>
             <true/>
             <key>Label</key>
-            <string>BrizzKids ERP</string>
+            <string>ERP-Brizz</string>
             <key>PayloadDescription</key>
-            <string>BrizzKids Çocuk Giyim &amp; Fason Üretim Yönetim Sistemi iPad Uygulama Kısayolu</string>
+            <string>ERP-Brizz Web &amp; Mobil Tekstil, Fatura, Cari &amp; Stok Sistemi iPad Kısayolu</string>
             <key>PayloadDisplayName</key>
-            <string>BrizzKids ERP</string>
+            <string>ERP-Brizz</string>
             <key>PayloadIdentifier</key>
-            <string>com.brizzkids.erp.webclip</string>
+            <string>com.erpbrizz.erp.webclip</string>
             <key>PayloadType</key>
             <string>com.apple.webClip.managed</string>
             <key>PayloadUUID</key>
@@ -30,17 +30,17 @@ iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAABGdBTUEAALGPC/xhBQAAACBjSFJNAAB6
             <key>Precomposed</key>
             <true/>
             <key>URL</key>
-            <string>https://brizzkids.web.app</string>
+            <string>https://erp-brizz.web.app</string>
         </dict>
     </array>
     <key>PayloadDescription</key>
-    <string>BrizzKids Çocuk Giyim &amp; Fason Tekstil Üretim ERP Sistemi iPad / iPhone Tam Ekran Uygulama Profili</string>
+    <string>ERP-Brizz Web &amp; Mobil ERP Sistemi iPad / iPhone Tam Ekran Uygulama Profili</string>
     <key>PayloadDisplayName</key>
-    <string>BrizzKids ERP Kurumsal Profili</string>
+    <string>ERP-Brizz Kurumsal Profili</string>
     <key>PayloadIdentifier</key>
-    <string>com.brizzkids.erp.profile</string>
+    <string>com.erpbrizz.erp.profile</string>
     <key>PayloadOrganization</key>
-    <string>BrizzKids Tekstil A.Ş.</string>
+    <string>ERP-Brizz</string>
     <key>PayloadRemovalDisallowed</key>
     <false/>
     <key>PayloadType</key>

@@ -5,7 +5,7 @@
     }
   },
   "hosting": {
-    "site": "brizzkids",
+    "site": "erp-brizz",
     "public": ".",
     "ignore": [
       "firebase.json",
