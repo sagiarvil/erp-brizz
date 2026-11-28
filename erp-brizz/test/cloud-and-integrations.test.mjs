@@ -544,12 +544,31 @@ test('CI-05: Canlı https://erp-brizz.web.app Hosting + Firebase Auth + erpbrizz
   const vaultSha = crypto.createHash('sha256').update(admVault.data.vaultJson, 'utf8').digest('hex');
   assert.equal(vaultSha, admVault.data.sha256, 'Canlı Maliyet Kasası SHA-256 özeti birebir doğrulandı');
 
+  let vaultObj = JSON.parse(admVault.data.vaultJson);
+  if (vaultObj && vaultObj._sharded === 1) {
+    const vCount = Math.max(1, Number(vaultObj.chunkCount || 1));
+    const vPrefix = String(vaultObj.prefix || 'current_c');
+    const vSnaps = await Promise.all(
+      Array.from({ length: vCount }, (_, i) => firestoreRestGet(`erpbrizz_cost_vault/${vPrefix}${String(i).padStart(3, '0')}`, admAuth.idToken))
+    );
+    let fullVaultJson = '';
+    for (const vs of vSnaps) {
+      assert.equal(vs.status, 200, 'Tüm sharded erpbrizz_cost_vault parçaları okunabilmeli');
+      const sSha = crypto.createHash('sha256').update(String(vs.data.vaultJson || ''), 'utf8').digest('hex');
+      assert.equal(sSha, vs.data.sha256, 'Sharded Maliyet Kasası parça SHA-256 doğrulandı');
+      fullVaultJson += String(vs.data.vaultJson || '');
+    }
+    const fullSha = crypto.createHash('sha256').update(fullVaultJson, 'utf8').digest('hex');
+    assert.equal(fullSha, vaultObj.fullSha256, 'Birleşik Maliyet Kasası SHA-256 özeti doğrulandı');
+    vaultObj = JSON.parse(fullVaultJson);
+  }
+
   const bkpSha = crypto.createHash('sha256').update(admBkpChunk0.data.data, 'utf8').digest('hex');
   assert.equal(bkpSha, admBkpMeta.data.sha256, 'Canlı Bulut Yedeği SHA-256 özeti birebir doğrulandı');
 
   const mergedState = Core.mergeCostVaultIntoState(
     Core.ensureExtendedCollections(JSON.parse(joinedRaw)),
-    JSON.parse(admVault.data.vaultJson)
+    vaultObj
   );
   Core.validateState(mergedState);
   assert.ok(Number(mergedState.revision) >= 829, 'Klonlanan canlı revizyon korunmuş olmalı');
@@ -582,4 +601,5 @@ test('CI-06: Sıfır veri kaybı yedekleme güvenceleri ve eşzamanlı çoklu ta
   assert.ok(html.includes('_pendingCloudUiRefresh=true'), 'Yazma sırasında gelen senkron güncellemesi odak bozmadan kuyruklanmalı');
   assert.ok(html.includes('Number(ev.revision)===Number(ui.state?.revision)'), 'Aynı revizyonda gereksiz çift senkron okuması atlanmalı');
   assert.ok(html.includes("Yeniden Bağlanıyor #"), 'Bulut dinleyici kopması üst senkron rozetinde gösterilmeli');
+  assert.ok(html.includes('async function resolveCostVaultSnap(') && html.includes('async function prepareCostVaultWrites('), 'Maliyet Kasası Firestore 1MB sınırı için parçalı (sharded) okuma/yazma desteği mevcut olmalı');
 });

@@ -5354,6 +5354,11 @@ function authorizeErpCommand(user, cmdType) {
   return true;
 }
 
+const COST_VAULT_REDACT_CMD_PREFIXES = [
+  'product.', 'stock.entry', 'stock.countAdjust', 'stock.excelPriceImport', 'stock.quickBulkUpdate',
+  'bom.', 'po.', 'mrp.', 'fason.', 'invoice.', 'tdhp.'
+];
+
 function extractCostVault(state) {
   const products = {};
   for (const p of (state?.products || [])) {
@@ -5411,7 +5416,7 @@ function extractCostVault(state) {
   }
   const commands = {};
   for (const c of (state?.commands || [])) {
-    if (c && c.id && c.signature && c.signature !== '[COST_VAULT_REDACTED]') {
+    if (c && c.id && c.signature && c.signature !== '[COST_VAULT_REDACTED]' && COST_VAULT_REDACT_CMD_PREFIXES.some(pf => String(c.type || '').startsWith(pf))) {
       commands[c.id] = String(c.signature);
     }
   }
@@ -5420,11 +5425,6 @@ function extractCostVault(state) {
   const tdhpFxRevals = Array.isArray(state?.tdhpFxRevals) ? structuredClone(state.tdhpFxRevals) : [];
   return { schemaVersion: 1, products, boms, purchaseOrders, workOrders, commands, tdhpJournal, tdhpPayrolls, tdhpFxRevals };
 }
-
-const COST_VAULT_REDACT_CMD_PREFIXES = [
-  'product.', 'stock.entry', 'stock.countAdjust', 'stock.excelPriceImport', 'stock.quickBulkUpdate',
-  'bom.', 'po.', 'mrp.', 'fason.', 'invoice.', 'tdhp.'
-];
 
 function stripCostsFromState(state) {
   const cloned = structuredClone(state);
