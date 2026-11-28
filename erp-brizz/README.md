@@ -1,22 +1,21 @@
-# Brizz Kids ERP v10.5 · Çift Motorlu Canlı Üretim & Kurumsal Veri Sistemi
+# ERP-Brizz v10.14 · Çift Motorlu Canlı Üretim & Kurumsal Veri Sistemi
 
-Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti. için hem **doğrudan canlı kurumsal web adresinde (`https://brizzkids.web.app` — Google Cloud Firestore ACID Çok Parçalı Bulut + Firebase Auth + Otomatik Bulut Yedekleme)** hem de **şirket/VPS sunucusunda (`server.mjs` — Node.js 22+ `node:sqlite` WAL + SSE)** sıfır demo verisiyle çalışan kurumsal tekstil üretim ve ön muhasebe ERP sistemi.
+Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti. için hem **doğrudan canlı kurumsal web adresinde (`https://erp-brizz.web.app` — Google Cloud Firestore ACID Çok Parçalı Bulut `erpbrizz_*` koleksiyonları + Firebase Auth + Otomatik Bulut Yedekleme)** hem de **şirket/VPS sunucusunda (`server.mjs` — Node.js 22+ `node:sqlite` WAL + SSE)** çalışan sade web/mobil ön muhasebe ve tekstil üretim ERP sistemi.
 
 ---
 
 ## Temel Altyapı, Güvenlik ve Entegrasyon Mimarisi
 
-1. **Çift Motorlu Kayıpsız ACID Veritabanı (`https://brizzkids.web.app` Bulut + `server.mjs` SQLite WAL):**
-   - **Canlı Web Bulut Motoru (`https://brizzkids.web.app`):** Ek bir VPS sunucuya ihtiyaç duymadan internet üzerindeki tüm telefon, tablet ve bilgisayarlardan anında kullanılır. Çalışma alanı 650 KB'lık atomik parçalara (`brizzkids_workspace_chunks/chunk_000..049`, ~32 MB kapasite) bölünerek Firestore'un 1 MiB tek belge sınırını aşar; her işlem `expectedRevision` çakışma kontrolü, `BigInt` kuruş/miktar kesinliği ve `SHA-256` bütünlük doğrulamasıyla kaydedilir.
+1. **Çift Motorlu Kayıpsız ACID Veritabanı (`https://erp-brizz.web.app` Bulut + `server.mjs` SQLite WAL):**
+   - **Canlı Web Bulut Motoru (`https://erp-brizz.web.app`):** Ek bir VPS sunucuya ihtiyaç duymadan internet üzerindeki tüm telefon, tablet ve bilgisayarlardan anında kullanılır. Çalışma alanı 650–700 KB'lık atomik parçalara (`erpbrizz_workspace_chunks/chunk_000..049`, ~32 MB kapasite) bölünerek Firestore'un 1 MiB tek belge sınırını aşar; her işlem `expectedRevision` çakışma kontrolü, `BigInt` kuruş/miktar kesinliği ve `SHA-256` bütünlük doğrulamasıyla kaydedilir (`brizzkids_*` koleksiyonlarından tamamen izole çalışır).
    - **Yerel / Docker SQLite WAL Motoru (`server.mjs`):** `PRAGMA journal_mode = WAL` ve `PRAGMA synchronous = FULL` ile yerel ağda veya Docker konteynerinde çalışır; her komut hem `erp_snapshots` tablosuna hem de değiştirilemez `erp_command_log` denetim izine yazılır.
-   - Demo modu ve tarayıcıdan veri sıfırlama tamamen kaldırılmıştır; sistem **Revizyon #0** temiz defterle çalışır.
 
 2. **Şifreli Personel Girişi, Rol Bazlı Yetki (RBAC) ve Gizli Maliyet Kasası:**
    - Bulut modunda **Firebase Authentication + Firestore Security Rules (`firestore.rules`)**, sunucu modunda **`scrypt` (`N=16384`) + `HttpOnly; SameSite=Strict` çerez + `X-HH-CSRF`** ile korunur.
-   - Ürün/reçete (BOM) birim maliyetleri ve fason işçilik fiyatları ana çalışma alanından izole edilerek yalnızca `ADMIN` ve `MUHASEBE` rollerinin okuyabildiği sunucu korumalı **`/brizzkids_cost_vault`** kasasında saklanır; yetkisiz roller (`URT-04`, `DEPO-05`, `ETC-03`) ağ trafiğini dinlese bile maliyet verisine erişemez (`HTTP 403`).
+   - Ürün/reçete (BOM) birim maliyetleri ve fason işçilik fiyatları ana çalışma alanından izole edilerek yalnızca `ADMIN` ve `MUHASEBE` rollerinin okuyabildiği sunucu korumalı **`/erpbrizz_cost_vault`** kasasında saklanır; yetkisiz roller (`URT-04`, `DEPO-05`, `ETC-03`) ağ trafiğini dinlese bile maliyet verisine erişemez (`HTTP 403`).
    - Pasife alınan personelin açık oturumu ve canlı veri akışı (`onSnapshot` / `SSE`) anında sonlandırılır.
-   - **6 Hazır Kurumsal Hesap ve Rol Matrisi:**
-     - `ESİLA_SU` & `ADM-01` (`YÖNETİCİ - TAM YETKİ`): Tüm modüller, maliyet kasası, silme/storno, kullanıcı/şifre yönetimi ve canlı yedek alma/geri yükleme.
+   - **Kurumsal Hesaplar ve Rol Matrisi:**
+     - `ESİLA_SU`, `ADM-01`, `ADMIN` (`YÖNETİCİ - TAM YETKİ`): Tüm modüller, maliyet kasası, silme/storno, kullanıcı/şifre yönetimi ve canlı yedek alma/geri yükleme.
      - `MUH-02` (`MUHASEBE & FİNANS`): Cari, fatura, GİB UBL-TR 1.2 XML e-fatura, çek/senet, kasa/banka, maliyet görme ve yedek listesi izleme (silme kapalı).
      - `ETC-03` (`E-TİCARET OPERASYON`): 8 satış kanalı, Trendyol/Hepsiburada/N11 CSV toplu sipariş aktarımı, otomatik stok rezerve, resimli teklif ve sevkiyat (maliyet ve silme kapalı).
      - `URT-04` (`ÜRETİM & FASON`): Stok/parti, BOM, 7 istasyon yönlendirme, MRP iş emirleri ve karantina (birim maliyetler maskeli, kasa ve silme kapalı).
@@ -24,7 +23,7 @@ Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti. için hem **doğrudan canlı kur
 
 3. **Gerçek Zamanlı Çoklu Cihaz Senkronizasyonu ve Otomatik Yedekleme:**
    - Herhangi bir cihazda kaydedilen işlem tüm açık ekranlara (`Firestore onSnapshot` veya `/api/events` SSE) anında yansır.
-   - Bulut modunda her 5 revizyonda (veya 15 dakikada) bir `SHA-256` özetli otomatik bulut yedeği (`/brizzkids_cloud_backups`) alınır; sunucu modunda `node:sqlite backup()` ile sıcak `.sqlite` yedeği alınır. Arayüzden ayrıca `AES-256-GCM` şifreli `.hhbak` kasa yedeği indirilebilir.
+   - Bulut modunda her 5 revizyonda (veya 15 dakikada) bir `SHA-256` özetli otomatik bulut yedeği (`/erpbrizz_cloud_backups`) alınır; sunucu modunda `node:sqlite backup()` ile sıcak `.sqlite` yedeği alınır. Arayüzden ayrıca `AES-256-GCM` şifreli `.hhbak` kasa yedeği indirilebilir.
 
 4. **Donanım ve Resmi Entegrasyon Motorları (`core.mjs` + `index.html` + `server.mjs`):**
    - **80mm Termal Xprinter ESC/POS Motoru (`buildEscPos80mmBytes`):** CP857 Türkçe karakter tablosu, donanımsal `GS k` CODE128 barkod, otomatik kağıt kesici (`GS V 66 0`), Chrome/Edge **WebSerial USB doğrudan yazdırma** ve ham `.prn` indirme.
@@ -37,7 +36,7 @@ Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti. için hem **doğrudan canlı kur
 
 ### Seçenek 1: Doğrudan Canlı Web Adresi (Kurulum Gerektirmez — Aktif)
 
-- **Canlı Adres:** `https://brizzkids.web.app` (Yedek: `https://erp-proje-51aa1.web.app`)
+- **Canlı Adres:** `https://erp-brizz.web.app` (Firebase Projesi: `erp-proje-51aa1`)
 - Başlangıç personel şifreleri yerel diskte `0600` izniyle (Git ve CDN dışında) `GIRIS_BILGILERI.cloud.local.txt` dosyasında yer alır.
 - Bulut kullanıcılarını doğrulamak ve canlıya dağıtmak için:
 

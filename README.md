@@ -22,4 +22,4 @@ npm --prefix erp-brizz run test:local
 npm --prefix erp-brizz run deploy:cloud
 ```
 
-> Not: `erp-brizz.web.app` varsayılan olarak tarayıcı içi yerel IndexedDB test ortamında çalışır ve `brizzkids.web.app` üretim veritabanına dokunmaz.
+> Not: `erp-brizz.web.app` varsayılan olarak izole **`erpbrizz_*`** Cloud Firestore veritabanına (`erp-proje-51aa1`) bağlıdır ve `brizzkids.web.app` canlı veritabanına (`brizzkids_*`) kesinlikle dokunmaz. Yerel sunucu veya `?offline=1` ile tarayıcı içi modda da çalışabilir.

@@ -22,7 +22,7 @@ const ROOT_DIR = path.resolve(__dirname, '..');
 
 export const FIREBASE_PROJECT_ID = 'erp-proje-51aa1';
 export const FIREBASE_WEB_API_KEY = 'AIzaSyDEszS21Z021aLdf7j8jD7qZL_1yeUz_e4';
-export const LIVE_HOSTING_URL = 'https://brizzkids.web.app';
+export const LIVE_HOSTING_URL = 'https://erp-brizz.web.app';
 
 function sha256Hex(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
@@ -173,10 +173,10 @@ export async function signInFirebaseAuthRest(usernameOrEmail, password) {
   return { status: res.status, ok: res.ok, uid: body.localId || null, idToken: body.idToken || null, email, error: body?.error?.message || null };
 }
 
-async function ensureFirebaseAuthUser(email, password, fullName, oauthToken) {
+async function ensureFirebaseAuthUser(email, password, fullName, oauthToken, allowPasswordUpdate = false) {
   const firstTry = await signInFirebaseAuthRest(email, password);
   if (firstTry.ok && firstTry.uid) {
-    return { uid: firstTry.uid, idToken: firstTry.idToken, created: false };
+    return { uid: firstTry.uid, idToken: firstTry.idToken, created: false, passwordSynced: true };
   }
 
   const signUpRes = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`, {
@@ -186,7 +186,7 @@ async function ensureFirebaseAuthUser(email, password, fullName, oauthToken) {
   });
   const signUpBody = await signUpRes.json().catch(() => ({}));
   if (signUpRes.ok && signUpBody.localId) {
-    return { uid: signUpBody.localId, idToken: signUpBody.idToken, created: true };
+    return { uid: signUpBody.localId, idToken: signUpBody.idToken, created: true, passwordSynced: true };
   }
 
   if (String(signUpBody?.error?.message || '').includes('EMAIL_EXISTS')) {
@@ -202,6 +202,9 @@ async function ensureFirebaseAuthUser(email, password, fullName, oauthToken) {
     const localId = lookupBody?.users?.[0]?.localId;
     if (!localId) {
       throw new Error(`Mevcut kullanıcı UID bulunamadı (${email}): ${JSON.stringify(lookupBody)}`);
+    }
+    if (!allowPasswordUpdate) {
+      return { uid: localId, idToken: null, created: false, passwordSynced: false };
     }
     const updRes = await fetch(`https://identitytoolkit.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/accounts:update`, {
       method: 'POST',
@@ -225,13 +228,13 @@ async function ensureFirebaseAuthUser(email, password, fullName, oauthToken) {
     if (!verifyLogin.ok || !verifyLogin.uid) {
       throw new Error(`Güncellenen kullanıcı girişi doğrulanamadı (${email}): ${verifyLogin.error}`);
     }
-    return { uid: verifyLogin.uid, idToken: verifyLogin.idToken, created: false };
+    return { uid: verifyLogin.uid, idToken: verifyLogin.idToken, created: false, passwordSynced: true };
   }
 
   throw new Error(`Firebase Auth kullanıcı oluşturma hatası (${email}): ${signUpBody?.error?.message || signUpRes.status}`);
 }
 
-export async function provisionBrizzKidsCloud(options = {}) {
+export async function provisionErpBrizzCloud(options = {}) {
   const rootDir = options.rootDir || ROOT_DIR;
   const rotatePasswords = Boolean(options.rotatePasswords);
   const oauthToken = resolveGoogleOAuthToken();
@@ -244,12 +247,12 @@ export async function provisionBrizzKidsCloud(options = {}) {
     const uname = String(u.username || u.code).trim();
     const email = usernameToCloudEmail(uname);
     const password = savedMap.get(uname) || generateStrongPassword();
-    const authOut = await ensureFirebaseAuthUser(email, password, u.fullName, oauthToken);
+    const authOut = await ensureFirebaseAuthUser(email, password, u.fullName, oauthToken, rotatePasswords);
     const roleKey = classifyErpRoleKey(u.role);
-    const existingProfile = await firestoreRestGet(`brizzkids_users/${authOut.uid}`, oauthToken);
+    const existingProfile = await firestoreRestGet(`erpbrizz_users/${authOut.uid}`, oauthToken);
     const createdAt = existingProfile.ok && existingProfile.data?.createdAt ? existingProfile.data.createdAt : nowIso;
 
-    await firestoreRestSet(`brizzkids_users/${authOut.uid}`, {
+    await firestoreRestSet(`erpbrizz_users/${authOut.uid}`, {
       uid: authOut.uid,
       id: String(u.id || authOut.uid),
       username: uname,
@@ -273,23 +276,24 @@ export async function provisionBrizzKidsCloud(options = {}) {
       fullName: u.fullName,
       role: u.role,
       roleKey,
-      password,
+      password: authOut.passwordSynced ? password : '[MEVCUT-CANLI-PAROLA-KORUNDU]',
       idToken: authOut.idToken
     });
   }
 
-  const adminAccount = provisionedUsers.find(x => x.roleKey === 'ADMIN');
-  if (!adminAccount || !adminAccount.idToken) {
-    throw new Error('Yönetici bulut oturumu doğrulanamadı.');
+  const adminAccount = provisionedUsers.find(x => x.roleKey === 'ADMIN' && x.idToken) || provisionedUsers.find(x => x.roleKey === 'ADMIN');
+  if (!adminAccount) {
+    throw new Error('Yönetici bulut hesabı bulunamadı.');
   }
+  const readToken = adminAccount.idToken || oauthToken;
 
-  const wsMeta = await firestoreRestGet('brizzkids_workspace/meta', adminAccount.idToken);
+  const wsMeta = await firestoreRestGet('erpbrizz_workspace/meta', readToken);
   let seededInitialWorkspace = false;
   let currentRevision = 0;
 
   let shouldSeedRev0 = wsMeta.status === 404;
   if (!shouldSeedRev0 && wsMeta.ok && wsMeta.data && Number(wsMeta.data.revision || 0) === 0 && Number(wsMeta.data.chunkCount || 1) === 1) {
-    const ch0 = await firestoreRestGet('brizzkids_workspace_chunks/chunk_000', adminAccount.idToken);
+    const ch0 = await firestoreRestGet('erpbrizz_workspace_chunks/chunk_000', readToken);
     if (ch0.ok && ch0.data?.data) {
       try {
         const parsed0 = JSON.parse(ch0.data.data);
@@ -301,7 +305,7 @@ export async function provisionBrizzKidsCloud(options = {}) {
   }
 
   if (shouldSeedRev0) {
-    const fresh = ensureExtendedCollections(newState('BRIZZKIDS-CLOUD-2026', 'Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti.'));
+    const fresh = ensureExtendedCollections(newState('ERPBRIZZ-CLOUD-2026', 'Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti.'));
     fresh.lastBackupAt = nowIso;
     const stripped = stripCostsFromState(fresh);
     const rawStripped = canonicalJson(stripped);
@@ -313,23 +317,23 @@ export async function provisionBrizzKidsCloud(options = {}) {
 
     for (const ch of chunks) {
       const cid = `chunk_${String(ch.index).padStart(3, '0')}`;
-      await firestoreRestSet(`brizzkids_workspace_chunks/${cid}`, {
+      await firestoreRestSet(`erpbrizz_workspace_chunks/${cid}`, {
         index: ch.index,
         revision: 0,
         data: ch.data,
         updatedAt: nowIso
-      }, adminAccount.idToken);
+      }, readToken);
     }
 
-    await firestoreRestSet('brizzkids_cost_vault/current', {
+    await firestoreRestSet('erpbrizz_cost_vault/current', {
       revision: 0,
       vaultJson,
       sha256: vaultSha,
       updatedAt: nowIso,
       updatedBy: adminAccount.username
-    }, adminAccount.idToken);
+    }, readToken);
 
-    await firestoreRestSet('brizzkids_workspace/meta', {
+    await firestoreRestSet('erpbrizz_workspace/meta', {
       instanceId: fresh.instanceId,
       company: fresh.company,
       revision: 0,
@@ -342,29 +346,29 @@ export async function provisionBrizzKidsCloud(options = {}) {
       updatedAt: nowIso,
       updatedBy: adminAccount.username,
       updatedByRole: adminAccount.role
-    }, adminAccount.idToken);
+    }, readToken);
 
-    const existingInitBkp = await firestoreRestGet('brizzkids_cloud_backups/bkp_init_rev0', adminAccount.idToken);
+    const existingInitBkp = await firestoreRestGet('erpbrizz_cloud_backups/bkp_init_rev0', readToken);
     const backupId = existingInitBkp.status === 200 ? `bkp_seed_${Date.now().toString(36)}` : 'bkp_init_rev0';
     for (const ch of chunks) {
       const cid = `chunk_${String(ch.index).padStart(3, '0')}`;
-      await firestoreRestSet(`brizzkids_cloud_backups/${backupId}/chunks/${cid}`, {
+      await firestoreRestSet(`erpbrizz_cloud_backups/${backupId}/chunks/${cid}`, {
         index: ch.index,
         revision: 0,
         data: ch.data,
         createdAt: nowIso
-      }, adminAccount.idToken);
+      }, readToken);
     }
-    await firestoreRestSet(`brizzkids_cost_vault/bkp_${backupId}`, {
+    await firestoreRestSet(`erpbrizz_cost_vault/bkp_${backupId}`, {
       revision: 0,
       vaultJson,
       sha256: vaultSha,
       updatedAt: nowIso,
       updatedBy: adminAccount.username
-    }, adminAccount.idToken);
-    await firestoreRestSet(`brizzkids_cloud_backups/${backupId}`, {
+    }, readToken);
+    await firestoreRestSet(`erpbrizz_cloud_backups/${backupId}`, {
       id: backupId,
-      filename: 'brizzkids_cloud_rev0_initial.json',
+      filename: 'erpbrizz_cloud_rev0_initial.json',
       kind: 'init',
       revision: 0,
       chunkCount: chunks.length,
@@ -374,7 +378,7 @@ export async function provisionBrizzKidsCloud(options = {}) {
       createdBy: adminAccount.username,
       createdByUid: adminAccount.uid,
       createdAt: nowIso
-    }, adminAccount.idToken);
+    }, readToken);
 
     seededInitialWorkspace = true;
     currentRevision = 0;
@@ -386,9 +390,9 @@ export async function provisionBrizzKidsCloud(options = {}) {
 
   const credPath = path.join(rootDir, 'GIRIS_BILGILERI.cloud.local.txt');
   const credLines = [
-    'BRIZZKIDS ERP V10.5 — CANLI BULUT (https://brizzkids.web.app) VE SUNUCU PERSONEL GİRİŞ BİLGİLERİ',
+    'ERP-BRIZZ V10.14 — CANLI BULUT (https://erp-brizz.web.app) PERSONEL GİRİŞ BİLGİLERİ',
     `Canlı Web Adresi : ${LIVE_HOSTING_URL}`,
-    `Yedek Web Adresi : https://${FIREBASE_PROJECT_ID}.web.app`,
+    `Proje Kimliği    : ${FIREBASE_PROJECT_ID} (Koleksiyonlar: erpbrizz_*)`,
     `Son Doğrulama    : ${nowIso}`,
     'ÖNEMLİ: Bu dosya yerel diskte 0600 izniyle saklanır ve .gitignore ile Git deposuna gönderilmez.',
     '------------------------------------------------------------------------------------------------',
@@ -407,9 +411,11 @@ export async function provisionBrizzKidsCloud(options = {}) {
   };
 }
 
+export const provisionBrizzKidsCloud = provisionErpBrizzCloud;
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const rotate = process.argv.includes('--rotate-passwords');
-  provisionBrizzKidsCloud({ rotatePasswords: rotate })
+  provisionErpBrizzCloud({ rotatePasswords: rotate })
     .then((summary) => {
       console.log(JSON.stringify({ ok: true, ...summary }, null, 2));
     })

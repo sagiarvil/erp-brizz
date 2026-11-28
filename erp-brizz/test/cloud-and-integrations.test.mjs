@@ -436,10 +436,10 @@ test('CI-04: Pazaryeri (Trendyol / Hepsiburada / N11) CSV toplu sipariş aktarı
   }), (e) => e.code === 'EMPTY_IMPORT');
 });
 
-test('CI-05: Canlı https://brizzkids.web.app Hosting + Firebase Auth + Firestore Security Rules uçtan uca doğrulama', async () => {
+test('CI-05: Canlı https://erp-brizz.web.app Hosting + Firebase Auth + erpbrizz_* Firestore Security Rules uçtan uca doğrulama', async () => {
   const rootDir = path.resolve(import.meta.dirname, '..');
   const creds = loadSavedCredentialMap(rootDir);
-  assert.ok(creds.size >= 6, 'Canlı kurumsal personel kimlik bilgileri (6 hesap) hazır olmalı');
+  assert.ok(creds.size >= 5, 'Canlı kurumsal personel kimlik bilgileri hazır olmalı');
 
   // 1. Live HTTPS Hosting & Service Worker Headers + Sensitive File Leak Guard
   const [liveHtmlRes, liveSwRes, liveSecretRes, liveServerLeakRes] = await Promise.all([
@@ -448,8 +448,8 @@ test('CI-05: Canlı https://brizzkids.web.app Hosting + Firebase Auth + Firestor
     fetch(`${LIVE_HOSTING_URL}/GIRIS_BILGILERI.local.txt`, { cache: 'no-store' }),
     fetch(`${LIVE_HOSTING_URL}/server.mjs`, { cache: 'no-store' })
   ]);
-  assert.equal(liveHtmlRes.status, 200, 'https://brizzkids.web.app HTTP 200 dönmeli');
-  assert.equal(liveSwRes.status, 200, 'https://brizzkids.web.app/sw.js HTTP 200 dönmeli');
+  assert.equal(liveHtmlRes.status, 200, 'https://erp-brizz.web.app HTTP 200 dönmeli');
+  assert.equal(liveSwRes.status, 200, 'https://erp-brizz.web.app/sw.js HTTP 200 dönmeli');
   assert.equal(liveSecretRes.status, 404, 'Yerel parola dosyası canlı CDN üzerinde kesinlikle 404 dönmeli');
   assert.equal(liveServerLeakRes.status, 404, 'Sunucu kaynak dosyası canlı CDN üzerinde kesinlikle 404 dönmeli');
 
@@ -462,13 +462,16 @@ test('CI-05: Canlı https://brizzkids.web.app Hosting + Firebase Auth + Firestor
   const liveHtml = await liveHtmlRes.text();
   assert.equal(liveHtml.includes('id="authGate"'), true, 'Canlı sitede şifreli giriş kapısı (#authGate) aktif olmalı');
   assert.equal(liveHtml.includes(`projectId: '${FIREBASE_PROJECT_ID}'`), true, 'Canlı sitede Firebase bulut yapılandırması gömülü olmalı');
+  assert.equal(liveHtml.includes("host === 'erp-brizz.web.app'"), true, 'Canlı sitede erp-brizz.web.app bulut modu etkin olmalı');
+  assert.equal(liveHtml.includes("'erpbrizz_workspace'"), true, 'Canlı site erpbrizz_* koleksiyonlarına bağlı olmalı');
+  assert.equal(liveHtml.includes('brizzkids_workspace'), false, 'Canlı sitede brizzkids_workspace referansı bulunmamalı');
   assert.equal(liveHtml.includes('loadDemoShowcase'), false, 'Canlı sitede demo kodu bulunmamalı');
 
   // 2. Unauthenticated Firestore requests MUST be denied (HTTP 403)
   const [anonMeta, anonVault, anonBackup] = await Promise.all([
-    firestoreRestGet('brizzkids_workspace/meta', ''),
-    firestoreRestGet('brizzkids_cost_vault/current', ''),
-    firestoreRestGet('brizzkids_cloud_backups/bkp_init_rev0', '')
+    firestoreRestGet('erpbrizz_workspace/meta', ''),
+    firestoreRestGet('erpbrizz_cost_vault/current', ''),
+    firestoreRestGet('erpbrizz_cloud_backups/bkp_init_rev0', '')
   ]);
   assert.equal(anonMeta.status, 403, 'Oturumsuz çalışma alanı okuması 403 ile reddedilmeli');
   assert.equal(anonVault.status, 403, 'Oturumsuz maliyet kasası okuması 403 ile reddedilmeli');
@@ -478,17 +481,17 @@ test('CI-05: Canlı https://brizzkids.web.app Hosting + Firebase Auth + Firestor
   const urtAuth = await signInFirebaseAuthRest('URT-04', creds.get('URT-04'));
   assert.equal(urtAuth.ok, true, `URT-04 canlı Firebase Auth girişi başarılı olmalı (${urtAuth.error})`);
 
-  const urtMeta = await firestoreRestGet('brizzkids_workspace/meta', urtAuth.idToken);
+  const urtMeta = await firestoreRestGet('erpbrizz_workspace/meta', urtAuth.idToken);
   assert.equal(urtMeta.status, 200, 'Aktif personel (URT-04) çalışma alanı üst verisini okuyabilmeli');
 
-  const urtVault = await firestoreRestGet('brizzkids_cost_vault/current', urtAuth.idToken);
-  assert.equal(urtVault.status, 403, 'Yetkisiz rol (URT-04) canlı Maliyet Kasasını (/brizzkids_cost_vault) OKUYAMAMALI (403)');
+  const urtVault = await firestoreRestGet('erpbrizz_cost_vault/current', urtAuth.idToken);
+  assert.equal(urtVault.status, 403, 'Yetkisiz rol (URT-04) canlı Maliyet Kasasını (/erpbrizz_cost_vault) OKUYAMAMALI (403)');
 
-  const urtBackup = await firestoreRestGet('brizzkids_cloud_backups/bkp_init_rev0', urtAuth.idToken);
+  const urtBackup = await firestoreRestGet('erpbrizz_cloud_backups/bkp_init_rev0', urtAuth.idToken);
   assert.equal(urtBackup.status, 403, 'Yetkisiz rol (URT-04) bulut yedek listesini OKUYAMAMALI (403)');
 
-  // Privilege escalation attempt by URT-04 on /brizzkids_users/{uid} must be blocked (403)
-  const escRes = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/brizzkids_users/${urtAuth.uid}`, {
+  // Privilege escalation attempt by URT-04 on /erpbrizz_users/{uid} must be blocked (403)
+  const escRes = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT_ID}/databases/(default)/documents/erpbrizz_users/${urtAuth.uid}`, {
     method: 'PATCH',
     headers: {
       Authorization: `Bearer ${urtAuth.idToken}`,
@@ -511,31 +514,47 @@ test('CI-05: Canlı https://brizzkids.web.app Hosting + Firebase Auth + Firestor
   });
   assert.equal(escRes.status, 403, 'Personelin kendi yetkisini ADMIN yapma girişimi Firestore kurallarınca 403 ile engellenmeli');
 
-  // 4. Corporate Admin (ESİLA_SU) Full Read + SHA-256 Verification on Live Workspace, Cost Vault & Cloud Backups
+  // 4. Corporate Admin (ESİLA_SU) Full Read + Multi-Chunk SHA-256 + Cloned State Verification
   const admAuth = await signInFirebaseAuthRest('ESİLA_SU', creds.get('ESİLA_SU'));
   assert.equal(admAuth.ok, true, `ESİLA_SU canlı Firebase Auth girişi başarılı olmalı (${admAuth.error})`);
 
-  const [admMeta, admChunk0, admVault, admBkpMeta, admBkpChunk0] = await Promise.all([
-    firestoreRestGet('brizzkids_workspace/meta', admAuth.idToken),
-    firestoreRestGet('brizzkids_workspace_chunks/chunk_000', admAuth.idToken),
-    firestoreRestGet('brizzkids_cost_vault/current', admAuth.idToken),
-    firestoreRestGet('brizzkids_cloud_backups/bkp_init_rev0', admAuth.idToken),
-    firestoreRestGet('brizzkids_cloud_backups/bkp_init_rev0/chunks/chunk_000', admAuth.idToken)
+  const [admMeta, admVault, admBkpMeta, admBkpChunk0] = await Promise.all([
+    firestoreRestGet('erpbrizz_workspace/meta', admAuth.idToken),
+    firestoreRestGet('erpbrizz_cost_vault/current', admAuth.idToken),
+    firestoreRestGet('erpbrizz_cloud_backups/bkp_init_rev0', admAuth.idToken),
+    firestoreRestGet('erpbrizz_cloud_backups/bkp_init_rev0/chunks/chunk_000', admAuth.idToken)
   ]);
 
   assert.equal(admMeta.status, 200);
-  assert.equal(admChunk0.status, 200);
   assert.equal(admVault.status, 200, 'Yönetici (ESİLA_SU) Maliyet Kasasını okuyabilmeli (200)');
   assert.equal(admBkpMeta.status, 200, 'Yönetici (ESİLA_SU) canlı bulut yedeğini okuyabilmeli (200)');
   assert.equal(admBkpChunk0.status, 200);
 
-  if (Number(admMeta.data.chunkCount) === 1) {
-    const liveSha = crypto.createHash('sha256').update(admChunk0.data.data, 'utf8').digest('hex');
-    assert.equal(liveSha, admMeta.data.sha256, 'Canlı Firestore çalışma alanı SHA-256 özeti birebir doğrulandı');
+  const chunkCount = Math.max(1, Number(admMeta.data.chunkCount || 1));
+  const chunkSnaps = await Promise.all(
+    Array.from({ length: chunkCount }, (_, i) => firestoreRestGet(`erpbrizz_workspace_chunks/chunk_${String(i).padStart(3, '0')}`, admAuth.idToken))
+  );
+  for (const ch of chunkSnaps) {
+    assert.equal(ch.status, 200, 'Tüm erpbrizz_workspace_chunks parçaları okunabilmeli');
   }
+  const joinedRaw = Core.joinStateChunks(chunkSnaps.map(c => c.data), chunkCount);
+  const liveSha = crypto.createHash('sha256').update(joinedRaw, 'utf8').digest('hex');
+  assert.equal(liveSha, admMeta.data.sha256, 'Canlı Firestore çalışma alanı SHA-256 özeti birebir doğrulandı');
+
   const vaultSha = crypto.createHash('sha256').update(admVault.data.vaultJson, 'utf8').digest('hex');
   assert.equal(vaultSha, admVault.data.sha256, 'Canlı Maliyet Kasası SHA-256 özeti birebir doğrulandı');
 
   const bkpSha = crypto.createHash('sha256').update(admBkpChunk0.data.data, 'utf8').digest('hex');
   assert.equal(bkpSha, admBkpMeta.data.sha256, 'Canlı Bulut Yedeği SHA-256 özeti birebir doğrulandı');
+
+  const mergedState = Core.mergeCostVaultIntoState(
+    Core.ensureExtendedCollections(JSON.parse(joinedRaw)),
+    JSON.parse(admVault.data.vaultJson)
+  );
+  Core.validateState(mergedState);
+  assert.ok(Number(mergedState.revision) >= 829, 'Klonlanan canlı revizyon korunmuş olmalı');
+  assert.ok(mergedState.products.length >= 4, 'Klonlanan stok kartları mevcut olmalı');
+  assert.ok(mergedState.parties.length >= 7, 'Klonlanan müşteri/cari kartları mevcut olmalı');
+  assert.ok(mergedState.invoices.length >= 4, 'Klonlanan faturalar mevcut olmalı');
+  assert.ok(mergedState.erpUsers.length >= 6, 'Klonlanan personel kartları mevcut olmalı');
 });

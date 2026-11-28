@@ -33,6 +33,27 @@ service cloud.firestore {
     // 10. /brizzkids_presence/{uid}
     //    Live session heartbeat (`uid == request.auth.uid`). Read: active staff. Write: self active staff.
     //
+    // Isolated ERP-Brizz Cloud Collections (Mirrored Spark-Plan RBAC & Multi-Tenant):
+    // 11. /erpbrizz_backups/{backupId}
+    //    Read: `role == 'admin'` or `tenantId == 'erpbrizz'`. Write: `role == 'admin'`.
+    // 12. /erpbrizz_sync/{docId}
+    //    Read/Create/Update: `tenantId == 'erpbrizz'` or `role == 'admin'`. Delete: `admin`.
+    // 13. /erpbrizz_users/{uid}
+    //    Isolated ERP-Brizz staff directory & RBAC profile (`roleKey` in ADMIN, MUHASEBE, URETIM, DEPO, ETICARET).
+    //    Get: self or active erpbrizz staff. List: active erpbrizz staff. Create/Update/Delete: ERP-Brizz Cloud ADMIN.
+    // 14. /erpbrizz_workspace/{docId}
+    //    Workspace state pointer (`docId == 'meta'`). Read/Create/Update: active erpbrizz staff. Delete: ERP-Brizz Cloud ADMIN.
+    // 15. /erpbrizz_workspace_chunks/{chunkId}
+    //    Chunked ERP state (`index` 0..49, `data` <= 750 KB). Read/Create/Update: active erpbrizz staff. Delete: ERP-Brizz Cloud ADMIN.
+    // 16. /erpbrizz_cost_vault/{docId}
+    //    Sensitive BOM/unit-cost vault. Read/Create/Update: ADMIN or `canSeeCost == true`. Delete: ERP-Brizz Cloud ADMIN.
+    // 17. /erpbrizz_cmd_log/{cmdDocId}
+    //    Append-only audit command log (`actorUid == request.auth.uid`). Update: never. Delete: ERP-Brizz Cloud ADMIN.
+    // 18. /erpbrizz_cloud_backups/{backupId} & /chunks/{chunkId}
+    //    Immutable cloud snapshots. Read: ADMIN or MUHASEBE. Create: active erpbrizz staff. Update: never. Delete: ERP-Brizz Cloud ADMIN.
+    // 19. /erpbrizz_presence/{uid}
+    //    Live session heartbeat (`uid == request.auth.uid`). Read: active erpbrizz staff. Write: self active erpbrizz staff.
+    //
     // ===============================================================
 
     // ===============================================================
@@ -65,6 +86,10 @@ service cloud.firestore {
 
     function isBrizzKidsAuthorized() {
       return isAuthenticated() && (hasTenant('brizzkids') || isAdmin());
+    }
+
+    function isErpBrizzAuthorized() {
+      return isAuthenticated() && (hasTenant('erpbrizz') || isAdmin());
     }
 
     function isDepoPratikAuthorized() {
@@ -193,6 +218,43 @@ service cloud.firestore {
     }
 
     // ===============================================================
+    // Document-Backed Staff RBAC Helper Functions — ERP-Brizz (Spark Plan)
+    // ===============================================================
+
+    function erpbrizzStaffDocPath() {
+      return /databases/$(database)/documents/erpbrizz_users/$(request.auth.uid);
+    }
+
+    function erpbrizzStaffData() {
+      return get(erpbrizzStaffDocPath()).data;
+    }
+
+    function isErpBrizzActiveStaff() {
+      return isAuthenticated() &&
+             exists(erpbrizzStaffDocPath()) &&
+             ('active' in erpbrizzStaffData()) &&
+             erpbrizzStaffData().active == true;
+    }
+
+    function isErpBrizzCloudAdmin() {
+      return isErpBrizzActiveStaff() &&
+             ('roleKey' in erpbrizzStaffData()) &&
+             erpbrizzStaffData().roleKey == 'ADMIN';
+    }
+
+    function canReadErpBrizzCloudCost() {
+      return isErpBrizzActiveStaff() &&
+             ((('roleKey' in erpbrizzStaffData()) && erpbrizzStaffData().roleKey == 'ADMIN') ||
+              (('canSeeCost' in erpbrizzStaffData()) && erpbrizzStaffData().canSeeCost == true));
+    }
+
+    function canReadErpBrizzCloudBackups() {
+      return isErpBrizzActiveStaff() &&
+             ('roleKey' in erpbrizzStaffData()) &&
+             (erpbrizzStaffData().roleKey == 'ADMIN' || erpbrizzStaffData().roleKey == 'MUHASEBE');
+    }
+
+    // ===============================================================
     // Domain Validators (Called on BOTH create and update)
     // ===============================================================
 
@@ -254,6 +316,51 @@ service cloud.firestore {
              isValidTimestampOrIso(data.updatedAt) &&
              (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
              (!('tenantId' in data) || data.tenantId == 'brizzkids') &&
+             validStringLength('dataJson', 2, 950000) &&
+             isValidOptionalString('staffName', 1, 120) &&
+             isValidOptionalString('checksum', 8, 128) &&
+             isValidOptionalString('digest', 8, 128) &&
+             isValidOptionalString('uid', 1, 128);
+    }
+
+    function isValidErpBrizzBackupDoc(data) {
+      return data is map &&
+             data.keys().size() > 0 &&
+             hasOnlyAllowedFields([
+               'id', 'instanceId', 'tenantId', 'uid', 'revision',
+               'createdAt', 'updatedAt', 'staffName', 'checksum',
+               'digest', 'format', 'version', 'raw', 'dataJson', 'vault', 'notes'
+             ]) &&
+             (!('tenantId' in data) || (data.tenantId is string && data.tenantId in ['erpbrizz', 'brizzkids'])) &&
+             (!('revision' in data) || (data.revision is int && data.revision >= 0)) &&
+             (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
+             (!('updatedAt' in data) || isValidTimestampOrIso(data.updatedAt)) &&
+             isValidOptionalString('id', 1, 128) &&
+             isValidOptionalString('instanceId', 1, 128) &&
+             isValidOptionalString('uid', 1, 128) &&
+             isValidOptionalString('staffName', 1, 120) &&
+             isValidOptionalString('checksum', 8, 128) &&
+             isValidOptionalString('digest', 8, 128) &&
+             isValidOptionalString('format', 1, 40) &&
+             isValidOptionalString('version', 1, 40) &&
+             isValidOptionalString('raw', 2, 950000) &&
+             isValidOptionalString('dataJson', 2, 950000) &&
+             isValidOptionalString('vault', 2, 950000) &&
+             isValidOptionalString('notes', 0, 2000);
+    }
+
+    function isValidErpBrizzSyncSnapshot(data) {
+      return data is map &&
+             hasRequiredFields(['revision', 'updatedAt', 'dataJson']) &&
+             hasOnlyAllowedFields([
+               'revision', 'updatedAt', 'createdAt', 'staffName',
+               'dataJson', 'checksum', 'digest', 'tenantId', 'uid'
+             ]) &&
+             data.revision is int &&
+             data.revision >= 0 &&
+             isValidTimestampOrIso(data.updatedAt) &&
+             (!('createdAt' in data) || isValidTimestampOrIso(data.createdAt)) &&
+             (!('tenantId' in data) || (data.tenantId is string && data.tenantId in ['erpbrizz', 'brizzkids'])) &&
              validStringLength('dataJson', 2, 950000) &&
              isValidOptionalString('staffName', 1, 120) &&
              isValidOptionalString('checksum', 8, 128) &&
@@ -554,6 +661,99 @@ service cloud.firestore {
       allow create, update: if isDepoPratikAuthorized() &&
                                (docId == 'live_state' || docId.matches('^chunk_[0-9]+$'));
       allow delete: if isAdmin();
+    }
+
+    // ===============================================================
+    // Isolated ERP-Brizz Multi-Tenant & Spark-Plan Cloud ERP Rules
+    // ===============================================================
+
+    match /erpbrizz_backups/{backupId} {
+      allow read: if isErpBrizzAuthorized();
+      allow create: if isAdmin() &&
+                       isValidErpBrizzBackupDoc(request.resource.data) &&
+                       uidUnchanged();
+      allow update: if isAdmin() &&
+                       isValidErpBrizzBackupDoc(request.resource.data) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['id', 'tenantId', 'createdAt', 'checksum']);
+      allow delete: if isAdmin();
+    }
+
+    match /erpbrizz_sync/{docId} {
+      allow read: if isErpBrizzAuthorized();
+      allow create: if isErpBrizzAuthorized() &&
+                       isValidErpBrizzSyncSnapshot(request.resource.data) &&
+                       uidUnchanged();
+      allow update: if isErpBrizzAuthorized() &&
+                       isValidErpBrizzSyncSnapshot(request.resource.data) &&
+                       uidNotModified() &&
+                       areImmutableFieldsUnchanged(['tenantId', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    match /erpbrizz_users/{uid} {
+      allow get: if (isAuthenticated() && request.auth.uid == uid) || isErpBrizzActiveStaff();
+      allow list: if isErpBrizzActiveStaff();
+      allow create: if isErpBrizzCloudAdmin() &&
+                       isValidStaffUser(request.resource.data, uid);
+      allow update: if isErpBrizzCloudAdmin() &&
+                       isValidStaffUser(request.resource.data, uid) &&
+                       (!('createdAt' in resource.data) || request.resource.data.createdAt == resource.data.createdAt);
+      allow delete: if isErpBrizzCloudAdmin();
+    }
+
+    match /erpbrizz_workspace/{docId} {
+      allow read: if isErpBrizzActiveStaff();
+      allow create, update: if isErpBrizzActiveStaff() &&
+                               docId == 'meta' &&
+                               isValidWorkspaceMeta(request.resource.data);
+      allow delete: if isErpBrizzCloudAdmin();
+    }
+
+    match /erpbrizz_workspace_chunks/{chunkId} {
+      allow read: if isErpBrizzActiveStaff();
+      allow create, update: if isErpBrizzActiveStaff() &&
+                               isValidWorkspaceChunk(request.resource.data);
+      allow delete: if isErpBrizzCloudAdmin();
+    }
+
+    match /erpbrizz_cost_vault/{docId} {
+      allow read: if canReadErpBrizzCloudCost();
+      allow create, update: if canReadErpBrizzCloudCost() &&
+                               isValidCostVault(request.resource.data);
+      allow delete: if isErpBrizzCloudAdmin();
+    }
+
+    match /erpbrizz_cmd_log/{cmdDocId} {
+      allow read: if isErpBrizzActiveStaff();
+      allow create: if isErpBrizzActiveStaff() &&
+                       isValidCmdLog(request.resource.data);
+      allow update: if false;
+      allow delete: if isErpBrizzCloudAdmin();
+    }
+
+    match /erpbrizz_cloud_backups/{backupId} {
+      allow read: if canReadErpBrizzCloudBackups();
+      allow create: if isErpBrizzActiveStaff() &&
+                       isValidCloudBackupMeta(request.resource.data, backupId);
+      allow update: if false;
+      allow delete: if isErpBrizzCloudAdmin();
+
+      match /chunks/{chunkId} {
+        allow read: if canReadErpBrizzCloudBackups();
+        allow create: if isErpBrizzActiveStaff() &&
+                         isValidCloudBackupChunk(request.resource.data);
+        allow update: if false;
+        allow delete: if isErpBrizzCloudAdmin();
+      }
+    }
+
+    match /erpbrizz_presence/{uid} {
+      allow read: if isErpBrizzActiveStaff();
+      allow create, update: if isErpBrizzActiveStaff() &&
+                               request.auth.uid == uid &&
+                               isValidPresenceDoc(request.resource.data, uid);
+      allow delete: if (isAuthenticated() && request.auth.uid == uid) || isErpBrizzCloudAdmin();
     }
 
     // Strict deny-by-default fallback
