@@ -558,3 +558,28 @@ test('CI-05: Canlı https://erp-brizz.web.app Hosting + Firebase Auth + erpbrizz
   assert.ok(mergedState.invoices.length >= 4, 'Klonlanan faturalar mevcut olmalı');
   assert.ok(mergedState.erpUsers.length >= 6, 'Klonlanan personel kartları mevcut olmalı');
 });
+
+test('CI-06: Sıfır veri kaybı yedekleme güvenceleri ve eşzamanlı çoklu tarayıcı senkron sertleştirmesi', () => {
+  const html = fs.readFileSync(path.resolve(import.meta.dirname, '../index.html'), 'utf8');
+
+  // 1. Otomatik bulut yedeği yalnızca canCost (yönetici/muhasebe) işlemlerinde tetiklenmeli (maliyetsiz yarım yedek üretimi engellenmeli)
+  assert.ok(html.includes('const autoDue=canCost&&'), 'Otomatik bulut yedeği canCost şartına bağlı olmalı');
+  assert.ok(html.includes("createdAtIso.replace(/[-:.TZ]/g,'').slice(0,17)"), 'Yedek kimliği aynı saniyede çakışmaması için milisaniye içermeli');
+
+  // 2. writeCloudCommand içinde lastBackupRevision yedek yazımı tamamlanmadan ileri atılmamalı
+  assert.ok(html.includes('lastBackupRevision:prevBkpRev'), 'Ana işlem sırasında lastBackupRevision erken güncellenmemeli');
+  assert.ok(html.includes("await writeCloudBackupSnapshot(sdk,'auto'"), 'Otomatik bulut yedeği arka planda sessiz yutulmamalı, beklenmeli');
+
+  // 3. Geri yükleme öncesi mevcut verinin güvenlik yedeği fail-closed zorunlu olmalı ve eksik Cost Vault yedeği reddedilmeli
+  assert.ok(html.includes("await createCloudBackupNow('pre_restore')"), 'Geri yükleme öncesi zorunlu pre_restore güvenlik yedeği alınmalı');
+  assert.equal(html.includes('await createCloudBackupNow().catch(()=>{})'), false, 'Geri yükleme öncesi güvenlik yedeği hatası asla sessizce yutulmamalı');
+  assert.ok(html.includes("data-action=\"restore-cloud-backup\""), 'Bulut yedek listesinde güvenli geri yükleme düğmesi bulunmalı');
+  assert.ok(html.includes('if(!dl.hasCostVault)throw new Error'), 'Maliyet Kasası içermeyen yedek geri yüklenmeye karşı engellenmeli');
+  assert.ok(html.includes("createCloudBackupNow('auto_catchup')"), 'Yönetici açılışında bekleyen otomatik yedek telafisi çalışmalı');
+
+  // 4. Çoklu tarayıcı eşzamanlı senkronizasyonunda self-echo engeli, yazma odağı koruması ve bağlantı kopma uyarısı bulunmalı
+  assert.ok(html.includes('function isUserTypingInContent()'), 'Aktif form girdisinde yazı yazarken odak koruma yardımcısı mevcut olmalı');
+  assert.ok(html.includes('_pendingCloudUiRefresh=true'), 'Yazma sırasında gelen senkron güncellemesi odak bozmadan kuyruklanmalı');
+  assert.ok(html.includes('Number(ev.revision)===Number(ui.state?.revision)'), 'Aynı revizyonda gereksiz çift senkron okuması atlanmalı');
+  assert.ok(html.includes("Yeniden Bağlanıyor #"), 'Bulut dinleyici kopması üst senkron rozetinde gösterilmeli');
+});
