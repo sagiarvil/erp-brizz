@@ -1,5 +1,5 @@
 /* ERP-Brizz — Production PWA Service Worker (Static Shell Only, Zero API Caching) */
-const CACHE_NAME = 'erp-brizz-shell-v10.14.31';
+const CACHE_NAME = 'erp-brizz-shell-v10.14.32';
 const STATIC_ASSETS = ['/manifest.json', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

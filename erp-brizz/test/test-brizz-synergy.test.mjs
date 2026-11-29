@@ -13,6 +13,7 @@ import {
   parseMarketplaceOrdersCsv,
   productTotalQty,
   partyOpenBalance,
+  docReceivableOutstanding,
   partyStatementRows,
   TDHP_ACCOUNTS
 } from '../core.mjs';
@@ -249,4 +250,61 @@ test('SY-05: Cari Ekstre Düzenle/Sil, payment.update, dispatch.update, fire.del
   assert.equal(productTotalQty(st, 'p_ex'), '100000', 'Sipariş silinince teslim edilen stok geri düşmeli');
   assert.equal(partyOpenBalance(st, 't_ex').payableMinor, '0', 'Sipariş silinince tedarikçi borcu geri alınmalı');
   assert.equal(partyStatementRows(st, 't_ex').length, 0);
+});
+
+test('SY-06: Müşteri Fatura Kesimi (Kısmi Banka Tahsilatı + Stok Düşümü + Cari + FIFO Kapama & validateState)', () => {
+  const html = fs.readFileSync(INDEX_PATH, 'utf8');
+  for (const tok of ['id="fPayAmt"', 'id="fBankSel"', 'data-form="inv-collect-pay"', 'fatLivePayInfo', 'Otomatik (Açık Faturaları Sırayla Kapat)']) {
+    assert.ok(html.includes(tok), `Fatura/tahsilat UI sözleşmesi eksik: ${tok}`);
+  }
+
+  let st = newState('TEST-FAT-PAY', 'Fatura Tahsilat Test');
+  st = runCmd(st, 'card.save', { id: 'bnk_t', collection: 'bankCards', code: 'BNK1', name: 'Ziraat Bankası', amount: '5000,00' });
+  st = runCmd(st, 'product.create', { id: 'p_f1', sku: 'SKU-F1', name: 'Eşofman Alt', sizes: ['Adet'], unitPrice: '210,00', initialQty: '100', station: 'depo', card: { costPrice: '110,00' } });
+  st = runCmd(st, 'party.create', { id: 'c_f1', code: 'CRI-F1', name: 'Müşteri Akın', role: 'musteri' });
+
+  // 1. Fazla ödeme girişi reddedilmeli (OVERPAY)
+  assert.throws(
+    () => runCmd(st, 'invoice.post', { id: 'inv_over', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-OVR', partyId: 'c_f1', productId: 'p_f1', station: 'depo', qty: '10', unitPrice: '210,00', vatRate: '10', payMode: 'CASH', payAmount: '3000,00' }),
+    (err) => err?.code === 'OVERPAY'
+  );
+
+  // 2. Fatura kesilirken Banka hesabına kısmi 1.000,00 TL tahsilat (Fatura toplam: 2.310,00 TL)
+  st = runCmd(st, 'invoice.post', {
+    id: 'inv_f1', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-2026-80001',
+    partyId: 'c_f1', productId: 'p_f1', station: 'depo',
+    qty: '10', unitPrice: '210,00', vatRate: '10',
+    payMode: 'BANK', payAmount: '1000,00', bankName: 'Ziraat Bankası'
+  });
+  assert.equal(productTotalQty(st, 'p_f1'), '90000', 'Stok 100 -> 90 düşmeli');
+  assert.equal(st.bankCards[0].amountMinor, '600000', 'Banka bakiyesi +1.000 TL artmalı');
+  assert.equal(docReceivableOutstanding(st, 'inv_f1'), '131000', 'Fatura kalanı 1.310 TL olmalı');
+  assert.equal(partyOpenBalance(st, 'c_f1').receivableMinor, '131000', 'Cari bakiye 1.310 TL olmalı');
+  assert.equal(validateState(st), true);
+
+  // 3. İkinci açık fatura (5 x 210 + %10 KDV = 1.155,00 TL), toplam açık = 2.465,00 TL
+  st = runCmd(st, 'invoice.post', {
+    id: 'inv_f2', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-2026-80002',
+    partyId: 'c_f1', productId: 'p_f1', station: 'depo',
+    qty: '5', unitPrice: '210,00', vatRate: '10', payMode: 'OPEN'
+  });
+  assert.equal(productTotalQty(st, 'p_f1'), '85000');
+  assert.equal(partyOpenBalance(st, 'c_f1').receivableMinor, '246500');
+
+  // 4. Cari tahsilatından (docId olmadan, FIFO) 2.000,00 TL ödeme al -> inv_f1 tam kapanmalı, inv_f2'den 690 TL düşmeli (kalan 465 TL)
+  st = runCmd(st, 'payment.receive', { id: 'pay_fifo1', partyId: 'c_f1', amount: '2000,00', method: 'CASH', note: 'Cari Hesap Nakit' });
+  assert.equal(docReceivableOutstanding(st, 'inv_f1'), '0', 'İlk fatura FIFO ile tamamen kapanmalı');
+  assert.equal(docReceivableOutstanding(st, 'inv_f2'), '46500', 'İkinci faturada kalan 465,00 TL kalmalı');
+  assert.equal(partyOpenBalance(st, 'c_f1').receivableMinor, '46500');
+  assert.equal(st.payments.length, st.allocations.length, '1:1 tahsilat-mahsup değişmezi korunmalı');
+  assert.equal(validateState(st), true);
+  assert.equal(computeTdhpTrialBalance(st).diffMinor, '0');
+
+  // 5. Kalan 465,00 TL'yi Fatura Öde (docId: inv_f2) ile kapat -> Cari 0,00 TL
+  st = runCmd(st, 'payment.receive', { id: 'pay_end', docId: 'inv_f2', partyId: 'c_f1', amount: '465,00', method: 'CARD', note: 'Kart Kapanış' });
+  assert.equal(docReceivableOutstanding(st, 'inv_f2'), '0');
+  assert.equal(partyOpenBalance(st, 'c_f1').receivableMinor, '0');
+  assert.equal(productTotalQty(st, 'p_f1'), '85000');
+  assert.equal(validateState(st), true);
+  assert.equal(computeTdhpTrialBalance(st).diffMinor, '0');
 });

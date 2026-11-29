@@ -482,169 +482,71 @@ function calcBomTotals(materials, operations) {
 }
 
 function calcTextileBatchMetrics(prodRows = [], explicitBatchQty = 0, percentAdjust = 0) {
-  let totalCost = 0;
-  let fabricKg = 0;
-  let detectedAdetQty = 0;
-  let filledCount = 0;
-  let totalQty = 0;
-
+  let detectedAdetQty = 0, filledCount = 0, fabricKg = 0;
+  const r2 = n => Math.round(n * 100) / 100;
+  const isFab = (u, stg) => u === 'Kg' || u === 'Metre' || u === 'Top' || /kumaş|kumas|ribana|iplik|kaşkorse|garnitür|astar/i.test(stg);
   const toNumSafe = v => {
     if (v === null || v === undefined) return 0;
     if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
     const str = String(v).trim().replace(/\s+/g, '');
     if (!str) return 0;
     let clean = str;
-    const lastDot = clean.lastIndexOf('.');
-    const lastComma = clean.lastIndexOf(',');
-    if (lastDot !== -1 && lastComma !== -1) {
-      if (lastComma > lastDot) clean = clean.replace(/\./g, '').replace(',', '.');
-      else clean = clean.replace(/,/g, '');
-    } else if (lastComma !== -1) {
-      clean = clean.replace(',', '.');
-    }
+    const ld = clean.lastIndexOf('.'), lc = clean.lastIndexOf(',');
+    if (ld !== -1 && lc !== -1) clean = lc > ld ? clean.replace(/\./g, '').replace(',', '.') : clean.replace(/,/g, '');
+    else if (lc !== -1) clean = clean.replace(',', '.');
     const n = parseFloat(clean);
     return Number.isFinite(n) ? n : 0;
   };
-
-  let pctVal = 0;
-  let pctDir = '+';
-  if (typeof percentAdjust === 'number') {
-    pctVal = Math.abs(percentAdjust);
-    pctDir = percentAdjust < 0 ? '-' : '+';
-  } else if (percentAdjust && typeof percentAdjust === 'object') {
-    pctVal = toNumSafe(percentAdjust.pct || percentAdjust.val || percentAdjust.value || 0);
-    pctDir = percentAdjust.dir === '-' ? '-' : '+';
-  }
+  let pctVal = 0, pctDir = '+';
+  if (typeof percentAdjust === 'number') { pctVal = Math.abs(percentAdjust); pctDir = percentAdjust < 0 ? '-' : '+'; }
+  else if (percentAdjust && typeof percentAdjust === 'object') { pctVal = toNumSafe(percentAdjust.pct || percentAdjust.val || percentAdjust.value || 0); pctDir = percentAdjust.dir === '-' ? '-' : '+'; }
 
   const rows = Array.isArray(prodRows) ? prodRows : [];
   rows.forEach(r => {
-    const q = toNumSafe(r?.qty);
-    const pr = toNumSafe(r?.unitPrice);
-    const lineTot = Math.round(q * pr * 100) / 100;
-    const stage = String(r?.stage || '').toLocaleLowerCase('tr-TR');
-    const unit = String(r?.unit || 'Adet');
-
+    const q = toNumSafe(r?.qty), pr = toNumSafe(r?.unitPrice), unit = String(r?.unit || 'Adet');
     if (String(r?.itemName || '').trim() || q > 0 || pr > 0) filledCount++;
-    if (q > 0) totalQty += q;
-    if (lineTot > 0) totalCost += lineTot;
-
-    const isFabric = unit === 'Kg' || unit === 'Metre' || unit === 'Top' || stage.includes('kumaş') || stage.includes('kumas') || stage.includes('ribana') || stage.includes('iplik') || stage.includes('kaşkorse') || stage.includes('garnitür') || stage.includes('astar');
-    if (isFabric) {
-      if (unit === 'Gr') fabricKg += (q / 1000);
-      else fabricKg += q;
-    }
-
-    if (unit === 'Adet' && q > 0 && !detectedAdetQty) {
-      detectedAdetQty = q;
-    }
+    if (isFab(unit, String(r?.stage || '').toLocaleLowerCase('tr-TR'))) fabricKg += unit === 'Gr' ? (q / 1000) : q;
+    if (unit === 'Adet' && q > 0 && !detectedAdetQty) detectedAdetQty = q;
   });
-
   const effBatchQty = toNumSafe(explicitBatchQty) > 0 ? toNumSafe(explicitBatchQty) : (detectedAdetQty > 0 ? detectedAdetQty : 0);
-
-  let calcFabricCost = 0;
-  let calcFabricCount = 0;
-  let calcFasonCost = 0;
-  let calcFasonCount = 0;
+  let calcFabricCost = 0, calcFabricCount = 0, calcFasonCost = 0, calcFasonCount = 0;
 
   const rowShares = rows.map(r => {
-    const q = toNumSafe(r?.qty);
-    const pr = toNumSafe(r?.unitPrice);
-    const stage = String(r?.stage || '').toLocaleLowerCase('tr-TR');
-    const unit = String(r?.unit || 'Adet');
-    const isFabric = unit === 'Kg' || unit === 'Metre' || unit === 'Top' || stage.includes('kumaş') || stage.includes('kumas') || stage.includes('ribana') || stage.includes('iplik') || stage.includes('kaşkorse') || stage.includes('garnitür') || stage.includes('astar');
-
-    // Fason / İşçilik satırları (Kesim, Baskı, Dikim, Ütü vb.): Kullanıcı miktar girmeyip birim fiyat girdiyse, parti adedi çarpan olarak çalışır ("çarpan parti")
-    let effectiveQty = q;
-    if (unit === 'Adet' && q <= 0 && pr > 0 && effBatchQty > 0) {
-      effectiveQty = effBatchQty;
-    }
-
-    const lineTot = Math.round(effectiveQty * pr * 100) / 100;
+    const q = toNumSafe(r?.qty), pr = toNumSafe(r?.unitPrice), stage = String(r?.stage || '').toLocaleLowerCase('tr-TR'), unit = String(r?.unit || 'Adet');
+    const isFabric = isFab(unit, stage);
+    const effectiveQty = (unit === 'Adet' && q <= 0 && pr > 0 && effBatchQty > 0) ? effBatchQty : q;
+    const lineTot = r2(effectiveQty * pr);
+    const isAccessory = /aksesuar|düğme|dugme|ilik|fermuar|etiket|kutu|lastik|malzeme/i.test(stage);
     let share = 0;
-    const isAccessory = stage.includes('aksesuar') || stage.includes('düğme') || stage.includes('dugme') || stage.includes('ilik') || stage.includes('fermuar') || stage.includes('etiket') || stage.includes('kutu') || stage.includes('lastik') || stage.includes('malzeme');
-    if (unit === 'Adet') {
-      share = (pr > 0 && effectiveQty > 0 && effBatchQty > 0 && effectiveQty !== effBatchQty && isAccessory)
-        ? Math.round((lineTot / effBatchQty) * 100) / 100
-        : (pr > 0 ? pr : 0);
-    } else if (effBatchQty > 0) {
-      share = Math.round((lineTot / effBatchQty) * 100) / 100;
-    }
-
-    if (isFabric) {
-      calcFabricCost += lineTot;
-      if (q > 0 || pr > 0 || String(r?.itemName || '').trim()) calcFabricCount++;
-    } else {
-      calcFasonCost += lineTot;
-      if (q > 0 || pr > 0 || String(r?.itemName || '').trim()) calcFasonCount++;
-    }
-
+    if (unit === 'Adet') share = (pr > 0 && effectiveQty > 0 && effBatchQty > 0 && effectiveQty !== effBatchQty && isAccessory) ? r2(lineTot / effBatchQty) : (pr > 0 ? pr : 0);
+    else if (effBatchQty > 0) share = r2(lineTot / effBatchQty);
+    const active = q > 0 || pr > 0 || String(r?.itemName || '').trim();
+    if (isFabric) { calcFabricCost += lineTot; if (active) calcFabricCount++; }
+    else { calcFasonCost += lineTot; if (active) calcFasonCount++; }
     return { lineTot, share, effectiveQty, isFabric };
   });
 
-  let calcTotalCost = 0;
-  let calcTotalQty = 0;
+  const totalCost = r2(rowShares.reduce((a, rs) => a + (rs.lineTot > 0 ? rs.lineTot : 0), 0));
+  const totalQty = rowShares.reduce((a, rs) => a + (rs.effectiveQty > 0 ? rs.effectiveQty : 0), 0);
+  const fabricCost = r2(calcFabricCost), fasonCost = r2(calcFasonCost);
+  const fabricUnitCost = r2(rowShares.filter(rs => rs.isFabric).reduce((a, rs) => a + (rs.share || 0), 0));
+  const fasonUnitCost = r2(rowShares.filter(rs => !rs.isFabric).reduce((a, rs) => a + (rs.share || 0), 0));
+  const unitCost = r2(fabricUnitCost + fasonUnitCost);
+  let runFab = 0, runFas = fabricUnitCost;
   rowShares.forEach(rs => {
-    if (rs.lineTot > 0) calcTotalCost += rs.lineTot;
-    if (rs.effectiveQty > 0) calcTotalQty += rs.effectiveQty;
+    if (rs.isFabric) { runFab = r2(runFab + (rs.share || 0)); rs.cumulativeShare = runFab; }
+    else { runFas = r2(runFas + (rs.share || 0)); rs.cumulativeShare = runFas; }
   });
-  totalCost = Math.round(calcTotalCost * 100) / 100;
-  totalQty = calcTotalQty;
-
-  const fabricCost = Math.round(calcFabricCost * 100) / 100;
-  const fasonCost = Math.round(calcFasonCost * 100) / 100;
-
-  const fabricUnitCost = Math.round(rowShares.filter(rs => rs.isFabric).reduce((acc, rs) => acc + (rs.share || 0), 0) * 100) / 100;
-  const fasonUnitCost = Math.round(rowShares.filter(rs => !rs.isFabric).reduce((acc, rs) => acc + (rs.share || 0), 0) * 100) / 100;
-  const unitCost = Math.round((fabricUnitCost + fasonUnitCost) * 100) / 100;
-
-  // Kademeli / Birikimli (Yürüyen) Birim Maliyet Hesabı: Kumaş payı üzerine her fason işleminin kümülatif eklenmesi
-  let runningFabricShare = 0;
-  let runningFasonShare = fabricUnitCost;
-  rowShares.forEach(rs => {
-    if (rs.isFabric) {
-      runningFabricShare = Math.round((runningFabricShare + (rs.share || 0)) * 100) / 100;
-      rs.cumulativeShare = runningFabricShare;
-    } else {
-      runningFasonShare = Math.round((runningFasonShare + (rs.share || 0)) * 100) / 100;
-      rs.cumulativeShare = runningFasonShare;
-    }
-  });
-
   const fabricGramPerPiece = (effBatchQty > 0 && fabricKg > 0) ? ((fabricKg * 1000) / effBatchQty) : 0;
-  const fabricKgPerPiece = fabricGramPerPiece / 1000;
-
-  // Yüzdelik (+ / - %) Fire / Marj / İskonto Hesabı
   const adjustRate = (pctDir === '-' ? -1 : 1) * (pctVal / 100);
-  const adjustUnitDiff = Math.round(unitCost * adjustRate * 100) / 100;
-  const finalUnitCost = Math.max(0, Math.round((unitCost + adjustUnitDiff) * 100) / 100);
-  const adjustTotalDiff = Math.round(totalCost * adjustRate * 100) / 100;
-  const finalTotalCost = Math.max(0, Math.round((totalCost + adjustTotalDiff) * 100) / 100);
-
+  const adjustUnitDiff = r2(unitCost * adjustRate), finalUnitCost = Math.max(0, r2(unitCost + adjustUnitDiff));
+  const adjustTotalDiff = r2(totalCost * adjustRate), finalTotalCost = Math.max(0, r2(totalCost + adjustTotalDiff));
   return {
-    filledCount,
-    totalCost,
-    totalQty,
-    fabricKg,
-    fabricCost,
-    fabricUnitCost,
-    fabricCount: calcFabricCount,
-    fasonCost,
-    fasonUnitCost,
-    fasonCount: calcFasonCount,
-    detectedAdetQty,
-    effBatchQty,
-    unitCost,
-    cumulativeUnitCost: unitCost,
-    cumulativeTotalCost: totalCost,
-    pctVal,
-    pctDir,
-    adjustUnitDiff,
-    finalUnitCost,
-    adjustTotalDiff,
-    finalTotalCost,
-    fabricGramPerPiece,
-    fabricKgPerPiece,
-    rowShares
+    filledCount, totalCost, totalQty, fabricKg, fabricCost, fabricUnitCost, fabricCount: calcFabricCount,
+    fasonCost, fasonUnitCost, fasonCount: calcFasonCount, detectedAdetQty, effBatchQty, unitCost,
+    cumulativeUnitCost: unitCost, cumulativeTotalCost: totalCost, pctVal, pctDir,
+    adjustUnitDiff, finalUnitCost, adjustTotalDiff, finalTotalCost,
+    fabricGramPerPiece, fabricKgPerPiece: fabricGramPerPiece / 1000, rowShares
   };
 }
 
@@ -1526,6 +1428,90 @@ function adjustBankCard(next, bankName, bankCardId, deltaMinor) {
   let bCard = (next.bankCards || []).find(b => b.name === bankName || (bankCardId && b.id === bankCardId));
   if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
   if (bCard) bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(deltaMinor)).toString();
+}
+
+function healInvoiceReceivable(next, doc, at) {
+  if (!doc || next.receivableMovements.some(r => r.docId === doc.id)) return;
+  const invGrand = doc.grandMinor || doc.grandTotalMinor || '0';
+  if (BigInt(invGrand) > 0n && (!doc.docKind || doc.docKind === 'SATIS_FATURA' || doc.invType === 'SATIS_FATURA')) {
+    next.receivableMovements.push({ id: `ari_heal_${doc.id}`, docId: doc.id, partyId: doc.partyId, amountMinor: invGrand, kind: 'invoice-ar', at });
+    doc.ledgerSide = 'receivable';
+  }
+}
+
+function postPartyPayment(next, cmd, d, side) {
+  const isPay = side === 'payable';
+  assert(uniqueId(d.id), 'ID', isPay ? 'Ödeme kimliği geçersiz.' : 'Tahsilat kimliği geçersiz.');
+  assert(!get(next, 'payments', d.id), 'DUPLICATE', 'Bu işlem zaten kayıtlı.');
+  const amountMinor = parseMoney(d.amount);
+  const paymentMethod = d.method || (d.bankName ? 'BANK' : 'CASH');
+  const pBank = plainString(String(d.bankName || ''), 80, true);
+  const pNote = plainString(String(d.note || ''), 160, true);
+  const accLiq = (paymentMethod === 'BANK' || paymentMethod === 'CARD') ? '102' : '100';
+  const pushOne = (payId, docId, partyId, partyName, amtMinor, noteStr, sfx) => {
+    next.payments.push({ id: payId, docId, partyId, partyName, side, amountMinor: amtMinor, method: paymentMethod, bankName: pBank, note: noteStr, at: cmd.at });
+    next.allocations.push({ id: `al_${cmd.id}${sfx}`, paymentId: payId, docId, side, amountMinor: amtMinor });
+    next.cashMovements.push({ id: `cash_${cmd.id}${sfx}`, paymentId: payId, amountMinor: isPay ? (-BigInt(amtMinor)).toString() : amtMinor, kind: isPay ? 'payout' : 'collect', at: cmd.at });
+    if (paymentMethod === 'BANK') adjustBankCard(next, pBank, d.bankCardId, isPay ? -BigInt(amtMinor) : BigInt(amtMinor));
+    postTdhpVoucher(next, {
+      id: `yev_${isPay ? 'pay_out' : 'pay_rec'}_${cmd.id}${sfx}`, date: cmd.at, docId: payId,
+      sourceType: isPay ? 'TEDİYE' : 'TAHSILAT',
+      description: `${isPay ? 'Cari / Fason Ödeme' : 'Cari Tahsilat'} [${paymentMethod}]: ${noteStr || docId || partyName}`,
+      lines: isPay
+        ? [{ accountCode: '320', debitMinor: amtMinor, creditMinor: '0' }, { accountCode: accLiq, debitMinor: '0', creditMinor: amtMinor }]
+        : [{ accountCode: accLiq, debitMinor: amtMinor, creditMinor: '0' }, { accountCode: '120', debitMinor: '0', creditMinor: amtMinor }]
+    });
+  };
+  if (d.docId) {
+    let doc = isPay
+      ? (get(next, 'routes', d.docId) || get(next, 'dispatches', d.docId) || (next.workOrders || []).find(w => w.id === d.docId) || (next.purchaseOrders || []).find(po => po.id === d.docId) || (next.invoices || []).find(iv => iv.id === d.docId && iv.ledgerSide === 'payable'))
+      : (get(next, 'dispatches', d.docId) || (next.fireChecks || []).find(f => f.id === d.docId) || (next.quarantineItems || []).find(q => q.id === d.docId && BigInt(q.penaltyMinor || '0') > 0n) || (next.invoices || []).find(iv => iv.id === d.docId));
+    if (!doc && !isPay) {
+      const linkedInv = (next.invoices || []).find(iv => iv.id === d.docId && iv.dispatchId);
+      if (linkedInv) doc = get(next, 'dispatches', linkedInv.dispatchId);
+    }
+    assert(!!doc && (!isPay || (doc.status !== 'void' && !!doc.partyId)), 'DOC_STATUS', isPay ? 'Seçilen borç belgesi bulunamadı veya iptal edilmiş.' : 'Seçilen alacak belgesi bulunamadı.');
+    if (!isPay) healInvoiceReceivable(next, doc, cmd.at);
+    const open = BigInt(isPay ? docPayableOutstanding(next, doc.id) : docReceivableOutstanding(next, doc.id));
+    assert((!isPay || open > 0n) && BigInt(amountMinor) <= open, 'OVERPAY', `${isPay ? 'Ödeme' : 'Tahsilat'} tutarı açık bakiyeyi (${formatMoney(open.toString())}) aşamaz.`);
+    const destPid = isPay ? doc.partyId : (d.targetPartyId || doc.partyId);
+    const pObj = (next.parties || []).find(x => x.id === destPid);
+    pushOne(d.id, doc.id, destPid, pObj?.name || '', amountMinor, pNote, '');
+    return;
+  }
+  const pty = need(next, 'parties', d.targetPartyId || d.partyId);
+  const candDocs = isPay
+    ? [
+        ...(next.invoices || []).filter(i => i.partyId === pty.id && !i.passive && ['ALIS_FATURA', 'IADE_FATURA'].includes(i.docKind || i.invType)),
+        ...(next.routes || []).filter(r => r.partyId === pty.id && r.status === 'posted'),
+        ...(next.dispatches || []).filter(x => x.partyId === pty.id && x.status === 'posted' && x.ledgerSide === 'payable'),
+        ...(next.workOrders || []).filter(w => w.partyId === pty.id && BigInt(w.earnedFeeMinor || '0') > 0n),
+        ...(next.purchaseOrders || []).filter(po => po.partyId === pty.id && BigInt(po.billedMinor || '0') > 0n)
+      ]
+    : [
+        ...(next.invoices || []).filter(i => i.partyId === pty.id && !i.passive && ((i.docKind || i.invType || 'SATIS_FATURA') === 'SATIS_FATURA' || i.ledgerSide === 'receivable')),
+        ...(next.dispatches || []).filter(x => x.partyId === pty.id && x.status === 'posted' && x.ledgerSide === 'receivable'),
+        ...(next.fireChecks || []).filter(f => f.partyId === pty.id && BigInt(f.penaltyMinor || '0') > 0n),
+        ...(next.quarantineItems || []).filter(q => q.partyId === pty.id && BigInt(q.penaltyMinor || '0') > 0n)
+      ];
+  candDocs.sort((a, b) => (Date.parse(a.receivedAt || a.returnedAt || a.createdAt || a.at || 0) || 0) - (Date.parse(b.receivedAt || b.returnedAt || b.createdAt || b.at || 0) || 0));
+  const openItems = [];
+  let totalOpen = 0n;
+  for (const doc of candDocs) {
+    if (!isPay) healInvoiceReceivable(next, doc, cmd.at);
+    const o = BigInt(isPay ? docPayableOutstanding(next, doc.id) : docReceivableOutstanding(next, doc.id));
+    if (o > 0n) { openItems.push({ doc, open: o }); totalOpen += o; }
+  }
+  assert(totalOpen > 0n && BigInt(amountMinor) <= totalOpen, 'OVERPAY', `${isPay ? 'Ödeme' : 'Tahsilat'} tutarı carinin açık belge bakiyesini (${formatMoney(totalOpen.toString())}) aşamaz.`);
+  let rem = BigInt(amountMinor), seq = 0;
+  for (const it of openItems) {
+    if (rem <= 0n) break;
+    const take = rem >= it.open ? it.open : rem;
+    const refNo = it.doc.invoiceNo || it.doc.invNo || it.doc.poNo || it.doc.woNo || it.doc.id.slice(-6);
+    pushOne(seq === 0 ? d.id : `${d.id}_${seq}`, it.doc.id, pty.id, pty.name, take.toString(), pNote || `#${refNo} ${isPay ? 'Ödeme' : 'Tahsilat'}`, seq === 0 ? '' : `_${seq}`);
+    rem -= take;
+    seq += 1;
+  }
 }
 
 function purgeDocsAndPayments(next, docIds) {
@@ -2936,107 +2922,9 @@ function _executeInner(st, cmd) {
     need(next, 'quotes', d.id);
     next.quotes = next.quotes.filter(q => q.id !== d.id);
   } else if (cmd.type === 'payment.receive') {
-    assert(uniqueId(d.id), 'ID', 'Tahsilat kimliği geçersiz.');
-    assert(!get(next, 'payments', d.id), 'DUPLICATE', 'Bu tahsilat zaten kayıtlı.');
-    let doc = get(next, 'dispatches', d.docId)
-      || (next.fireChecks || []).find(f => f.id === d.docId)
-      || (next.quarantineItems || []).find(q => q.id === d.docId && BigInt(q.penaltyMinor || '0') > 0n)
-      || (next.invoices || []).find(iv => iv.id === d.docId);
-    if (!doc) {
-      const linkedInv = (next.invoices || []).find(iv => iv.id === d.docId && iv.dispatchId);
-      if (linkedInv) doc = get(next, 'dispatches', linkedInv.dispatchId);
-    }
-    assert(!!doc, 'DOC_STATUS', 'Seçilen alacak belgesi bulunamadı.');
-
-    // Alacak faturası ise alacak hareketinin ve ledgerSide varlığını garantiye al
-    if (doc && !next.receivableMovements.some(r => r.docId === doc.id)) {
-      const invGrand = doc.grandMinor || doc.grandTotalMinor || '0';
-      if (BigInt(invGrand) > 0n) {
-        next.receivableMovements.push({
-          id: `ari_heal_${doc.id}`,
-          docId: doc.id,
-          partyId: doc.partyId,
-          amountMinor: invGrand,
-          kind: 'invoice-ar',
-          at: cmd.at
-        });
-        doc.ledgerSide = 'receivable';
-      }
-    }
-
-    const amountMinor = parseMoney(d.amount);
-    const open = BigInt(docReceivableOutstanding(next, doc.id));
-    assert(BigInt(amountMinor) <= open, 'OVERPAY', `Tahsilat tutarı açık alacağı (${formatMoney(open.toString())}) aşamaz.`);
-    const destPartyId = d.targetPartyId || doc.partyId;
-    const paymentMethod = d.method || (d.bankName ? 'BANK' : 'CASH');
-    next.payments.push({
-      id: d.id,
-      docId: doc.id,
-      partyId: destPartyId,
-      side: 'receivable',
-      amountMinor,
-      method: paymentMethod,
-      bankName: plainString(String(d.bankName || ''), 80, true),
-      note: plainString(String(d.note || ''), 160, true),
-      at: cmd.at
-    });
-    next.allocations.push({ id: `al_${cmd.id}`, paymentId: d.id, docId: doc.id, side: 'receivable', amountMinor });
-    next.cashMovements.push({ id: `cash_${cmd.id}`, paymentId: d.id, amountMinor, kind: 'collect', at: cmd.at });
-    if (paymentMethod === 'BANK') {
-      const pBank = plainString(String(d.bankName || ''), 80, true);
-      let bCard = (next.bankCards || []).find(b => b.name === pBank || (d.bankCardId && b.id === d.bankCardId));
-      if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-      if (bCard) {
-        bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(amountMinor)).toString();
-      }
-    }
-    postTdhpVoucher(next, {
-      id: `yev_pay_rec_${cmd.id}`,
-      date: cmd.at,
-      docId: d.id,
-      sourceType: 'TAHSILAT',
-      description: `Cari Tahsilat [${paymentMethod}]: ${d.note || d.docId}`,
-      lines: [
-        { accountCode: (paymentMethod === 'BANK' || paymentMethod === 'CARD') ? '102' : '100', debitMinor: amountMinor, creditMinor: '0' },
-        { accountCode: '120', debitMinor: '0', creditMinor: amountMinor }
-      ]
-    });
+    postPartyPayment(next, cmd, d, 'receivable');
   } else if (cmd.type === 'payment.pay') {
-    assert(uniqueId(d.id), 'ID', 'Ödeme kimliği geçersiz.');
-    assert(!get(next, 'payments', d.id), 'DUPLICATE', 'Bu ödeme zaten kayıtlı.');
-    const doc = get(next, 'routes', d.docId)
-      || get(next, 'dispatches', d.docId)
-      || (next.workOrders || []).find(w => w.id === d.docId)
-      || (next.purchaseOrders || []).find(po => po.id === d.docId)
-      || (next.invoices || []).find(iv => iv.id === d.docId && iv.ledgerSide === 'payable');
-    assert(!!doc && doc.status !== 'void', 'DOC_STATUS', 'Seçilen borç belgesi bulunamadı veya iptal edilmiş.');
-    assert(!!doc.partyId, 'PARTY', 'Belgede cari kaydı yok.');
-    const amountMinor = parseMoney(d.amount);
-    const open = BigInt(docPayableOutstanding(next, doc.id));
-    assert(open > 0n && BigInt(amountMinor) <= open, 'OVERPAY', `Ödeme tutarı kalan borcu (${formatMoney(open.toString())}) aşamaz.`);
-    const paymentMethod = d.method || (d.bankName ? 'BANK' : 'CASH');
-    next.payments.push({ id: d.id, docId: doc.id, partyId: doc.partyId, side: 'payable', amountMinor, method: paymentMethod, bankName: plainString(String(d.bankName || ''), 80, true), note: plainString(String(d.note || ''), 100, true), at: cmd.at });
-    next.allocations.push({ id: `al_${cmd.id}`, paymentId: d.id, docId: doc.id, side: 'payable', amountMinor });
-    next.cashMovements.push({ id: `cash_${cmd.id}`, paymentId: d.id, amountMinor: (-BigInt(amountMinor)).toString(), kind: 'payout', at: cmd.at });
-    if (paymentMethod === 'BANK') {
-      const pBank = plainString(String(d.bankName || ''), 80, true);
-      let bCard = (next.bankCards || []).find(b => b.name === pBank || (d.bankCardId && b.id === d.bankCardId));
-      if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-      if (bCard) {
-        bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(amountMinor)).toString();
-      }
-    }
-    postTdhpVoucher(next, {
-      id: `yev_pay_out_${cmd.id}`,
-      date: cmd.at,
-      docId: d.id,
-      sourceType: 'TEDİYE',
-      description: `Cari / Fason Ödeme [${paymentMethod}]: ${d.note || d.docId}`,
-      lines: [
-        { accountCode: '320', debitMinor: amountMinor, creditMinor: '0' },
-        { accountCode: (paymentMethod === 'BANK' || paymentMethod === 'CARD') ? '102' : '100', debitMinor: '0', creditMinor: amountMinor }
-      ]
-    });
+    postPartyPayment(next, cmd, d, 'payable');
   } else if (cmd.type === 'payment.update') {
     const py = need(next, 'payments', d.id);
     const amountMinor = parseMoney(d.amount);
@@ -3417,19 +3305,8 @@ function _executeInner(st, cmd) {
         ...(next.payments || []).filter(p => p.docId === existingInv.id).map(p => p.id),
         ...prevAllocations.map(a => a.paymentId)
       ]);
-      const prevPayments = (next.payments || []).filter(p => prevPayIds.has(p.id));
-      for (const py of prevPayments) {
-        if (py.method === 'BANK') {
-          let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-          if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-          if (bCard) {
-            if (py.side === 'receivable') {
-              bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-            } else {
-              bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-            }
-          }
-        }
+      for (const py of (next.payments || []).filter(p => prevPayIds.has(p.id))) {
+        if (py.method === 'BANK') adjustBankCard(next, py.bankName, '', py.side === 'receivable' ? -BigInt(py.amountMinor) : BigInt(py.amountMinor));
       }
       if (prevPayIds.size > 0) {
         next.payments = (next.payments || []).filter(p => !prevPayIds.has(p.id));
@@ -3861,85 +3738,20 @@ function _executeInner(st, cmd) {
       at: cmd.at
     });
 
-    if (invType === 'SATIS_FATURA' && d.payMode && d.payMode !== 'OPEN') {
-      const payAmtMinor = d.payAmountMinor ? String(d.payAmountMinor) : (d.payAmount ? parseMoneyAllowZero(d.payAmount) : grandTotalMinor);
+    if ((invType === 'SATIS_FATURA' || invType === 'ALIS_FATURA') && d.payMode && d.payMode !== 'OPEN') {
+      const payAmtMinor = d.payAmountMinor ? String(d.payAmountMinor) : (d.payAmount !== undefined && String(d.payAmount).trim() !== '' ? parseMoneyAllowZero(d.payAmount) : grandTotalMinor);
+      assert(BigInt(payAmtMinor) <= BigInt(grandTotalMinor), 'OVERPAY', `Fatura ödeme tutarı fatura toplamını (${formatMoney(grandTotalMinor)}) aşamaz.`);
       if (BigInt(payAmtMinor) > 0n) {
+        const isPay = invType === 'ALIS_FATURA';
+        const side = isPay ? 'payable' : 'receivable';
         const payId = d.paymentId || `pay_inv_${cmd.id}`;
         const pMethod = d.payMode || 'CASH';
         const pBank = plainString(String(d.bankName || ''), 80, true);
-        const pNote = plainString(String(d.paymentNote || `${invNo} Satış Tahsilatı [${pMethod}]`), 160, true);
-        next.payments.push({
-          id: payId,
-          docId: d.id,
-          partyId: party.id,
-          side: 'receivable',
-          amountMinor: payAmtMinor,
-          method: pMethod,
-          bankName: pBank,
-          note: pNote,
-          at: cmd.at
-        });
-        next.allocations.push({
-          id: `al_${cmd.id}_pay`,
-          paymentId: payId,
-          docId: d.id,
-          side: 'receivable',
-          amountMinor: payAmtMinor
-        });
-        next.cashMovements.push({
-          id: `cash_${cmd.id}_pay`,
-          paymentId: payId,
-          amountMinor: payAmtMinor,
-          kind: 'collect',
-          at: cmd.at
-        });
-        if (pMethod === 'BANK') {
-          let bCard = (next.bankCards || []).find(b => b.name === pBank || (d.bankCardId && b.id === d.bankCardId));
-          if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-          if (bCard) {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(payAmtMinor)).toString();
-          }
-        }
-      }
-    } else if (invType === 'ALIS_FATURA' && d.payMode && d.payMode !== 'OPEN') {
-      const payAmtMinor = d.payAmountMinor ? String(d.payAmountMinor) : (d.payAmount ? parseMoneyAllowZero(d.payAmount) : grandTotalMinor);
-      if (BigInt(payAmtMinor) > 0n) {
-        const payId = d.paymentId || `pay_inv_${cmd.id}`;
-        const pMethod = d.payMode || 'CASH';
-        const pBank = plainString(String(d.bankName || ''), 80, true);
-        const pNote = plainString(String(d.paymentNote || `${invNo} Alış Ödemesi [${pMethod}]`), 160, true);
-        next.payments.push({
-          id: payId,
-          docId: d.id,
-          partyId: party.id,
-          side: 'payable',
-          amountMinor: payAmtMinor,
-          method: pMethod,
-          bankName: pBank,
-          note: pNote,
-          at: cmd.at
-        });
-        next.allocations.push({
-          id: `al_${cmd.id}_pay`,
-          paymentId: payId,
-          docId: d.id,
-          side: 'payable',
-          amountMinor: payAmtMinor
-        });
-        next.cashMovements.push({
-          id: `cash_${cmd.id}_pay`,
-          paymentId: payId,
-          amountMinor: (-BigInt(payAmtMinor)).toString(),
-          kind: 'payout',
-          at: cmd.at
-        });
-        if (pMethod === 'BANK') {
-          let bCard = (next.bankCards || []).find(b => b.name === pBank || (d.bankCardId && b.id === d.bankCardId));
-          if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-          if (bCard) {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(payAmtMinor)).toString();
-          }
-        }
+        const pNote = plainString(String(d.paymentNote || `${invNo} ${isPay ? 'Alış Ödemesi' : 'Satış Tahsilatı'} [${pMethod}]`), 160, true);
+        next.payments.push({ id: payId, docId: d.id, partyId: party.id, partyName: party.name, side, amountMinor: payAmtMinor, method: pMethod, bankName: pBank, note: pNote, at: cmd.at });
+        next.allocations.push({ id: `al_${cmd.id}_pay`, paymentId: payId, docId: d.id, side, amountMinor: payAmtMinor });
+        next.cashMovements.push({ id: `cash_${cmd.id}_pay`, paymentId: payId, amountMinor: isPay ? (-BigInt(payAmtMinor)).toString() : payAmtMinor, kind: isPay ? 'payout' : 'collect', at: cmd.at });
+        if (pMethod === 'BANK') adjustBankCard(next, pBank, d.bankCardId, isPay ? -BigInt(payAmtMinor) : BigInt(payAmtMinor));
       }
     }
     if (BigInt(grandTotalMinor) > 0n) {
@@ -3989,7 +3801,7 @@ function _executeInner(st, cmd) {
         }
       }
       if ((invType === 'SATIS_FATURA' || invType === 'ALIS_FATURA') && d.payMode && d.payMode !== 'OPEN') {
-        const pAmtStr = d.payAmountMinor ? String(d.payAmountMinor) : (d.payAmount ? parseMoneyAllowZero(d.payAmount) : grandTotalMinor);
+        const pAmtStr = d.payAmountMinor ? String(d.payAmountMinor) : (d.payAmount !== undefined && String(d.payAmount).trim() !== '' ? parseMoneyAllowZero(d.payAmount) : grandTotalMinor);
         if (BigInt(pAmtStr) > 0n) {
           const pMethod = d.payMode || 'CASH';
           const accLiquid = (pMethod === 'BANK' || pMethod === 'CARD') ? '102' : '100';
@@ -5550,73 +5362,17 @@ function buildGibUblInvoiceXml(st, invoiceId) {
   const qtyDec = formatUblQty(inv.qtyMills);
   const vatPct = String(inv.vatRate || '10').replace(/[^0-9.]/g, '') || '10';
 
+  const taxXml = `<cac:TaxTotal><cbc:TaxAmount currencyID="TRY">${vatDec}</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxableAmount currencyID="TRY">${netDec}</cbc:TaxableAmount><cbc:TaxAmount currencyID="TRY">${vatDec}</cbc:TaxAmount><cbc:Percent>${xmlEscape(vatPct)}</cbc:Percent><cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV</cbc:Name><cbc:TaxTypeCode>0015</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>`;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"',
-    '         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"',
-    '         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">',
-    '  <cbc:UBLVersionID>2.1</cbc:UBLVersionID>',
-    '  <cbc:CustomizationID>TR1.2</cbc:CustomizationID>',
-    `  <cbc:ProfileID>${xmlEscape(profileId)}</cbc:ProfileID>`,
-    `  <cbc:ID>${xmlEscape(inv.invoiceNo || inv.invNo)}</cbc:ID>`,
-    '  <cbc:CopyIndicator>false</cbc:CopyIndicator>',
-    `  <cbc:UUID>${xmlEscape(uuid)}</cbc:UUID>`,
-    `  <cbc:IssueDate>${xmlEscape(issueDate)}</cbc:IssueDate>`,
-    `  <cbc:IssueTime>${xmlEscape(issueTime)}</cbc:IssueTime>`,
-    `  <cbc:InvoiceTypeCode>${xmlEscape(invoiceTypeCode)}</cbc:InvoiceTypeCode>`,
-    `  <cbc:Note>${xmlEscape(inv.note || 'Brizz Kids ERP Resmi UBL-TR 1.2 Elektronik Fatura Belgesi')}</cbc:Note>`,
-    '  <cbc:DocumentCurrencyCode>TRY</cbc:DocumentCurrencyCode>',
-    '  <cbc:LineCountNumeric>1</cbc:LineCountNumeric>',
-    '  <cac:AccountingSupplierParty>',
-    '    <cac:Party>',
-    '      <cac:PartyIdentification><cbc:ID schemeID="VKN">1870492810</cbc:ID></cac:PartyIdentification>',
-    `      <cac:PartyName><cbc:Name>${xmlEscape(st.company || 'Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti.')}</cbc:Name></cac:PartyName>`,
-    '      <cac:PostalAddress><cbc:CitySubdivisionName>Konak</cbc:CitySubdivisionName><cbc:CityName>İzmir</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress>',
-    '      <cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>Konak</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme>',
-    '    </cac:Party>',
-    '  </cac:AccountingSupplierParty>',
-    '  <cac:AccountingCustomerParty>',
-    '    <cac:Party>',
-    `      <cac:PartyIdentification><cbc:ID schemeID="${customerSchemeId}">${xmlEscape(rawTaxNo)}</cbc:ID></cac:PartyIdentification>`,
-    `      <cac:PartyName><cbc:Name>${xmlEscape(inv.partyName || party.name || 'Alıcı Cari')}</cbc:Name></cac:PartyName>`,
-    `      <cac:PostalAddress><cbc:CityName>${xmlEscape(party.city || 'İstanbul')}</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress>`,
-    `      <cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>${xmlEscape(inv.taxOffice || party.taxOffice || 'Merkez')}</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme>`,
-    '    </cac:Party>',
-    '  </cac:AccountingCustomerParty>',
-    '  <cac:TaxTotal>',
-    `    <cbc:TaxAmount currencyID="TRY">${vatDec}</cbc:TaxAmount>`,
-    '    <cac:TaxSubtotal>',
-    `      <cbc:TaxableAmount currencyID="TRY">${netDec}</cbc:TaxableAmount>`,
-    `      <cbc:TaxAmount currencyID="TRY">${vatDec}</cbc:TaxAmount>`,
-    `      <cbc:Percent>${xmlEscape(vatPct)}</cbc:Percent>`,
-    '      <cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV</cbc:Name><cbc:TaxTypeCode>0015</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory>',
-    '    </cac:TaxSubtotal>',
-    '  </cac:TaxTotal>',
-    '  <cac:LegalMonetaryTotal>',
-    `    <cbc:LineExtensionAmount currencyID="TRY">${netDec}</cbc:LineExtensionAmount>`,
-    `    <cbc:TaxExclusiveAmount currencyID="TRY">${netDec}</cbc:TaxExclusiveAmount>`,
-    `    <cbc:TaxInclusiveAmount currencyID="TRY">${grandDec}</cbc:TaxInclusiveAmount>`,
-    `    <cbc:PayableAmount currencyID="TRY">${grandDec}</cbc:PayableAmount>`,
-    '  </cac:LegalMonetaryTotal>',
-    '  <cac:InvoiceLine>',
-    '    <cbc:ID>1</cbc:ID>',
-    `    <cbc:InvoicedQuantity unitCode="C62">${qtyDec}</cbc:InvoicedQuantity>`,
-    `    <cbc:LineExtensionAmount currencyID="TRY">${netDec}</cbc:LineExtensionAmount>`,
-    '    <cac:TaxTotal>',
-    `      <cbc:TaxAmount currencyID="TRY">${vatDec}</cbc:TaxAmount>`,
-    '      <cac:TaxSubtotal>',
-    `        <cbc:TaxableAmount currencyID="TRY">${netDec}</cbc:TaxableAmount>`,
-    `        <cbc:TaxAmount currencyID="TRY">${vatDec}</cbc:TaxAmount>`,
-    `        <cbc:Percent>${xmlEscape(vatPct)}</cbc:Percent>`,
-    '        <cac:TaxCategory><cac:TaxScheme><cbc:Name>KDV</cbc:Name><cbc:TaxTypeCode>0015</cbc:TaxTypeCode></cac:TaxScheme></cac:TaxCategory>',
-    '      </cac:TaxSubtotal>',
-    '    </cac:TaxTotal>',
-    '    <cac:Item>',
-    `      <cbc:Name>${xmlEscape(`${inv.sku} - ${inv.productName}`)}</cbc:Name>`,
-    `      <cac:SellersItemIdentification><cbc:ID>${xmlEscape(inv.sku)}</cbc:ID></cac:SellersItemIdentification>`,
-    '    </cac:Item>',
-    `    <cac:Price><cbc:PriceAmount currencyID="TRY">${unitDec}</cbc:PriceAmount></cac:Price>`,
-    '  </cac:InvoiceLine>',
+    '<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">',
+    '<cbc:UBLVersionID>2.1</cbc:UBLVersionID><cbc:CustomizationID>TR1.2</cbc:CustomizationID>',
+    `<cbc:ProfileID>${xmlEscape(profileId)}</cbc:ProfileID><cbc:ID>${xmlEscape(inv.invoiceNo || inv.invNo)}</cbc:ID><cbc:CopyIndicator>false</cbc:CopyIndicator><cbc:UUID>${xmlEscape(uuid)}</cbc:UUID><cbc:IssueDate>${xmlEscape(issueDate)}</cbc:IssueDate><cbc:IssueTime>${xmlEscape(issueTime)}</cbc:IssueTime><cbc:InvoiceTypeCode>${xmlEscape(invoiceTypeCode)}</cbc:InvoiceTypeCode><cbc:Note>${xmlEscape(inv.note || 'Brizz Kids ERP Resmi UBL-TR 1.2 Elektronik Fatura Belgesi')}</cbc:Note><cbc:DocumentCurrencyCode>TRY</cbc:DocumentCurrencyCode><cbc:LineCountNumeric>1</cbc:LineCountNumeric>`,
+    `<cac:AccountingSupplierParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="VKN">1870492810</cbc:ID></cac:PartyIdentification><cac:PartyName><cbc:Name>${xmlEscape(st.company || 'Brizz Kids Çocuk Giyim San. ve Tic. Ltd. Şti.')}</cbc:Name></cac:PartyName><cac:PostalAddress><cbc:CitySubdivisionName>Konak</cbc:CitySubdivisionName><cbc:CityName>İzmir</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress><cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>Konak</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingSupplierParty>`,
+    `<cac:AccountingCustomerParty><cac:Party><cac:PartyIdentification><cbc:ID schemeID="${customerSchemeId}">${xmlEscape(rawTaxNo)}</cbc:ID></cac:PartyIdentification><cac:PartyName><cbc:Name>${xmlEscape(inv.partyName || party.name || 'Alıcı Cari')}</cbc:Name></cac:PartyName><cac:PostalAddress><cbc:CityName>${xmlEscape(party.city || 'İstanbul')}</cbc:CityName><cac:Country><cbc:Name>Türkiye</cbc:Name></cac:Country></cac:PostalAddress><cac:PartyTaxScheme><cac:TaxScheme><cbc:Name>${xmlEscape(inv.taxOffice || party.taxOffice || 'Merkez')}</cbc:Name></cac:TaxScheme></cac:PartyTaxScheme></cac:Party></cac:AccountingCustomerParty>`,
+    taxXml,
+    `<cac:LegalMonetaryTotal><cbc:LineExtensionAmount currencyID="TRY">${netDec}</cbc:LineExtensionAmount><cbc:TaxExclusiveAmount currencyID="TRY">${netDec}</cbc:TaxExclusiveAmount><cbc:TaxInclusiveAmount currencyID="TRY">${grandDec}</cbc:TaxInclusiveAmount><cbc:PayableAmount currencyID="TRY">${grandDec}</cbc:PayableAmount></cac:LegalMonetaryTotal>`,
+    `<cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:InvoicedQuantity unitCode="C62">${qtyDec}</cbc:InvoicedQuantity><cbc:LineExtensionAmount currencyID="TRY">${netDec}</cbc:LineExtensionAmount>${taxXml}<cac:Item><cbc:Name>${xmlEscape(`${inv.sku} - ${inv.productName}`)}</cbc:Name><cac:SellersItemIdentification><cbc:ID>${xmlEscape(inv.sku)}</cbc:ID></cac:SellersItemIdentification></cac:Item><cac:Price><cbc:PriceAmount currencyID="TRY">${unitDec}</cbc:PriceAmount></cac:Price></cac:InvoiceLine>`,
     '</Invoice>'
   ].join('\n');
 }
