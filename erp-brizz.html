@@ -361,34 +361,58 @@ function defaultProdRows() {
   ];
 }
 
+const CARD_MONEY_FIELDS = ['costPrice', 'usdPrice', 'eurPrice', 'retailPrice', 'b2bPrice', 'ecomPrice', 'fasonPrice'];
+const CARD_STR_SPEC = [
+  ['stockType', 'MALZEME', 30], ['batchCode', '', 50], ['groupName', '', 60], ['season', '', 40],
+  ['cat4', '', 40], ['cat5', '', 40], ['brand', '', 50], ['attributeCode', '', 50],
+  ['buyVatRate', '', 10], ['vatRate', '', 10], ['oivRate', '0', 10], ['pointsPct', '0', 10],
+  ['optionDays', '0', 10], ['posDeptCode', '', 24], ['scalePlu', '', 24], ['origin', '', 40],
+  ['specialPrice3', '0,00', 24], ['specialPrice4', '0,00', 24], ['specialPrice5', '0,00', 24],
+  ['minSalePrice', '0,00', 24], ['intWholesalePrice', '0,00', 24], ['currency', 'TRY', 10],
+  ['buyCurrency', 'TRY', 10], ['vatIncluded', 'H', 6], ['salesPricePolicy', '(0)Kart Satış fiyatı', 48],
+  ['buyPricePolicy', '(1)Kart Alış fiyatı', 48], ['priceMultiplierPct', '0', 12],
+  ['posPriceChangeable', 'EVET', 24], ['fifoCost', '0,00', 24], ['movingAvgCost', '0,00', 24],
+  ['avgCost', '0,00', 24], ['prodCost', '0,00', 24], ['usdRate', '36,50', 16], ['eurRate', '39,80', 16],
+  ['buyDiscountPct', '0', 12], ['sellDiscountPct', '0', 12], ['b2bDiscountPct', '8', 12],
+  ['minOrderQty', '20', 16], ['leadDays', '7', 12], ['salesStatus', 'AKTİF', 20], ['flowPeriod', 'aylar', 16],
+  ['barcodeChoice', 'main', 20], ['labelTemplate', 'ASKI_YIKAMA_80MM', 40], ['labelPrintQty', '1', 10],
+  ['copyCount', '1', 10], ['printDepot', 'depo', 20], ['unit1Name', 'PAKET', 24], ['unit1Factor', '8', 12],
+  ['unit1Barcode', '', 40], ['unit2Name', 'KOLİ', 24], ['unit2Factor', '40', 12], ['unit2Barcode', '', 40],
+  ['accBuy', '150.01.001', 32], ['accSell', '600.01.001', 32], ['accReturn', '610.01.001', 32],
+  ['accSalesDisc', '611.01.001', 32], ['accCost', '710.01.001', 32], ['accExport', '601.01.001', 32],
+  ['maxStock', '500', 20], ['abcCode', 'A', 10], ['fabricGsm', '190', 20], ['netWeightGr', '165', 20],
+  ['packQty', '40', 20], ['desi', '12', 20], ['widthCm', '32', 16], ['lengthCm', '44', 16],
+  ['depthCm', '2', 16], ['weightKg', '0,165', 16], ['colorCode', 'RNK-01', 24], ['warrantyMonths', '0', 12],
+  ['extraProdCost', '0,00', 20], ['procureDays', '5', 12], ['prodStatus', 'ÜRETİMDE', 30],
+  ['cpaCode', '14.14.30', 30], ['otvCode', '', 30], ['specialCode1', 'BRZ-OZEL-1', 40], ['specialCode2', '', 40],
+  ['shelfCode', 'A-Blok Raf-01', 40], ['bilgi20VirtualQty', '0', 16], ['ecomEnabled', 'EVET', 12],
+  ['ecomTitle', '', 140], ['ecomCategory', 'Çocuk Giyim > Üst & Takım', 90], ['lastSyncedAt', '', 40],
+  ['cardNote', '', 240], ['defaultBuyerPartyId', '', 60], ['defaultFasonPartyId', '', 60],
+  ['altProductId', '', 60], ['altStockCode', '', 40], ['altNote', '', 120],
+  ['kavalaRule', "1-1-2-2-1-1 (8'li Asorti)", 60], ['lotPrefix', 'LOT-2026', 40], ['rollNo', '', 40],
+  ['dyeLotNo', '', 40], ['cuttingCode', '', 40], ['fabricType', '%100 Pamuk Örme', 80],
+  ['fitType', 'Regular Çocuk Kalıp', 50], ['washCare', '30°C Ters Yıkama · Ağartıcı Kullanılmaz', 120],
+  ['shrinkagePct', '3', 12], ['techSheetNo', '', 50], ['patternFile', '', 80], ['docApproval', 'ONAYLANDI', 30],
+  ['docNote', '', 160], ['supplierPartyId', '', 60], ['supplierName', '', 100], ['supplierSku', '', 50],
+  ['supplierLeadDays', '5', 12], ['batchOutputQty', '', 24], ['totalBatchCost', '0,00', 24],
+  ['fabricUsageGr', '250', 20], ['prodNote', '', 200], ['percentVal', '', 12], ['stockBookId', '', 60],
+  ['parentMagazaProductId', '', 60], ['clonedFromProductId', '', 60]
+];
+
 function normalizeErpCard(raw = {}, prev = {}, sku = 'BRZ-101') {
   const c = { ...prev, ...(raw || {}) };
   const s = (v, fb = '', max = 120) => plainString(String(v ?? fb), max, true);
   const extraBarcodes = Array.isArray(c.extraBarcodes)
     ? c.extraBarcodes.slice(0, 80).map(b => ({
-        size: s(b?.size, 'ADET', 32),
-        color: s(b?.color, '', 40),
-        barcode: s(b?.barcode, '', 40),
-        factor: s(b?.factor, '1', 16),
-        price: s(b?.price, '0,00', 24),
-        kind: s(b?.kind, 'EAN-13', 24),
-        note: s(b?.note, '', 60)
+        size: s(b?.size, 'ADET', 32), color: s(b?.color, '', 40), barcode: s(b?.barcode, '', 40),
+        factor: s(b?.factor, '1', 16), price: s(b?.price, '0,00', 24), kind: s(b?.kind, 'EAN-13', 24), note: s(b?.note, '', 60)
       })).filter(b => b.barcode)
     : (prev.extraBarcodes || []);
   const techSpecs = Array.isArray(c.techSpecs)
-    ? c.techSpecs.slice(0, 50).map(t => ({
-        group: s(t?.group, 'Genel', 40),
-        key: s(t?.key, '', 60),
-        val: s(t?.val, '', 120)
-      })).filter(t => t.key)
+    ? c.techSpecs.slice(0, 50).map(t => ({ group: s(t?.group, 'Genel', 40), key: s(t?.key, '', 60), val: s(t?.val, '', 120) })).filter(t => t.key)
     : (prev.techSpecs || []);
   const altStocks = Array.isArray(c.altStocks)
-    ? c.altStocks.slice(0, 25).map(a => ({
-        productId: s(a?.productId, '', 60),
-        code: s(a?.code, '', 40),
-        name: s(a?.name, '', 120),
-        note: s(a?.note, '', 120)
-      })).filter(a => a.code || a.productId)
+    ? c.altStocks.slice(0, 25).map(a => ({ productId: s(a?.productId, '', 60), code: s(a?.code, '', 40), name: s(a?.name, '', 120), note: s(a?.note, '', 120) })).filter(a => a.code || a.productId)
     : (prev.altStocks || []);
   const colors = Array.isArray(c.colors)
     ? [...new Set(c.colors.slice(0, 30).map(cl => plainString(String(cl), 40, true)).filter(Boolean))]
@@ -400,9 +424,7 @@ function normalizeErpCard(raw = {}, prev = {}, sku = 'BRZ-101') {
         const stage = s(r?.stage, prevProdRows[idx]?.stage || fallbackStage, 40) || fallbackStage;
         const defUnit = stage.toLocaleLowerCase('tr-TR').includes('kumaş') ? 'Kg' : 'Adet';
         return {
-          stage,
-          itemName: s(r?.itemName, '', 120),
-          qty: s(r?.qty, '', 24),
+          stage, itemName: s(r?.itemName, '', 120), qty: s(r?.qty, '', 24),
           unit: s(r?.unit, defUnit, 20) || defUnit,
           unitPrice: r?.unitPrice !== undefined ? s(r.unitPrice, '', 24) : (prevProdRows[idx]?.unitPrice || ''),
           note: s(r?.note, '', 120)
@@ -410,170 +432,24 @@ function normalizeErpCard(raw = {}, prev = {}, sku = 'BRZ-101') {
       })
     : prevProdRows.map(r => ({ ...r }));
 
-  return {
-    // 1. Genel Tanımlar & Kategori Bilgileri
-    stockType: s(c.stockType, prev.stockType || 'MALZEME', 30),
-    batchCode: s(c.batchCode, prev.batchCode || '', 50),
+  const out = {
+    extraBarcodes, techSpecs, altStocks, colors, prodRows,
     groupCode: s(c.groupCode, prev.groupCode || '', 24).toLocaleUpperCase('tr-TR'),
     defaultDepot: STATIONS.includes(String(c.defaultDepot || '').trim()) ? String(c.defaultDepot).trim() : (STATIONS.includes(String(prev.defaultDepot || '').trim()) ? String(prev.defaultDepot).trim() : 'giris'),
-    groupName: s(c.groupName, prev.groupName || '', 60),
-    season: s(c.season, prev.season || '', 40),
-    cat4: s(c.cat4, prev.cat4 || '', 40),
-    cat5: s(c.cat5, prev.cat5 || '', 40),
-    brand: s(c.brand, prev.brand || '', 50),
-    attributeCode: s(c.attributeCode, prev.attributeCode || '', 50),
     unit: s(c.unit, prev.unit || 'ADET', 20).toLocaleUpperCase('tr-TR') || 'ADET',
-    buyVatRate: s(c.buyVatRate, prev.buyVatRate || '', 10),
-    vatRate: s(c.vatRate, prev.vatRate || '', 10),
-    oivRate: s(c.oivRate, prev.oivRate || '0', 10),
-    pointsPct: s(c.pointsPct, prev.pointsPct || '0', 10),
-    optionDays: s(c.optionDays, prev.optionDays || '0', 10),
-    posDeptCode: s(c.posDeptCode, prev.posDeptCode || '', 24),
-    scalePlu: s(c.scalePlu, prev.scalePlu || '', 24),
-    origin: s(c.origin, prev.origin || '', 40),
-    // 2. Fiyat (Stok Kart Fiyatları, Fiyat Politikası, Maliyetler, Özel Fiyat 1-6, E-Ticaret, Döviz)
-    costPriceMinor: c.costPrice !== undefined ? parseMoneyAllowZero(c.costPrice) : (prev.costPriceMinor || '0'),
-    usdPriceMinor: c.usdPrice !== undefined ? parseMoneyAllowZero(c.usdPrice) : (prev.usdPriceMinor || '0'),
-    eurPriceMinor: c.eurPrice !== undefined ? parseMoneyAllowZero(c.eurPrice) : (prev.eurPriceMinor || '0'),
-    retailPriceMinor: c.retailPrice !== undefined ? parseMoneyAllowZero(c.retailPrice) : (prev.retailPriceMinor || '0'),
-    b2bPriceMinor: c.b2bPrice !== undefined ? parseMoneyAllowZero(c.b2bPrice) : (prev.b2bPriceMinor || '0'),
-    ecomPriceMinor: c.ecomPrice !== undefined ? parseMoneyAllowZero(c.ecomPrice) : (prev.ecomPriceMinor || '0'),
-    fasonPriceMinor: c.fasonPrice !== undefined ? parseMoneyAllowZero(c.fasonPrice) : (prev.fasonPriceMinor || '0'),
-    specialPrice3: s(c.specialPrice3, prev.specialPrice3 || '0,00', 24),
-    specialPrice4: s(c.specialPrice4, prev.specialPrice4 || '0,00', 24),
-    specialPrice5: s(c.specialPrice5, prev.specialPrice5 || '0,00', 24),
-    minSalePrice: s(c.minSalePrice, prev.minSalePrice || '0,00', 24),
-    intWholesalePrice: s(c.intWholesalePrice, prev.intWholesalePrice || '0,00', 24),
-    currency: s(c.currency, prev.currency || 'TRY', 10),
-    buyCurrency: s(c.buyCurrency, prev.buyCurrency || 'TRY', 10),
-    vatIncluded: s(c.vatIncluded, prev.vatIncluded || 'H', 6),
-    salesPricePolicy: s(c.salesPricePolicy, prev.salesPricePolicy || '(0)Kart Satış fiyatı', 48),
-    buyPricePolicy: s(c.buyPricePolicy, prev.buyPricePolicy || '(1)Kart Alış fiyatı', 48),
-    priceMultiplierPct: s(c.priceMultiplierPct, prev.priceMultiplierPct || '0', 12),
-    posPriceChangeable: s(c.posPriceChangeable, prev.posPriceChangeable || 'EVET', 24),
-    fifoCost: s(c.fifoCost, prev.fifoCost || '0,00', 24),
-    movingAvgCost: s(c.movingAvgCost, prev.movingAvgCost || '0,00', 24),
-    avgCost: s(c.avgCost, prev.avgCost || '0,00', 24),
-    prodCost: s(c.prodCost, prev.prodCost || '0,00', 24),
-    usdRate: s(c.usdRate, prev.usdRate || '36,50', 16),
-    eurRate: s(c.eurRate, prev.eurRate || '39,80', 16),
-    // 3. Alış / Satış
-    buyDiscountPct: s(c.buyDiscountPct, prev.buyDiscountPct || '0', 12),
-    sellDiscountPct: s(c.sellDiscountPct, prev.sellDiscountPct || '0', 12),
-    b2bDiscountPct: s(c.b2bDiscountPct, prev.b2bDiscountPct || '8', 12),
-    minOrderQty: s(c.minOrderQty, prev.minOrderQty || '20', 16),
-    leadDays: s(c.leadDays, prev.leadDays || '7', 12),
-    salesStatus: s(c.salesStatus, prev.salesStatus || 'AKTİF', 20),
-    flowPeriod: s(c.flowPeriod, prev.flowPeriod || 'aylar', 16),
-    // 5-6. Barkod Basımı & Barkodlar
-    barcodeChoice: s(c.barcodeChoice, prev.barcodeChoice || 'main', 20),
-    labelTemplate: s(c.labelTemplate, prev.labelTemplate || 'ASKI_YIKAMA_80MM', 40),
-    labelPrintQty: s(c.labelPrintQty, prev.labelPrintQty || '1', 10),
-    copyCount: s(c.copyCount, prev.copyCount || '1', 10),
-    printDepot: s(c.printDepot, prev.printDepot || 'depo', 20),
     mainBarcode: s(c.mainBarcode, prev.mainBarcode || makeDefaultBarcode(sku), 40),
-    unit1Name: s(c.unit1Name, prev.unit1Name || 'PAKET', 24),
-    unit1Factor: s(c.unit1Factor, prev.unit1Factor || '8', 12),
-    unit1Barcode: s(c.unit1Barcode, prev.unit1Barcode || '', 40),
-    unit2Name: s(c.unit2Name, prev.unit2Name || 'KOLİ', 24),
-    unit2Factor: s(c.unit2Factor, prev.unit2Factor || '40', 12),
-    unit2Barcode: s(c.unit2Barcode, prev.unit2Barcode || '', 40),
-    extraBarcodes,
-    // 7. Muhasebe Kodları
-    accBuy: s(c.accBuy, prev.accBuy || '150.01.001', 32),
-    accSell: s(c.accSell, prev.accSell || '600.01.001', 32),
-    accReturn: s(c.accReturn, prev.accReturn || '610.01.001', 32),
-    accSalesDisc: s(c.accSalesDisc, prev.accSalesDisc || '611.01.001', 32),
-    accCost: s(c.accCost, prev.accCost || '710.01.001', 32),
-    accExport: s(c.accExport, prev.accExport || '601.01.001', 32),
-    // 8. Değerler (Seviyeler & Fiziksel)
-    maxStock: s(c.maxStock, prev.maxStock || '500', 20),
-    abcCode: s(c.abcCode, prev.abcCode || 'A', 10),
-    fabricGsm: s(c.fabricGsm, prev.fabricGsm || '190', 20),
-    netWeightGr: s(c.netWeightGr, prev.netWeightGr || '165', 20),
-    packQty: s(c.packQty, prev.packQty || '40', 20),
-    desi: s(c.desi, prev.desi || '12', 20),
-    // 9. Diğer & E-Ticaret & Pazaryeri Alanları (Ölçüler + Bilgi 1-10 + Bilgi 20 Sanal Envanter)
-    widthCm: s(c.widthCm, prev.widthCm || '32', 16),
-    lengthCm: s(c.lengthCm, prev.lengthCm || '44', 16),
-    depthCm: s(c.depthCm, prev.depthCm || '2', 16),
-    weightKg: s(c.weightKg, prev.weightKg || '0,165', 16),
-    colorCode: s(c.colorCode, prev.colorCode || 'RNK-01', 24),
-    warrantyMonths: s(c.warrantyMonths, prev.warrantyMonths || '0', 12),
-    extraProdCost: s(c.extraProdCost, prev.extraProdCost || '0,00', 20),
-    procureDays: s(c.procureDays, prev.procureDays || '5', 12),
-    prodStatus: s(c.prodStatus, prev.prodStatus || 'ÜRETİMDE', 30),
-    info1: s(c.info1, prev.info1 || '', 60),
-    info2: s(c.info2, prev.info2 || '', 60),
-    info3: s(c.info3, prev.info3 || '', 60),
-    info4: s(c.info4, prev.info4 || '', 60),
-    info5: s(c.info5, prev.info5 || '', 60),
-    info6: s(c.info6, prev.info6 || '', 60),
-    info7: s(c.info7, prev.info7 || '', 60),
-    info8: s(c.info8, prev.info8 || '', 60),
-    info9: s(c.info9, prev.info9 || '', 60),
-    info10: s(c.info10, prev.info10 || '', 60),
-    cpaCode: s(c.cpaCode, prev.cpaCode || '14.14.30', 30),
-    otvCode: s(c.otvCode, prev.otvCode || '', 30),
-    specialCode1: s(c.specialCode1, prev.specialCode1 || 'BRZ-OZEL-1', 40),
-    specialCode2: s(c.specialCode2, prev.specialCode2 || '', 40),
-    shelfCode: s(c.shelfCode, prev.shelfCode || 'A-Blok Raf-01', 40),
-    bilgi20VirtualQty: s(c.bilgi20VirtualQty, prev.bilgi20VirtualQty || '0', 16),
-    ecomEnabled: s(c.ecomEnabled, prev.ecomEnabled || 'EVET', 12),
-    ecomTitle: s(c.ecomTitle, prev.ecomTitle || '', 140),
-    ecomCategory: s(c.ecomCategory, prev.ecomCategory || 'Çocuk Giyim > Üst & Takım', 90),
-    lastSyncedAt: s(c.lastSyncedAt, prev.lastSyncedAt || '', 40),
-    cardNote: s(c.cardNote, prev.cardNote || '', 240),
-    // 10. Alıcılar / Satıcılar
-    defaultBuyerPartyId: s(c.defaultBuyerPartyId, prev.defaultBuyerPartyId || '', 60),
-    defaultFasonPartyId: s(c.defaultFasonPartyId, prev.defaultFasonPartyId || '', 60),
-    // 11. Alternatif Stok
-    altProductId: s(c.altProductId, prev.altProductId || '', 60),
-    altStockCode: s(c.altStockCode, prev.altStockCode || '', 40),
-    altNote: s(c.altNote, prev.altNote || '', 120),
-    altStocks,
-    // 12. Renk / Beden / Kavala (Tali Stok & Asorti Bayrakları)
+    percentDir: s(c.percentDir, prev.percentDir || '+', 2) || '+',
     usesColor: c.usesColor !== undefined ? Boolean(c.usesColor) : (prev.usesColor ?? true),
     usesSize: c.usesSize !== undefined ? Boolean(c.usesSize) : (prev.usesSize ?? true),
     usesKavala: c.usesKavala !== undefined ? Boolean(c.usesKavala) : (prev.usesKavala ?? true),
-    colors,
-    kavalaRule: s(c.kavalaRule, prev.kavalaRule || '1-1-2-2-1-1 (8\'li Asorti)', 60),
-    // 13. Seri/Lot Bilgisi
-    lotPrefix: s(c.lotPrefix, prev.lotPrefix || 'LOT-2026', 40),
-    rollNo: s(c.rollNo, prev.rollNo || '', 40),
-    dyeLotNo: s(c.dyeLotNo, prev.dyeLotNo || '', 40),
-    cuttingCode: s(c.cuttingCode, prev.cuttingCode || '', 40),
-    // 14. Teknik Özellikler + Excel 2 Sütun Özellik Tablosu
-    fabricType: s(c.fabricType, prev.fabricType || '%100 Pamuk Örme', 80),
-    fitType: s(c.fitType, prev.fitType || 'Regular Çocuk Kalıp', 50),
-    washCare: s(c.washCare, prev.washCare || '30°C Ters Yıkama · Ağartıcı Kullanılmaz', 120),
-    shrinkagePct: s(c.shrinkagePct, prev.shrinkagePct || '3', 12),
-    techSpecs,
-    // 16. Doküman Takibi
-    techSheetNo: s(c.techSheetNo, prev.techSheetNo || '', 50),
-    patternFile: s(c.patternFile, prev.patternFile || '', 80),
-    docApproval: s(c.docApproval, prev.docApproval || 'ONAYLANDI', 30),
-    docNote: s(c.docNote, prev.docNote || '', 160),
-    // 17. Tedarikçiler
-    supplierPartyId: s(c.supplierPartyId, prev.supplierPartyId || '', 60),
-    supplierName: s(c.supplierName, prev.supplierName || '', 100),
-    supplierSku: s(c.supplierSku, prev.supplierSku || '', 50),
-    supplierLeadDays: s(c.supplierLeadDays, prev.supplierLeadDays || '5', 12),
-    // 18. Üretim (Kumaş -> Kesim -> Baskı -> Dikim -> Ütü Açık Satırlar)
-    prodRows,
-    batchOutputQty: s(c.batchOutputQty, prev.batchOutputQty || '', 24),
-    totalBatchCost: s(c.totalBatchCost, prev.totalBatchCost || '0,00', 24),
-    fabricUsageGr: s(c.fabricUsageGr, prev.fabricUsageGr || '250', 20),
-    prodNote: s(c.prodNote, prev.prodNote || '', 200),
-    percentDir: s(c.percentDir, prev.percentDir || '+', 2) || '+',
-    percentVal: s(c.percentVal, prev.percentVal || '', 12),
     stockScope: ['magaza', 'imalat'].includes(String(c.stockScope ?? prev.stockScope ?? '').trim())
       ? String(c.stockScope ?? prev.stockScope).trim()
-      : '',
-    stockBookId: s(c.stockBookId, prev.stockBookId || '', 60),
-    parentMagazaProductId: s(c.parentMagazaProductId, prev.parentMagazaProductId || '', 60),
-    clonedFromProductId: s(c.clonedFromProductId, prev.clonedFromProductId || '', 60)
+      : ''
   };
+  for (const [k, fb, max] of CARD_STR_SPEC) out[k] = s(c[k], prev[k] || fb, max);
+  for (let i = 1; i <= 10; i++) out[`info${i}`] = s(c[`info${i}`], prev[`info${i}`] || '', 60);
+  for (const k of CARD_MONEY_FIELDS) out[`${k}Minor`] = c[k] !== undefined ? parseMoneyAllowZero(c[k]) : (prev[`${k}Minor`] || '0');
+  return out;
 }
 
 function calcBomTotals(materials, operations) {
@@ -1605,7 +1481,7 @@ function partyStatementRows(st, partyId, daysFilter = 0) {
       events.push({
         at: p.at,
         docNo: p.id.slice(-8).toUpperCase(),
-        desc: 'Tahsilat Makbuzu (Kasa Giriş)',
+        desc: p.note ? `Tahsilat: ${p.note}` : 'Tahsilat Makbuzu (Kasa Giriş)',
         debitMinor: '0',
         creditMinor: p.amountMinor,
         rawId: p.id,
@@ -1615,7 +1491,7 @@ function partyStatementRows(st, partyId, daysFilter = 0) {
       events.push({
         at: p.at,
         docNo: p.id.slice(-8).toUpperCase(),
-        desc: 'Fason İşçilik Ödemesi (Kasa Çıkış)',
+        desc: p.note ? `Ödeme: ${p.note}` : 'Fason İşçilik Ödemesi (Kasa Çıkış)',
         debitMinor: p.amountMinor,
         creditMinor: '0',
         rawId: p.id,
@@ -1659,24 +1535,19 @@ function validateEnvelope(cmd) {
   assert(cmd.data && typeof cmd.data === 'object' && !Array.isArray(cmd.data), 'PAYLOAD', 'İşlem verisi geçersiz.');
 }
 
+function adjustBankCard(next, bankName, bankCardId, deltaMinor) {
+  let bCard = (next.bankCards || []).find(b => b.name === bankName || (bankCardId && b.id === bankCardId));
+  if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
+  if (bCard) bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(deltaMinor)).toString();
+}
+
 function purgeDocsAndPayments(next, docIds) {
   const idSet = new Set(docIds);
   if (!idSet.size) return;
   const payIds = new Set(next.allocations.filter(a => idSet.has(a.docId)).map(a => a.paymentId));
-  next.payments.filter(p => idSet.has(p.docId)).forEach(p => payIds.add(p.id));
-  const purgedPayments = (next.payments || []).filter(p => payIds.has(p.id));
-  for (const py of purgedPayments) {
-    if (py.method === 'BANK') {
-      let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-      if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-      if (bCard) {
-        if (py.side === 'receivable') {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-        } else {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-        }
-      }
-    }
+  next.payments.filter(p => idSet.has(p.docId) || (String(p.id || '').startsWith('pay_inv_') && idSet.has(String(p.id).slice(8)))).forEach(p => payIds.add(p.id));
+  for (const py of (next.payments || []).filter(p => payIds.has(p.id))) {
+    if (py.method === 'BANK') adjustBankCard(next, py.bankName, '', py.side === 'receivable' ? -BigInt(py.amountMinor) : BigInt(py.amountMinor));
   }
   next.allocations = next.allocations.filter(a => !idSet.has(a.docId) && !payIds.has(a.paymentId));
   next.cashMovements = next.cashMovements.filter(c => !payIds.has(c.paymentId));
@@ -2739,21 +2610,13 @@ function _executeInner(st, cmd) {
       next.payableMovements.push({ id: `apv_${cmd.id}`, docId: route.id, partyId: route.partyId, amountMinor: (-BigInt(route.totalFeeMinor)).toString(), kind: 'route-fee-void', at: cmd.at });
     }
   } else if (cmd.type === 'route.delete') {
-    const r = need(next, 'routes', d.routeId);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === r.id);
-    const payIds = new Set([
-      ...(next.payments || []).filter(p => p.docId === r.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    if (payIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !payIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !payIds.has(a.paymentId) && a.docId !== r.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !payIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== r.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== r.id);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== r.id);
+    const r = need(next, 'routes', d.routeId || d.id);
+    purgeDocsAndPayments(next, [r.id]);
     next.routes = next.routes.filter(x => x.id !== r.id);
+  } else if (cmd.type === 'fire.delete') {
+    const f = need(next, 'fireChecks', d.id);
+    purgeDocsAndPayments(next, [f.id]);
+    next.fireChecks = (next.fireChecks || []).filter(x => x.id !== f.id);
   } else if (cmd.type === 'fire.post') {
     assert(uniqueId(d.id), 'ID', 'Fire mutabakat kimliği geçersiz.');
     const party = need(next, 'parties', d.partyId);
@@ -2925,35 +2788,8 @@ function _executeInner(st, cmd) {
       next.payableMovements.push({ id: `apv_${cmd.id}`, docId: dsp.id, partyId: dsp.partyId, amountMinor: (-BigInt(dsp.amountMinor)).toString(), kind: 'dispatch-ap-void', at: cmd.at });
     }
   } else if (cmd.type === 'dispatch.delete') {
-    const dsp = need(next, 'dispatches', d.dispatchId);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === dsp.id);
-    const payIds = new Set([
-      ...(next.payments || []).filter(p => p.docId === dsp.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    const relatedPayments = (next.payments || []).filter(p => payIds.has(p.id));
-    for (const py of relatedPayments) {
-      if (py.method === 'BANK') {
-        let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-        if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-        if (bCard) {
-          if (py.side === 'receivable') {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-          } else {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-          }
-        }
-      }
-    }
-    if (payIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !payIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !payIds.has(a.paymentId) && a.docId !== dsp.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !payIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== dsp.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== dsp.id);
-    next.receivableMovements = next.receivableMovements.filter(r => r.docId !== dsp.id);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== dsp.id);
+    const dsp = need(next, 'dispatches', d.dispatchId || d.id);
+    purgeDocsAndPayments(next, [dsp.id]);
     next.dispatches = next.dispatches.filter(x => x.id !== dsp.id);
   } else if (cmd.type === 'ecom.saveChannel') {
     const ch = need(next, 'ecomChannels', d.id);
@@ -3214,19 +3050,38 @@ function _executeInner(st, cmd) {
         { accountCode: (paymentMethod === 'BANK' || paymentMethod === 'CARD') ? '102' : '100', debitMinor: '0', creditMinor: amountMinor }
       ]
     });
+  } else if (cmd.type === 'payment.update') {
+    const py = need(next, 'payments', d.id);
+    const amountMinor = parseMoney(d.amount);
+    if (py.docId) {
+      const openNow = BigInt(py.side === 'payable' ? docPayableOutstanding(next, py.docId) : docReceivableOutstanding(next, py.docId));
+      const maxAllowed = openNow + BigInt(py.amountMinor || '0');
+      assert(BigInt(amountMinor) <= maxAllowed, 'OVERPAY', `Yeni tutar belgenin açık bakiyesini (${formatMoney(maxAllowed.toString())}) aşamaz.`);
+    }
+    if (py.method === 'BANK') adjustBankCard(next, py.bankName, '', py.side === 'receivable' ? -BigInt(py.amountMinor || '0') : BigInt(py.amountMinor || '0'));
+    const nextMethod = plainString(String(d.method || py.method || 'CASH'), 30);
+    if (d.bankName !== undefined) py.bankName = plainString(String(d.bankName || ''), 80, true);
+    if (d.note !== undefined) py.note = plainString(String(d.note || ''), 160, true);
+    py.amountMinor = amountMinor;
+    py.method = nextMethod;
+    if (nextMethod === 'BANK') adjustBankCard(next, py.bankName, d.bankCardId, py.side === 'receivable' ? BigInt(amountMinor) : -BigInt(amountMinor));
+    (next.allocations || []).filter(a => a.paymentId === py.id).forEach(a => { a.amountMinor = amountMinor; });
+    (next.cashMovements || []).filter(c => c.paymentId === py.id).forEach(c => { c.amountMinor = py.side === 'payable' ? (-BigInt(amountMinor)).toString() : amountMinor; c.method = nextMethod; });
+    if ((next.tdhpJournal || []).some(v => v.docId === py.id)) {
+      removeTdhpVouchersByDocIds(next, new Set([py.id]));
+      const cashAcc = (nextMethod === 'BANK' || nextMethod === 'CARD') ? '102' : '100';
+      postTdhpVoucher(next, {
+        id: `yev_payu_${cmd.id}`, date: cmd.at, docId: py.id,
+        sourceType: py.side === 'payable' ? 'TEDİYE' : 'TAHSILAT',
+        description: `${py.side === 'payable' ? 'Ödeme' : 'Tahsilat'} [${nextMethod}]: ${py.note || py.docId}`,
+        lines: py.side === 'payable'
+          ? [{ accountCode: '320', debitMinor: amountMinor, creditMinor: '0' }, { accountCode: cashAcc, debitMinor: '0', creditMinor: amountMinor }]
+          : [{ accountCode: cashAcc, debitMinor: amountMinor, creditMinor: '0' }, { accountCode: '120', debitMinor: '0', creditMinor: amountMinor }]
+      });
+    }
   } else if (cmd.type === 'payment.delete') {
     const py = need(next, 'payments', d.id);
-    if (py.method === 'BANK') {
-      let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-      if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-      if (bCard) {
-        if (py.side === 'receivable') {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-        } else {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-        }
-      }
-    }
+    if (py.method === 'BANK') adjustBankCard(next, py.bankName, '', py.side === 'receivable' ? -BigInt(py.amountMinor) : BigInt(py.amountMinor));
     next.allocations = next.allocations.filter(a => a.paymentId !== py.id);
     next.cashMovements = next.cashMovements.filter(c => c.paymentId !== py.id);
     next.payments = next.payments.filter(x => x.id !== py.id);
@@ -4179,39 +4034,10 @@ function _executeInner(st, cmd) {
     if (d.accPosted !== undefined) inv.accPosted = Boolean(d.accPosted);
   } else if (cmd.type === 'invoice.delete') {
     const inv = need(next, 'invoices', d.id);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === inv.id);
-    const autoPayIds = new Set([
-      `pay_inv_${inv.id}`,
-      ...(next.payments || []).filter(p => p.docId === inv.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    const relatedPayments = (next.payments || []).filter(p => autoPayIds.has(p.id));
-    for (const py of relatedPayments) {
-      if (py.method === 'BANK') {
-        let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-        if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-        if (bCard) {
-          if (py.side === 'receivable') {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-          } else {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-          }
-        }
-      }
-    }
-    if (autoPayIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !autoPayIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !autoPayIds.has(a.paymentId) && a.docId !== inv.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !autoPayIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== inv.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== inv.id);
+    purgeDocsAndPayments(next, [inv.id]);
     next.lots = next.lots.filter(l => l.id !== `lot_inv_${inv.id}` && !l.id.startsWith(`lot_auto_${inv.id}`) && !String(l.note || '').includes(`#${inv.invNo}`));
-    next.receivableMovements = next.receivableMovements.filter(r => r.docId !== inv.id);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== inv.id);
     next.workOrders = (next.workOrders || []).filter(w => w.id !== `wo_inv_${inv.id}`);
     next.invoices = next.invoices.filter(x => x.id !== inv.id);
-    removeTdhpVouchersByDocIds(next, new Set([inv.id, ...autoPayIds]));
   } else if (cmd.type === 'crm.saveNote') {
     assert(uniqueId(d.id), 'ID', 'Görüşme kimliği geçersiz.');
     const party = need(next, 'parties', d.partyId);
@@ -4700,35 +4526,13 @@ function _executeInner(st, cmd) {
     }
   } else if (cmd.type === 'mrp.workOrderDelete') {
     const wo = need(next, 'workOrders', d.id);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === wo.id);
-    const payIds = new Set([
-      ...(next.payments || []).filter(p => p.docId === wo.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    const relatedPayments = (next.payments || []).filter(p => payIds.has(p.id));
-    for (const py of relatedPayments) {
-      if (py.method === 'BANK') {
-        let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-        if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-        if (bCard) {
-          if (py.side === 'receivable') {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-          } else {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-          }
-        }
-      }
-    }
-    if (payIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !payIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !payIds.has(a.paymentId) && a.docId !== wo.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !payIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== wo.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== wo.id);
+    purgeDocsAndPayments(next, [wo.id]);
     next.lots = next.lots.filter(l => l.lotNo !== wo.woNo);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== wo.id);
     next.workOrders = next.workOrders.filter(x => x.id !== wo.id);
+  } else if (cmd.type === 'mrp.quarantineDelete') {
+    const qr = need(next, 'quarantineItems', d.id);
+    purgeDocsAndPayments(next, [qr.id]);
+    next.quarantineItems = (next.quarantineItems || []).filter(x => x.id !== qr.id);
   } else if (cmd.type === 'mrp.quarantineResolve') {
     const qr = need(next, 'quarantineItems', d.id);
     assert(qr.status === 'KARANTINADA', 'QRN_STATUS', 'Bu karantina kaydı zaten sonuçlandırılmış.');
@@ -4812,6 +4616,10 @@ function _executeInner(st, cmd) {
       note: plainString(String(d.note || ''), 160, true),
       at: cmd.at
     });
+  } else if (cmd.type === 'po.delete') {
+    const po = need(next, 'purchaseOrders', d.id);
+    purgeDocsAndPayments(next, [po.id]);
+    next.purchaseOrders = (next.purchaseOrders || []).filter(x => x.id !== po.id);
   } else if (cmd.type === 'po.receive') {
     const po = need(next, 'purchaseOrders', d.id);
     const remMills = BigInt(po.qtyMills) - BigInt(po.receivedQtyMills || '0');
@@ -5174,6 +4982,9 @@ function _executeInner(st, cmd) {
       'task.delete': 'tasks',
       'user.delete': 'erpUsers',
       'mrp.workOrderDelete': 'workOrders',
+      'mrp.quarantineDelete': 'quarantineItems',
+      'fire.delete': 'fireChecks',
+      'po.delete': 'purchaseOrders',
       'card.delete': String(d?.collection || 'cards')
     };
     const delCol = colMap[cmd.type] || cmd.type.split('.')[0];
@@ -5279,7 +5090,8 @@ const ERP_DESTRUCTIVE_COMMANDS = new Set([
   'product.delete', 'lot.delete', 'lot.void', 'bom.delete', 'party.delete',
   'route.delete', 'route.void', 'dispatch.delete', 'dispatch.void',
   'payment.delete', 'cash.delete', 'invoice.delete', 'cheque.delete',
-  'quote.delete', 'crm.deleteNote', 'mrp.workOrderDelete', 'mrp.removeDef',
+  'quote.delete', 'crm.deleteNote', 'mrp.workOrderDelete', 'mrp.quarantineDelete', 'mrp.removeDef',
+  'fire.delete', 'po.delete',
   'defs.removeGeneral', 'card.delete', 'alarm.delete', 'task.delete',
   'stock.mergeCards', 'stockBook.delete', 'user.delete'
 ]);
@@ -5292,7 +5104,7 @@ const ERP_ROLE_ALLOWED_PREFIXES = {
   MUHASEBE: [
     'product.create', 'product.update', 'product.duplicate', 'product.togglePassive', 'stock.entry', 'stockBook.',
     'party.', 'dispatch.', 'invoice.', 'payment.', 'cash.', 'cheque.', 'tdhp.',
-    'loan.', 'quote.', 'crm.', 'card.', 'po.', 'fire.post', 'fason.',
+    'loan.', 'quote.', 'crm.', 'card.', 'po.', 'fire.', 'fason.',
     'stock.excelPriceImport', 'stock.quickBulkUpdate', 'ecom.',
     'alarm.done', 'alarm.snooze', 'task.toggle', 'meta.markBackup'
   ],
@@ -5875,8 +5687,7 @@ function parseMarketplaceOrdersCsv(csvText) {
   }
   return out;
 }
-
-/* MODULE storage.js */
+  /* MODULE storage.js */
 const IDB_NAME = 'ErpBrizz_V10_14_DB';const IDB_STORE = 'snapshots';const IDB_KEY = 'primary_state';const FIREBASE_WEB_CONFIG = {projectId: 'erp-proje-51aa1',appId: '1:457596792460:web:72edf873f8720ce035d5a9',storageBucket: 'erp-proje-51aa1.firebasestorage.app',apiKey: 'AIzaSyDEszS21Z021aLdf7j8jD7qZL_1yeUz_e4',authDomain: 'erp-proje-51aa1.firebaseapp.com',messagingSenderId: '457596792460'
 };const FIREBASE_CDN_VER='11.0.1';const CLOUD_CHUNK_CHARS=700000;const CLOUD_AUTO_BKP_REV_STEP=5;const CLOUD_AUTO_BKP_MS=15 * 60 * 1000;const BK_CLOUD_AUTH_CACHE_KEY='eb_cloud_auth_session_v3';let _p2Csrf=null;let _p2PreloadedRes=null;let _storageMode='kontrol';let _previewEnvelope=null;let _bc=null;let _p2EventSource=null;let _p2SseHandlers=null;let _fbSdkPromise=null;let _cloudStaffUser=null;let _cloudPresence={connections:1,uniqueUsers:[]};let _cloudUnsubs=[];let _cloudHeartbeatTimer=null;let _lastPresenceTouchAt=0;let _lastUserKeystrokeAt=0;let _pendingCloudUiRefresh=false;let _cloudMetaBackupInfo={revision:0,lastBackupRevision:0,lastBackupAt:null};function readDualAuthCache(){try{const raw=(typeof localStorage!=='undefined'&&localStorage.getItem(BK_CLOUD_AUTH_CACHE_KEY))||
 (typeof sessionStorage!=='undefined'&&sessionStorage.getItem(BK_CLOUD_AUTH_CACHE_KEY));if(!raw)return null;return JSON.parse(raw);}catch(_e){return null;}}
@@ -6157,8 +5968,8 @@ function renderDigerView(){const bkList=ui.serverBackups||[];const rk=classifyEr
 function getStatementKindBadge(kind){const map={invoice:['FATURA','info'],payment:['TAHSİLAT / ÖDEME',''],dispatch:['SEVK','warn'],route:['FASON','muted'],workOrder:['İŞ EMRİ','muted'],purchaseOrder:['TEDARİK','info'],fire:['FİRE','danger'],quarantine:['KARANTİNA','danger']};const [lbl,cls]=map[kind]||['İŞLEM','muted'];return `<span class="pill ${cls}">${lbl}</span>`;}
 function computeStatementTotals(rows){let deb=0n,cr=0n;for(const r of rows){deb +=BigInt(r.debitMinor||'0');cr +=BigInt(r.creditMinor||'0');}
 return{deb,cr,net:deb - cr};}
-function openCariDetailModal(partyId,days=ui.cariModalDays||0){const st=ui.state;const p=(st.parties||[]).find(x=>x.id===partyId);if(!p)return;ui.cariModalPartyId=p.id;ui.cariModalDays=Number(days||0);const b=_PB(st,p.id);const net=BigInt(b.receivableMinor||'0')- BigInt(b.payableMinor||'0');const invs=[...(st.invoices||[])].filter(i=>i.partyId===p.id).reverse();const openInvCount=invs.filter(i=>!i.passive&&getInvoicePaymentStatus(st,i).status==='OPEN').length;const stm=partyStatementRows(st,p.id,ui.cariModalDays);const stmRev=stm.slice().reverse();const tot=computeStatementTotals(stm);const chqs=(st.cheques||[]).filter(c=>c.partyId===p.id);const invSum=invs.reduce((a,i)=>{const ps=getInvoicePaymentStatus(st,i);return{g:a.g + ps.grossMinor,p:a.p + ps.paidMinor,r:a.r + ps.remainingMinor};},{g:0n,p:0n,r:0n});const roleLbl={musteri:'Müşteri',fason_yaptirdigim:'Fason Yaptırdığım',fason_yaptigim:'Fason Yaptığım',tedarikci:'Tedarikçi'}[p.role]||p.role||'Müşteri';openModal(`📒 Cari Hesap Ekstresi · ${p.code||''} ${p.name}`,`
-<div class="stm-hdr"><div class="fx6"><span class="doc-no">${_H(p.code||'—')}</span><strong>${_H(p.name)}</strong><span class="pill muted">${_H(roleLbl)}</span>${p.phone?`<span>📞 ${_H(p.phone)}</span>`:''}${p.taxNo?`<span>🏛️ ${_H(p.taxOffice||'')} ${_H(p.taxNo)}</span>`:''}</div><span style="font-size:12px;color:var(--muted);font-weight:700">Vade: ${Number(p.termDays||30)} Gün · ${stm.length} Hareket</span></div><div class="kpi-grid" style="margin-bottom:10px"><div class="kpi-card"><small>Dönem Borç</small><strong style="color:var(--ink)">${fmt(tot.deb.toString())}</strong></div><div class="kpi-card"><small>Dönem Alacak</small><strong style="color:var(--brand)">${fmt(tot.cr.toString())}</strong></div><div class="kpi-card" style="background:${net > 0n ? '#ecfdf5' : (net < 0n ? '#fef2f2' : '#f8fafc')}"><small>Net Cari Bakiye</small><strong style="color:${net > 0n ? 'var(--ok)' : (net < 0n ? 'var(--danger)' : 'var(--ink)')}">${fmt(net.toString())}${net>0n?' (Alacak)':(net<0n?' (Borç)':'')}</strong></div><div class="kpi-card"><small>Açık Fatura</small><strong>${openInvCount} / ${invs.length}</strong></div></div><div class="fxb mb10"><div class="fx6"><button type="button" class="btn sm success" data-action="quick-fatura-party" data-pid="${_H(p.id)}">🧾 Fatura</button><button type="button" class="btn sm ghost" data-action="quick-pay-party" data-pid="${_H(p.id)}">💰 Tahsilat</button><button type="button" class="btn sm success" data-action="wa-cari" data-pid="${_H(p.id)}">📲 WhatsApp</button><button type="button" class="btn sm primary" data-action="print-ekstre" data-pid="${_H(p.id)}">🖨️ Resmi Ekstre</button><button type="button" class="btn sm" data-action="print-mutabakat" data-pid="${_H(p.id)}">📃 Mutabakat</button><button type="button" class="btn sm ghost" data-action="export-cari-ekstre-csv" data-pid="${_H(p.id)}">📥 CSV</button></div><div class="fx6">${[[0,'Tümü'],[30,'30 Gün'],[90,'90 Gün']].map(([dv,dl])=>`<button type="button" class="btn sm ${ui.cariModalDays===dv?'primary':''}" data-action="set-cari-stm-days" data-days="${dv}">${dl}</button>`).join('')}</div></div><div class="subtabs" id="cariModalTabs"><button type="button" class="subtab active" data-action="switch-cari-modal-tab" data-cpane="ekstre">Hesap Ekstresi (${stm.length})</button><button type="button" class="subtab" data-action="switch-cari-modal-tab" data-cpane="faturalar">Faturalar (${invs.length})</button><button type="button" class="subtab" data-action="switch-cari-modal-tab" data-cpane="cek">Çek/Senet (${chqs.length})</button><button type="button" class="subtab" data-action="switch-cari-modal-tab" data-cpane="bilgi">İletişim &amp; Vergi</button></div><div class="cm-pane" data-cpane="ekstre"><div class="table-wrap" style="max-height:320px;overflow:auto"><table class="data-tbl"><thead><tr><th>Tarih</th><th>Belge No</th><th>Tür</th><th>Açıklama</th><th class="num">Borç</th><th class="num">Alacak</th><th class="num">Bakiye</th></tr></thead><tbody>${stmRev.length?stmRev.map(r=>`<tr><td>${trDate(r.at)}</td><td><span class="doc-no">#${_H(r.docNo)}</span></td><td>${getStatementKindBadge(r.kind)}</td><td>${_H(r.desc)}</td><td class="num">${BigInt(r.debitMinor)>0n?fmt(r.debitMinor):'—'}</td><td class="num" style="color:var(--brand)">${BigInt(r.creditMinor)>0n?fmt(r.creditMinor):'—'}</td><td class="num"><strong>${fmt(r.runningMinor)}</strong></td></tr>`).join(''):'<tr><td colspan="7" class="emp">Hareket kaydı yok.</td></tr>'}</tbody>${stm.length?`<tfoot><tr><td colspan="4">GENEL TOPLAM (${stm.length} İşlem)</td><td class="num">${fmt(tot.deb.toString())}</td><td class="num">${fmt(tot.cr.toString())}</td><td class="num" style="color:${tot.net>=0n?'var(--ok)':'var(--danger)'}">${fmt(tot.net.toString())}</td></tr></tfoot>`:''}</table></div></div><div class="cm-pane hidden" data-cpane="faturalar"><div class="table-wrap" style="max-height:320px;overflow:auto"><table class="data-tbl"><thead><tr><th>Belge No</th><th>Tarih</th><th>Tür</th><th class="num">Tutar</th><th class="num">Ödenen</th><th class="num">Kalan</th><th>Durum</th></tr></thead><tbody>${invs.length?invs.map(i=>{const ps=getInvoicePaymentStatus(st,i);return `<tr><td><span class="doc-no">#${_H(i.invoiceNo||i.id)}</span></td><td>${trDate(i.createdAt||i.at)}</td><td><span class="pill info">${i.docKind==='ALIS_FATURA'?'Alış':(i.docKind==='IADE_FATURA'?'İade':'Satış')}</span></td><td class="num"><strong>${fmt(ps.grossMinor.toString())}</strong></td><td class="num" style="color:var(--ok)">${fmt(ps.paidMinor.toString())}</td><td class="num" style="color:${ps.remainingMinor>0n?'var(--warn)':'var(--muted)'}">${fmt(ps.remainingMinor.toString())}</td><td>${ps.status==='PAID'?'<span class="pill">ÖDENDİ</span>':'<span class="pill warn">AÇIK</span>'}</td></tr>`;}).join(''):'<tr><td colspan="7" class="emp">Fatura yok.</td></tr>'}</tbody>${invs.length?`<tfoot><tr><td colspan="3">TOPLAM (${invs.length} Fatura)</td><td class="num">${fmt(invSum.g.toString())}</td><td class="num">${fmt(invSum.p.toString())}</td><td class="num">${fmt(invSum.r.toString())}</td><td></td></tr></tfoot>`:''}</table></div></div><div class="cm-pane hidden" data-cpane="cek">${chqs.length?chqs.map(c=>`<div class="row-line"><span>#${_H(c.serialNo)} · Vade: ${trDate(c.dueDate)}</span><span><b>${fmt(c.amountMinor)}</b> (${_H(c.status)})</span></div>`).join(''):'<div class="emp">Kayıtlı çek/senet yok.</div>'}</div><div class="cm-pane hidden" data-cpane="bilgi" style="display:grid;gap:6px;font-size:13px"><div class="row-line"><span><b>Telefon</b></span><span>${_H(p.phone||'—')}</span></div><div class="row-line"><span><b>Şehir / Adres</b></span><span>${p.city&&p.billingAddress?`${_H(p.city)} · ${_H(p.billingAddress)}`:_H(p.billingAddress||p.city||'—')}</span></div><div class="row-line"><span><b>Vergi D. / No</b></span><span>${_H(p.taxOffice||'—')} / ${_H(p.taxNo||'—')}</span></div><div class="row-line"><span><b>Not</b></span><span>${_H(p.notes||'—')}</span></div></div>`, true);}
+function openCariDetailModal(partyId,days=ui.cariModalDays||0){const st=ui.state;const p=(st.parties||[]).find(x=>x.id===partyId);if(!p)return;ui.cariModalPartyId=p.id;ui.cariModalDays=Number(days||0);const canDel=canUserDelete();const actCell=(k,id,no)=>`<td><div class="fx6">${['invoice','payment','dispatch'].includes(k)?`<button type="button" class="btn sm ghost" data-action="ekstre-edit" data-kind="${_H(k)}" data-id="${_H(id)}" data-pid="${_H(p.id)}" title="Düzenle">✏️</button>`:''}${canDel?`<button type="button" class="btn sm danger" data-action="ekstre-del" data-kind="${_H(k)}" data-id="${_H(id)}" data-pid="${_H(p.id)}" data-no="${_H(no)}" title="Sil &amp; Geri Al">🗑️</button>`:''}</div></td>`;const b=_PB(st,p.id);const net=BigInt(b.receivableMinor||'0')- BigInt(b.payableMinor||'0');const invs=[...(st.invoices||[])].filter(i=>i.partyId===p.id).reverse();const openInvCount=invs.filter(i=>!i.passive&&getInvoicePaymentStatus(st,i).status==='OPEN').length;const stm=partyStatementRows(st,p.id,ui.cariModalDays);const stmRev=stm.slice().reverse();const tot=computeStatementTotals(stm);const chqs=(st.cheques||[]).filter(c=>c.partyId===p.id);const invSum=invs.reduce((a,i)=>{const ps=getInvoicePaymentStatus(st,i);return{g:a.g + ps.grossMinor,p:a.p + ps.paidMinor,r:a.r + ps.remainingMinor};},{g:0n,p:0n,r:0n});const roleLbl={musteri:'Müşteri',fason_yaptirdigim:'Fason Yaptırdığım',fason_yaptigim:'Fason Yaptığım',tedarikci:'Tedarikçi'}[p.role]||p.role||'Müşteri';openModal(`📒 Cari Hesap Ekstresi · ${p.code||''} ${p.name}`,`
+<div class="stm-hdr"><div class="fx6"><span class="doc-no">${_H(p.code||'—')}</span><strong>${_H(p.name)}</strong><span class="pill muted">${_H(roleLbl)}</span>${p.phone?`<span>📞 ${_H(p.phone)}</span>`:''}${p.taxNo?`<span>🏛️ ${_H(p.taxOffice||'')} ${_H(p.taxNo)}</span>`:''}</div><span style="font-size:12px;color:var(--muted);font-weight:700">Vade: ${Number(p.termDays||30)} Gün · ${stm.length} Hareket</span></div><div class="kpi-grid" style="margin-bottom:10px"><div class="kpi-card"><small>Dönem Borç</small><strong style="color:var(--ink)">${fmt(tot.deb.toString())}</strong></div><div class="kpi-card"><small>Dönem Alacak</small><strong style="color:var(--brand)">${fmt(tot.cr.toString())}</strong></div><div class="kpi-card" style="background:${net > 0n ? '#ecfdf5' : (net < 0n ? '#fef2f2' : '#f8fafc')}"><small>Net Cari Bakiye</small><strong style="color:${net > 0n ? 'var(--ok)' : (net < 0n ? 'var(--danger)' : 'var(--ink)')}">${fmt(net.toString())}${net>0n?' (Alacak)':(net<0n?' (Borç)':'')}</strong></div><div class="kpi-card"><small>Açık Fatura</small><strong>${openInvCount} / ${invs.length}</strong></div></div><div class="fxb mb10"><div class="fx6"><button type="button" class="btn sm success" data-action="quick-fatura-party" data-pid="${_H(p.id)}">🧾 Fatura</button><button type="button" class="btn sm ghost" data-action="quick-pay-party" data-pid="${_H(p.id)}">💰 Tahsilat</button><button type="button" class="btn sm success" data-action="wa-cari" data-pid="${_H(p.id)}">📲 WhatsApp</button><button type="button" class="btn sm primary" data-action="print-ekstre" data-pid="${_H(p.id)}">🖨️ Resmi Ekstre</button><button type="button" class="btn sm" data-action="print-mutabakat" data-pid="${_H(p.id)}">📃 Mutabakat</button><button type="button" class="btn sm ghost" data-action="export-cari-ekstre-csv" data-pid="${_H(p.id)}">📥 CSV</button></div><div class="fx6">${[[0,'Tümü'],[30,'30 Gün'],[90,'90 Gün']].map(([dv,dl])=>`<button type="button" class="btn sm ${ui.cariModalDays===dv?'primary':''}" data-action="set-cari-stm-days" data-days="${dv}">${dl}</button>`).join('')}</div></div><div class="subtabs" id="cariModalTabs"><button type="button" class="subtab active" data-action="switch-cari-modal-tab" data-cpane="ekstre">Hesap Ekstresi (${stm.length})</button><button type="button" class="subtab" data-action="switch-cari-modal-tab" data-cpane="faturalar">Faturalar (${invs.length})</button><button type="button" class="subtab" data-action="switch-cari-modal-tab" data-cpane="cek">Çek/Senet (${chqs.length})</button><button type="button" class="subtab" data-action="switch-cari-modal-tab" data-cpane="bilgi">İletişim &amp; Vergi</button></div><div class="cm-pane" data-cpane="ekstre"><div class="table-wrap" style="max-height:320px;overflow:auto"><table class="data-tbl"><thead><tr><th>Tarih</th><th>Belge No</th><th>Tür</th><th>Açıklama</th><th class="num">Borç</th><th class="num">Alacak</th><th class="num">Bakiye</th><th>İşlem</th></tr></thead><tbody>${stmRev.length?stmRev.map(r=>`<tr><td>${trDate(r.at)}</td><td><span class="doc-no">#${_H(r.docNo)}</span></td><td>${getStatementKindBadge(r.kind)}</td><td>${_H(r.desc)}</td><td class="num">${BigInt(r.debitMinor)>0n?fmt(r.debitMinor):'—'}</td><td class="num" style="color:var(--brand)">${BigInt(r.creditMinor)>0n?fmt(r.creditMinor):'—'}</td><td class="num"><strong>${fmt(r.runningMinor)}</strong></td>${actCell(r.kind,r.rawId,r.docNo)}</tr>`).join(''):'<tr><td colspan="8" class="emp">Hareket kaydı yok.</td></tr>'}</tbody>${stm.length?`<tfoot><tr><td colspan="4">GENEL TOPLAM (${stm.length} İşlem)</td><td class="num">${fmt(tot.deb.toString())}</td><td class="num">${fmt(tot.cr.toString())}</td><td class="num" style="color:${tot.net>=0n?'var(--ok)':'var(--danger)'}">${fmt(tot.net.toString())}</td><td></td></tr></tfoot>`:''}</table></div></div><div class="cm-pane hidden" data-cpane="faturalar"><div class="table-wrap" style="max-height:320px;overflow:auto"><table class="data-tbl"><thead><tr><th>Belge No</th><th>Tarih</th><th>Tür</th><th class="num">Tutar</th><th class="num">Ödenen</th><th class="num">Kalan</th><th>Durum</th><th>İşlem</th></tr></thead><tbody>${invs.length?invs.map(i=>{const ps=getInvoicePaymentStatus(st,i);return `<tr><td><span class="doc-no">#${_H(i.invoiceNo||i.id)}</span></td><td>${trDate(i.createdAt||i.at)}</td><td><span class="pill info">${i.docKind==='ALIS_FATURA'?'Alış':(i.docKind==='IADE_FATURA'?'İade':'Satış')}</span></td><td class="num"><strong>${fmt(ps.grossMinor.toString())}</strong></td><td class="num" style="color:var(--ok)">${fmt(ps.paidMinor.toString())}</td><td class="num" style="color:${ps.remainingMinor>0n?'var(--warn)':'var(--muted)'}">${fmt(ps.remainingMinor.toString())}</td><td>${ps.status==='PAID'?'<span class="pill">ÖDENDİ</span>':'<span class="pill warn">AÇIK</span>'}</td>${actCell('invoice',i.id,i.invoiceNo||i.id)}</tr>`;}).join(''):'<tr><td colspan="8" class="emp">Fatura yok.</td></tr>'}</tbody>${invs.length?`<tfoot><tr><td colspan="3">TOPLAM (${invs.length} Fatura)</td><td class="num">${fmt(invSum.g.toString())}</td><td class="num">${fmt(invSum.p.toString())}</td><td class="num">${fmt(invSum.r.toString())}</td><td colspan="2"></td></tr></tfoot>`:''}</table></div></div><div class="cm-pane hidden" data-cpane="cek">${chqs.length?chqs.map(c=>`<div class="row-line"><span>#${_H(c.serialNo)} · Vade: ${trDate(c.dueDate)}</span><span><b>${fmt(c.amountMinor)}</b> (${_H(c.status)})</span></div>`).join(''):'<div class="emp">Kayıtlı çek/senet yok.</div>'}</div><div class="cm-pane hidden" data-cpane="bilgi" style="display:grid;gap:6px;font-size:13px"><div class="row-line"><span><b>Telefon</b></span><span>${_H(p.phone||'—')}</span></div><div class="row-line"><span><b>Şehir / Adres</b></span><span>${p.city&&p.billingAddress?`${_H(p.city)} · ${_H(p.billingAddress)}`:_H(p.billingAddress||p.city||'—')}</span></div><div class="row-line"><span><b>Vergi D. / No</b></span><span>${_H(p.taxOffice||'—')} / ${_H(p.taxNo||'—')}</span></div><div class="row-line"><span><b>Not</b></span><span>${_H(p.notes||'—')}</span></div></div>`, true);}
 function renderOzetDashboardView(){const st=ui.state,B=v=>BigInt(v||'0'),F=v=>fmt(v.toString()),byD={},ds=n=>{const a=Math.abs(+n||0),f=d=>d.toFixed(1).replace('.0','').replace('.',',');return a>=1e6?f(a/1e6)+'M':a>=1e3?f(a/1e3)+'B':''+Math.round(a);},add=(iso,k,v)=>{const d=String(iso||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(d)&&v>0)(byD[d]||(byD[d]={s:0,t:0}))[k]+=v;};let totS=0n,totC=0n;for(const i of st.invoices||[])if(!i.passive&&!['ALIS_FATURA','IADE_FATURA'].includes(i.docKind)&&i.ledgerSide!=='payable'){const g=B(i.grandMinor);totS+=g;add(i.createdAt||i.at,'s',Number(g)/100);}for(const r of [...(st.payments||[]).filter(p=>p.side!=='payable'),...(st.cashEntries||[]).filter(e=>e.direction!=='out')]){const a=B(r.amountMinor);totC+=a;add(r.at||r.createdAt,'t',Number(a)/100);}const days=Object.keys(byD).sort().slice(-7);let barSvg='<text x="180" y="76" font-size="12" fill="#94a3b8">Henüz hareket yok</text>';if(days.length){const mx=Math.max(1,...days.map(k=>Math.max(byD[k].s,byD[k].t))),sw=324/days.length,bw=Math.min(20,Math.max(8,sw*.28|0)),pts=[],R=(x,h,c)=>`<rect x="${x}" y="${124-h}" width="${bw}" height="${h}" rx="4" fill="${c}"/>`,bars=days.map((k,i)=>{const v=byD[k],cx=18+(i+.5)*sw,sh=v.s>0?Math.max(4,v.s/mx*90|0):0,th=v.t>0?Math.max(4,v.t/mx*90|0):0,sx=cx-bw-1.5|0;pts.push(`${sx+bw/2|0},${124-sh}`);return `${sh?R(sx,sh,'#2563eb')+`<text x="${sx+bw/2|0}" y="${120-sh}" font-size="9" fill="#1e3a8a">${_H(ds(v.s))}</text>`:''}${th?R(cx+1.5|0,th,'#16a34a'):''}<text x="${cx|0}" y="140" font-size="10" fill="#64748b">${_H(k.slice(8,10)+'.'+k.slice(5,7))}</text>`;}).join('');barSvg=`<polyline points="${pts.join(' ')}" fill="none" stroke="#93c5fd" stroke-width="1.5" stroke-dasharray="3 3"/>${bars}`;}const liq=B(netCash(st))+(st.bankCards||[]).reduce((s,b)=>s+B(b.amountMinor),0n);let al=0n,br=0n;const cRows=[];for(const p of st.parties||[]){const b=_PB(st,p.id),r=B(b.receivableMinor),y=B(b.payableMinor),n=r-y;al+=r;br+=y;if(n!==0n)cRows.push({p,n,a:n<0n?-n:n});}cRows.sort((a,b)=>a.a>b.a?-1:(a.a<b.a?1:0));const topC=cRows.slice(0,5),maxC=topC[0]?.a||1n,netP=liq+al-br,ls=[liq>0n?Number(liq):0,Number(al),Number(br)],totD=ls[0]+ls[1]+ls[2],cl=['#2563eb','#16a34a','#dc2626'];let off=0,rings='';ls.forEach((v,i)=>{if(!v||!totD)return;const l=v/totD*276.5;rings+=`<circle cx="60" cy="60" r="44" stroke="${cl[i]}" stroke-dasharray="${l.toFixed(1)} 276.5" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=l;});const dep=bk3DepotSummary(st),depT=B(dep.total),dps=[[dep.kesimDepo,'#f59e0b','Kesim'],[dep.fasonDepo,'#2563eb','Fason'],[dep.magazaDepo,'#16a34a','Mağaza']],skus=(st.products||[]).filter(p=>!p.passive).map(p=>({p,q:B(_PT(st,p.id))})).sort((a,b)=>a.q>b.q?-1:(a.q<b.q?1:0)).slice(0,5),maxQ=skus[0]?.q>0n?skus[0].q:1n,dot=(c,t)=>`<span class="dd"><i style="background:${c}"></i>${t}</span>`,card=(t,tb,bt,hd)=>`<section class="panel reveal-item"><div class="fxb mb10"><h2>${t}</h2><button type="button" class="btn sm ghost" data-action="go-tab" data-tab="${tb}">${bt}</button></div>${hd}</section>`,row=(a,id,lb,v,c,w)=>`<button type="button" class="dbb" data-action="${a}" data-pid="${_H(id)}"><div class="dbt"><span class="dbl">${_H(lb)}</span><strong style="color:${c}">${v}</strong></div><div class="dtr"><span style="width:${w}%;background:${c}"></span></div></button>`;return `<div class="grid-2 dg">${card('📈 Satış &amp; Tahsilat','fatura',F(totS),`<div class="dlg">${dot('#2563eb','Satış: '+F(totS))}${dot('#16a34a','Tahsilat: '+F(totC))}</div><svg viewBox="0 0 360 148" style="width:100%"><path d="M18 34H342M18 64H342M18 94H342" stroke="#f1f5f9"/><path d="M18 124H342" stroke="#e2e8f0"/>${barSvg}</svg>`)}${card('💳 Nakit &amp; Cari Denge','kasa','Kasa ›',`<div class="ddn"><svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="44" fill="none" stroke="#f1f5f9" stroke-width="14"/><g transform="rotate(-90 60 60)" fill="none" stroke-width="14">${rings}</g><text x="60" y="55" font-size="10" fill="#64748b">Net</text><text x="60" y="71" font-size="12" font-weight="900" fill="${netP<0n?'#dc2626':'#0f172a'}">${netP<0n?'-':''}${ds(Number(netP)/100)} ₺</text></svg><div class="dst">${[['#2563eb','Kasa & Banka',liq],['#16a34a','Açık Alacak',al],['#dc2626','Açık Borç',br]].map(([dc,lb,v])=>`<div class="dmr">${dot(dc,lb)}<strong style="color:${dc}">${F(v)}</strong></div>`).join('')}</div></div>`)}${card('📦 Stok &amp; Depo Dağılımı','stok',qfmt(dep.total)+' Ad',`<div class="dtr seg">${dps.map(([q,c])=>`<span style="width:${depT>0n?Number(B(q)*1000n/depT)/10:0}%;background:${c}"></span>`).join('')}</div><div class="dlg">${dps.map(([q,c,l])=>dot(c,`${l} ${qfmt(q)}`)).join('')}</div><div class="dst">${skus.length?skus.map(({p,q})=>row('load-matched-stok',p.id,`${p.sku} · ${p.name}`,qfmt(q.toString())+' Ad',q<=B(p.minStockMills)?'#dc2626':'#2563eb',q>0n?Math.max(6,Math.round(Number(q*100n/maxQ))):0)).join(''):'<div class="emp">Stok kaydı yok</div>'}</div>`)}${card('👥 Açık Cari Dağılımı','cari',cRows.length+' Açık',`<div class="dst">${topC.length?topC.map(({p,n,a})=>row('open-cari-detail',p.id,p.name,(n>0n?'+':'')+F(n),n>0n?'#16a34a':'#dc2626',Math.max(8,Math.round(Number(a*100n/maxC))))).join(''):'<div class="emp">Açık cari bakiye yok ✓</div>'}</div>`)}</div>`;}
 function render(){if(!ui.ready||!ui.state)return;updateTopChrome();const root=el('content');if(!root)return;const modHtml=handleModularTabs(ui.tab);if(modHtml!==null){root.innerHTML=modHtml;return;}
 if(ui.tab==='cari')root.innerHTML=renderCariView();else if(ui.tab==='stok')root.innerHTML=renderStokView();else if(ui.tab==='kasa')root.innerHTML=renderKasaView();else if(ui.tab==='diger')root.innerHTML=renderDigerView();else if(ui.tab==='fatura')root.innerHTML=renderFaturaView();else root.innerHTML=renderOzetDashboardView();}
@@ -6202,7 +6013,8 @@ const validLines=[];for(const ln of d.lines||[]){const p=ln.productId?(ui.state.
 validLines.push({productId:p.id,sku:p.sku,productName:ln.productName||p.name,size:ln.size||p.sizes?.[0]||'Adet',qty:ln.qty||'1',unitPrice:ln.unitPrice||_FP(p.unitPriceMinor),discountPct:String(parsed.disc),vatRate:String(parsed.vr)});}
 if(!validLines.length){_M('En az 1 geçerli stok satırı girin.','error');return;}
 const beforeStocks=validLines.map(l=>({productId:l.productId,sku:l.sku,before:_PT(ui.state,l.productId)})),invId=d.id||newId('inv');await _D('invoice.post',{id:invId,invoiceNo:d.invoiceNo,docKind:d.docKind,profile:'E-FATURA',partyId:party.id,productId:validLines[0].productId,qty:validLines[0].qty,unitPrice:validLines[0].unitPrice,vatRate:validLines[0].vatRate,station:d.station||(d.docKind==='ALIS_FATURA'?'giris':'depo'),dueDate:d.dueDate||d.date,isApproved:true,payMode:d.paymentMode||'OPEN',note:d.note||'',lines:validLines});const invSaved=(ui.state.invoices||[]).find(i=>i.id===invId),b=_PB(ui.state,party.id),net=BigInt(b.receivableMinor||'0')-BigInt(b.payableMinor||'0'),moves=beforeStocks.map(bs=>{const afterM=BigInt(_PT(ui.state,bs.productId)),befM=BigInt(bs.before),diff=afterM>=befM?afterM-befM:befM-afterM;return{sku:bs.sku,before:qfmt(befM.toString()),after:qfmt(afterM.toString()),delta:qfmt(diff.toString()),isIn:afterM>=befM};});ui.fatProofBanner={id:invId,invoiceNo:invSaved?.invoiceNo||d.invoiceNo,partyName:party.name,grandStr:fmt(invSaved?.grandMinor||'0'),partyBalanceStr:fmt(net.toString()),stockMoves:moves};ui.faturaDraft=makeFreshFaturaDraft(d.docKind);_M(`Fatura #${ui.fatProofBanner.invoiceNo} kaydedildi, stok ve cari güncellendi.`);render();return;}
-if(act==='edit-invoice'){const inv=(ui.state.invoices||[]).find(i=>i.id===actEl.dataset.iid);if(!inv)return;const party=(ui.state.parties||[]).find(p=>p.id===inv.partyId),linkedPay=(ui.state.payments||[]).find(py=>py.docId===inv.id),editLines=(inv.lines&&inv.lines.length)?inv.lines:[{productId:inv.productId,sku:inv.sku,productName:inv.productName,qtyMills:inv.qtyMills,unitPriceMinor:inv.unitPriceMinor,vatRate:inv.vatRate,size:inv.size}];pushNav();ui.faturaDraft={id:inv.id,docKind:inv.docKind||'SATIS_FATURA',invoiceNo:inv.invoiceNo||inv.id,date:String(inv.createdAt||inv.at||todayIso()).slice(0,10),dueDate:String(inv.dueDate||todayIso()).slice(0,10),partyId:inv.partyId,partyCode:party?.code||'',partyName:party?.name||inv.partyName||'',station:inv.station||'depo',paymentMode:linkedPay?.method&&['OPEN','CASH','CARD','BANK'].includes(linkedPay.method)?linkedPay.method:'OPEN',note:inv.note||'',lines:editLines.map(l=>({productId:l.productId||inv.productId||'',sku:l.sku||inv.sku||'',productName:l.productName||inv.productName||'',qty:l.qty!==undefined?String(l.qty):qfmt(l.qtyMills||'0'),unitPrice:l.unitPrice!==undefined?String(l.unitPrice):_FP(l.unitPriceMinor||'0'),vatRate:l.vatRate!==undefined?String(l.vatRate):String(Number(l.vatBp??1000)/100),discountPct:l.discountPct!==undefined?String(l.discountPct):String(Number(l.discBp||0)/100),size:l.size||'Adet'}))};ui.faturaSub='form';render();return;}
+function openInvoiceEditor(iid){const inv=(ui.state.invoices||[]).find(i=>i.id===iid);if(!inv)return;const party=(ui.state.parties||[]).find(p=>p.id===inv.partyId),linkedPay=(ui.state.payments||[]).find(py=>py.docId===inv.id),editLines=(inv.lines&&inv.lines.length)?inv.lines:[{productId:inv.productId,sku:inv.sku,productName:inv.productName,qtyMills:inv.qtyMills,unitPriceMinor:inv.unitPriceMinor,vatRate:inv.vatRate,size:inv.size}];pushNav();ui.faturaDraft={id:inv.id,docKind:inv.docKind||'SATIS_FATURA',invoiceNo:inv.invoiceNo||inv.id,date:String(inv.createdAt||inv.at||todayIso()).slice(0,10),dueDate:String(inv.dueDate||todayIso()).slice(0,10),partyId:inv.partyId,partyCode:party?.code||'',partyName:party?.name||inv.partyName||'',station:inv.station||'depo',paymentMode:linkedPay?.method&&['OPEN','CASH','CARD','BANK'].includes(linkedPay.method)?linkedPay.method:'OPEN',note:inv.note||'',lines:editLines.map(l=>({productId:l.productId||inv.productId||'',sku:l.sku||inv.sku||'',productName:l.productName||inv.productName||'',qty:l.qty!==undefined?String(l.qty):qfmt(l.qtyMills||'0'),unitPrice:l.unitPrice!==undefined?String(l.unitPrice):_FP(l.unitPriceMinor||'0'),vatRate:l.vatRate!==undefined?String(l.vatRate):String(Number(l.vatBp??1000)/100),discountPct:l.discountPct!==undefined?String(l.discountPct):String(Number(l.discBp||0)/100),size:l.size||'Adet'}))};ui.tab='fatura';ui.faturaSub='form';closeModal();render();}
+if(act==='edit-invoice'){openInvoiceEditor(actEl.dataset.iid);return;}
 if(act==='delete-invoice'){const inv=(ui.state.invoices||[]).find(i=>i.id===actEl.dataset.iid);if(!inv)return;await _D('invoice.delete',{id:inv.id},`#${inv.invoiceNo||inv.id} silindi, stok ve cari geri alındı.`);render();return;}
 if(act==='toggle-inv-passive'){const inv=(ui.state.invoices||[]).find(i=>i.id===actEl.dataset.iid);if(!inv)return;await _D('invoice.toggleActive',{id:inv.id,passive:!inv.passive},'Fatura durumu güncellendi.');render();return;}
 if(act==='quick-collect-inv'){const inv=(ui.state.invoices||[]).find(i=>i.id===actEl.dataset.iid);if(!inv)return;const ps=getInvoicePaymentStatus(ui.state,inv);const amtStr=_FP(ps.remainingMinor.toString());const cmdType=inv.docKind==='ALIS_FATURA'?'payment.pay':'payment.receive';await _D(cmdType,{id:newId('pay'),docId:inv.id,partyId:inv.partyId,amount:amtStr,method:'Nakit Kasa',note:`#${inv.invoiceNo} Tahsilat`},'Ödeme alındı ve cari güncellendi.');render();return;}
@@ -6258,7 +6070,7 @@ async function seedStandaloneSampleWorkspaceIfEmpty(cur){if(isOnlineAuthActive()
 return cur;}
 async function completeAuthenticatedBoot(){el('authErrorBox')?.classList.add('hidden');el('authGate')?.classList.add('hidden');el('appShell')?.classList.remove('hidden');let loaded=await readDatabase();loaded=await seedStandaloneSampleWorkspaceIfEmpty(loaded);ui.state=loaded;ui.tab='ozet';ui.navHistory=[];ui.faturaDraft=makeFreshFaturaDraft('SATIS_FATURA');ui.stokDraft=makeFreshStokDraft();ui.cariDraft=makeFreshCariDraft();ui.serverBackups=[];ui.ready=true;render();if(isOnlineAuthActive()){startRealtimeSync();const rk=classifyErpRoleKey(ui.sessionUser?.role);if(rk==='ADMIN'||rk==='MUHASEBE'){fetchServerBackups().then(b=>{ui.serverBackups=b;}).catch(()=>{});if(isCloudActive()){const bRev=Number(_cloudMetaBackupInfo?.lastBackupRevision||0);const bMs=_cloudMetaBackupInfo?.lastBackupAt?Date.parse(_cloudMetaBackupInfo.lastBackupAt):0;const revNow=Number(ui.state?.revision||0);if(revNow>bRev&&(revNow - bRev>=CLOUD_AUTO_BKP_REV_STEP||!bMs||(Date.now()- bMs>=CLOUD_AUTO_BKP_MS))){createCloudBackupNow('auto_catchup').then(res=>{if(res?.state)ui.state=res.state;return fetchServerBackups();}).then(b=>{ui.serverBackups=b;updateTopChrome();}).catch((e)=>{_M('Bekleyen otomatik bulut yedeği tamamlanamadı: '+(e?.message||'hata'),'error');});}}}}
 }
-(async function bootstrap(){try{if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&(location.protocol==='http:'||location.protocol==='https:')){if(!location.pathname.endsWith('.html')||location.pathname.endsWith('/index.html')){const ml=document.createElement('link');ml.rel='manifest';ml.href='manifest.json';document.head?.appendChild(ml);navigator.serviceWorker.register('./sw.js?v=10.14.30').catch(()=>{});}}
+(async function bootstrap(){try{if(typeof navigator!=='undefined'&&'serviceWorker' in navigator&&typeof location!=='undefined'&&(location.protocol==='http:'||location.protocol==='https:')){if(!location.pathname.endsWith('.html')||location.pathname.endsWith('/index.html')){const ml=document.createElement('link');ml.rel='manifest';ml.href='manifest.json';document.head?.appendChild(ml);navigator.serviceWorker.register('./sw.js?v=10.14.31').catch(()=>{});}}
 const p2=await probeP2Session();if(p2.available){if(!p2.authenticated){showAuthGate('');return;}
 ui.sessionUser=p2.user;if(p2.presence)ui.presence=p2.presence;}else{const cloud=await probeCloudSession();if(cloud.available){if(!cloud.authenticated){showAuthGate('');return;}
 ui.sessionUser=cloud.user;if(cloud.presence)ui.presence=cloud.presence;}}
@@ -6435,7 +6247,12 @@ function openDecryptRestoreModal(){openModal('🔓 Şifreli .hhbak Kasası Çöz
 function handleParityInputs(t){if(t.id==='waPhoneEdit'||t.id==='waMsgEdit'){const lnk=el('waDirectLink');if(lnk)lnk.href=buildWaHref(el('waPhoneEdit')?.value||'',el('waMsgEdit')?.value||'');return true;}return false;}
 async function handleParityChanges(t){const scope=t.dataset.photoUpload;if(scope&&t.files?.[0]){const idx=Number(t.dataset.idx||0),dataUrl=await compressImageFile(t.files[0]),draft=scope==='cari'?ui.cariDraft:ui.stokDraft;if(draft){if(!Array.isArray(draft.images))draft.images=[];draft.images[idx]=dataUrl;render();_M('Fotoğraf eklendi (Kaydet tuşuyla kalıcı olur).');}return true;}
 if(t.id==='ecomCsvFileInp'&&t.files?.[0]){const txt=await t.files[0].text(),ta=el('content')?.querySelector('form[data-form="import-marketplace-csv"] textarea[name="rawCsv"]');if(ta){ta.value=txt;_M(`CSV yüklendi (${txt.split(/\r?\n/).length} satır). "Aktar" butonuna basın.`);}return true;}return false;}
+const EKSTRE_DEL_MAP={invoice:['invoice.delete','Fatura silindi; stok ve cari geri alındı.'],payment:['payment.delete','Ödeme silindi; kasa ve cari güncellendi.'],dispatch:['dispatch.delete','İrsaliye silindi; stok ve cari geri alındı.'],route:['route.delete','Sevk silindi; stok ve cari geri alındı.'],workOrder:['mrp.workOrderDelete','İş emri silindi; stok ve cari geri alındı.'],fire:['fire.delete','Fire kaydı silindi; cari güncellendi.'],quarantine:['mrp.quarantineDelete','Karantina kaydı silindi; stok ve cari geri alındı.'],purchaseOrder:['po.delete','Sipariş silindi; stok ve cari geri alındı.']};
 async function handleParityClicks(act,actEl){if(act==='print-sheet-now'){window.print();return true;}
+if(act==='ekstre-back'){openCariDetailModal(actEl.dataset.pid);return true;}
+if(act==='ekstre-del'){const {kind,id,pid,no}=actEl.dataset;if(!EKSTRE_DEL_MAP[kind])return true;openModal('⚠️ Ekstre Kaydını Sil ve Geri Al',`<div class="alert"><span><b>#${_H(no||id)}</b> silindiğinde bağlı <b>stok</b>, <b>cari bakiye</b> ve <b>kasa/yevmiye</b> hareketleri geri alınır.</span></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button type="button" class="btn" data-action="ekstre-back" data-pid="${_H(pid)}">Vazgeç</button><button type="button" class="btn danger" data-action="ekstre-del-confirm" data-kind="${_H(kind)}" data-id="${_H(id)}" data-pid="${_H(pid)}">🗑️ Sil ve Geri Al</button></div>`);return true;}
+if(act==='ekstre-del-confirm'){const {kind,id,pid}=actEl.dataset,m=EKSTRE_DEL_MAP[kind];if(!m)return true;await _D(m[0],{id},m[1]);render();openCariDetailModal(pid);return true;}
+if(act==='ekstre-edit'){const {kind,id,pid}=actEl.dataset;if(kind==='invoice'){openInvoiceEditor(id);return true;}if(kind==='payment'){const py=(ui.state.payments||[]).find(x=>x.id===id);if(!py)return true;const mCur=(py.method==='BANK'||py.method==='CARD')?py.method:'CASH';openModal('✏️ Ödeme Düzenle',`<form data-form="ekstre-save-payment" class="form-grid"><input type="hidden" name="id" value="${_H(py.id)}"><input type="hidden" name="pid" value="${_H(pid)}"><div class="field"><label>Tutar (TL)</label><input name="amount" inputmode="decimal" required value="${_H(_FP(py.amountMinor||'0'))}"></div><div class="field"><label>Yöntem</label><select name="method"><option value="CASH" ${mCur==='CASH'?'selected':''}>Nakit Kasa</option><option value="BANK" ${mCur==='BANK'?'selected':''}>Banka</option><option value="CARD" ${mCur==='CARD'?'selected':''}>Kredi Kartı</option></select></div><div class="field"><label>Banka</label><input name="bankName" value="${_H(py.bankName||'')}"></div><div class="field"><label>Açıklama</label><input name="note" value="${_H(py.note||'')}"></div><div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn" data-action="ekstre-back" data-pid="${_H(pid)}">Vazgeç</button><button type="submit" class="btn primary">💾 Kaydet</button></div></form>`);return true;}if(kind==='dispatch'){const dsp=(ui.state.dispatches||[]).find(x=>x.id===id);if(!dsp)return true;const lns=(dsp.lines&&dsp.lines.length)?dsp.lines:[{size:'Adet',qtyMills:dsp.totalQtyMills||'0'}];openModal(`✏️ İrsaliye #${dsp.dispatchNo||dsp.id}`,`<form data-form="ekstre-save-dispatch" class="form-grid"><input type="hidden" name="id" value="${_H(dsp.id)}"><input type="hidden" name="pid" value="${_H(pid)}"><div class="field"><label>Birim Fiyat</label><input name="unitPrice" inputmode="decimal" value="${_H(_FP(dsp.unitPriceMinor||'0'))}"></div><div class="field"><label>Not</label><input name="note" value="${_H(dsp.note||'')}"></div>${lns.map(l=>`<div class="field"><label>${_H(l.size)}</label><input data-dsz="${_H(l.size)}" inputmode="decimal" value="${_H(qfmt(l.qtyMills||'0'))}"></div>`).join('')}<div style="grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px"><button type="button" class="btn" data-action="ekstre-back" data-pid="${_H(pid)}">Vazgeç</button><button type="submit" class="btn primary">💾 Kaydet</button></div></form>`);return true;}return true;}
 if(act==='open-barcode-modal'||act==='print-barcode-label'){openBarcodeModal(actEl.dataset.pid||(ui.state.products||[])[0]?.id,null);return true;}
 if(act==='barcode-switch-color'){openBarcodeModal(actEl.dataset.pid,actEl.dataset.color);return true;}
 if(act==='save-color-barcodes'){const p=(ui.state.products||[]).find(x=>x.id===actEl.dataset.pid);if(!p)return true;const extraBarcodes=getProductColorsList(ui.state,p).map(c=>({color:c.name,size:'STD',barcode:getColorVariantBarcode(p,c.name)}));await _D('product.update',{id:p.id,sku:p.sku,name:p.name,unitPrice:_FP(p.unitPriceMinor),card:{...(p.card||{}),extraBarcodes}},'Renk barkodları ürün kartına kaydedildi.');return true;}
@@ -6481,7 +6298,9 @@ if(act==='open-clean-reset'){openModal('⚠️ Temiz Başlangıç (Yerel Çalı�
 if(act==='confirm-clean-reset'){if(isOnlineAuthActive()){_M('Sunucu/Bulut modunda tarayıcıdan temiz sıfırlama kapalıdır.','error');return true;}
 ui.state=await resetCleanDatabase();closeModal();render();_M('Temiz çalışma alanı oluşturuldu (Yerel Mod).');return true;}
 return false;}
-async function handleParitySubmits(kind,fd,form){if(kind==='stok-bulk-price'){await _D('stock.quickBulkUpdate',{groupFilter:fd.get('groupFilter'),mode:fd.get('mode'),priceTarget:'ALL_PRICES',value:fd.get('value')},'Toplu stok fiyat güncellemesi tamamlandı.');closeModal();render();return true;}
+async function handleParitySubmits(kind,fd,form){if(kind==='ekstre-save-payment'){await _D('payment.update',{id:fd.get('id'),amount:fd.get('amount'),method:fd.get('method'),bankName:fd.get('bankName')||'',note:fd.get('note')||''},'Ödeme güncellendi.');render();openCariDetailModal(String(fd.get('pid')||''));return true;}
+if(kind==='ekstre-save-dispatch'){const lines=[...form.querySelectorAll('[data-dsz]')].map(i=>({size:i.dataset.dsz,qty:i.value.trim()})).filter(x=>x.qty&&x.qty!=='0');await _D('dispatch.update',{id:fd.get('id'),unitPrice:fd.get('unitPrice')||'0',note:fd.get('note')||'',lines},'İrsaliye güncellendi; stok ve cari yenilendi.');render();openCariDetailModal(String(fd.get('pid')||''));return true;}
+if(kind==='stok-bulk-price'){await _D('stock.quickBulkUpdate',{groupFilter:fd.get('groupFilter'),mode:fd.get('mode'),priceTarget:'ALL_PRICES',value:fd.get('value')},'Toplu stok fiyat güncellemesi tamamlandı.');closeModal();render();return true;}
 if(kind==='stok-merge-cards'){await _D('stock.mergeCards',{sourceProductId:fd.get('sourceProductId'),targetProductId:fd.get('targetProductId')},'İki stok kartı kayıpsız birleştirildi.');closeModal();render();return true;}
 if(kind==='save-fire'){await _D('fire.post',{id:newId('fir'),partyId:fd.get('partyId'),givenKg:fd.get('givenKg'),unitGram:fd.get('unitGram'),goodQty:fd.get('goodQty'),returnedKg:fd.get('returnedKg')||'0',tolerancePct:fd.get('tolerancePct')||'5',kgPrice:fd.get('kgPrice')},'Fason fire & gramaj mutabakatı işlendi.');closeModal();render();return true;}
 if(kind==='save-aux-card'){await _D('card.save',{id:newId('crd'),collection:fd.get('collection'),code:fd.get('code'),name:fd.get('name'),amount:fd.get('amount')||'0'},'Yardımcı kart kaydedildi.');openAuxCardsModal(String(fd.get('collection')));return true;}

@@ -11,6 +11,9 @@ import {
   buildGibUblInvoiceXml,
   buildEscPos80mmBytes,
   parseMarketplaceOrdersCsv,
+  productTotalQty,
+  partyOpenBalance,
+  partyStatementRows,
   TDHP_ACCOUNTS
 } from '../core.mjs';
 
@@ -179,4 +182,71 @@ test('SY-04: ERP-Brizz markalaması, canlı stok rakam eşleştirme ve 4 sekmeli
   assert.ok(html.includes('id="entryLiveMatchStrip"'), 'Stok kartında anlık rakam/kod eşleştirme şeridi olmalı');
   assert.ok(html.includes('data-action="load-matched-stok"'), 'Eşleşen stok kartını tek tıkla yükleme aksiyonu olmalı');
   assert.ok(html.includes('data-action="switch-cari-modal-tab"'), 'Cari Detay penceresinde 4 sekmeli görünüm geçişi olmalı');
+});
+
+test('SY-05: Cari Ekstre Düzenle/Sil, payment.update, dispatch.update, fire.delete, po.delete ve Atomik Stok + Cari Geri Alımı', () => {
+  const html = fs.readFileSync(INDEX_PATH, 'utf8');
+  for (const tok of ['data-action="ekstre-edit"', 'data-action="ekstre-del"', 'data-action="ekstre-del-confirm"', 'payment.update', 'dispatch.update', 'fire.delete', 'po.delete', 'mrp.quarantineDelete']) {
+    assert.ok(html.includes(tok), `Ekstre düzenle/sil sözleşmesi eksik: ${tok}`);
+  }
+
+  let st = newState('TEST-EKSTRE', 'Ekstre Rev Test');
+  st = runCmd(st, 'card.save', { id: 'bnk_1', collection: 'bankCards', code: 'BNK1', name: 'Merkez Banka', amount: '10000,00' });
+  st = runCmd(st, 'product.create', { id: 'p_ex', sku: 'EX-1', name: 'Ekstre Test Takım', sizes: ['Adet'], unitPrice: '210,00', initialQty: '100', station: 'depo', card: { costPrice: '120,00' } });
+  st = runCmd(st, 'party.create', { id: 'c_ex', code: 'CRI-M1', name: 'Müşteri Ekstre', role: 'musteri' });
+  st = runCmd(st, 'party.create', { id: 't_ex', code: 'CRI-T1', name: 'Tedarikçi Ekstre', role: 'tedarikci' });
+
+  // 1. Satış Faturası + Kısmi Tahsilat + payment.update + invoice.delete (Stok, Cari, Banka ve TDHP geri dönmeli)
+  st = runCmd(st, 'invoice.post', { id: 'inv_ex1', docKind: 'SATIS_FATURA', invoiceNo: 'FTR-EX1', partyId: 'c_ex', productId: 'p_ex', station: 'depo', qty: '10', unitPrice: '210,00', vatRate: '10' });
+  assert.equal(productTotalQty(st, 'p_ex'), '90000');
+  assert.equal(partyOpenBalance(st, 'c_ex').receivableMinor, '231000');
+
+  const cashTotal = (s) => (s.cashMovements || []).reduce((a, c) => a + BigInt(c.amountMinor || '0'), 0n).toString();
+  st = runCmd(st, 'payment.receive', { id: 'pay_ex1', docId: 'inv_ex1', partyId: 'c_ex', amount: '1000,00', method: 'CASH', note: 'İlk Tahsilat' });
+  assert.equal(cashTotal(st), '100000');
+  assert.equal(partyOpenBalance(st, 'c_ex').receivableMinor, '131000');
+  const payRow = partyStatementRows(st, 'c_ex').find((r) => r.kind === 'payment' && r.rawId === 'pay_ex1');
+  assert.ok(payRow && payRow.desc.includes('İlk Tahsilat'));
+
+  st = runCmd(st, 'payment.update', { id: 'pay_ex1', amount: '500,00', method: 'BANK', bankName: 'Merkez Banka', note: 'Düzeltildi' });
+  assert.equal(cashTotal(st), '50000');
+  assert.equal(st.bankCards[0].amountMinor, '1050000');
+  assert.equal(partyOpenBalance(st, 'c_ex').receivableMinor, '181000');
+  assert.equal(computeTdhpTrialBalance(st).diffMinor, '0');
+
+  st = runCmd(st, 'invoice.delete', { id: 'inv_ex1' });
+  assert.equal(productTotalQty(st, 'p_ex'), '100000', 'Fatura silinince stok 100 adete geri dönmeli');
+  assert.equal(partyOpenBalance(st, 'c_ex').receivableMinor, '0', 'Fatura silinince cari alacak sıfırlanmalı');
+  assert.equal(cashTotal(st), '0', 'Fatura silinince kasa hareketi de geri alınmalı');
+  assert.equal(st.bankCards[0].amountMinor, '1000000', 'Fatura+tahsilat silinince banka başa dönmeli');
+  assert.equal(partyStatementRows(st, 'c_ex').length, 0);
+  assert.equal(computeTdhpTrialBalance(st).diffMinor, '0');
+
+  // 2. İrsaliye (dispatch.post -> dispatch.update -> dispatch.delete)
+  st = runCmd(st, 'dispatch.post', { id: 'dsp_ex1', partyId: 'c_ex', productId: 'p_ex', fromStation: 'depo', toStation: 'kesim', unitPrice: '100,00', lines: [{ size: 'Adet', qty: '15' }], note: 'Sevk 1' });
+  assert.equal(productTotalQty(st, 'p_ex'), '85000');
+  assert.equal(partyOpenBalance(st, 'c_ex').receivableMinor, '150000');
+  st = runCmd(st, 'dispatch.update', { id: 'dsp_ex1', unitPrice: '120,00', lines: [{ size: 'Adet', qty: '10' }], note: 'Sevk Düzenli' });
+  assert.equal(productTotalQty(st, 'p_ex'), '90000');
+  assert.equal(partyOpenBalance(st, 'c_ex').receivableMinor, '120000');
+  st = runCmd(st, 'dispatch.delete', { id: 'dsp_ex1' });
+  assert.equal(productTotalQty(st, 'p_ex'), '100000');
+  assert.equal(partyOpenBalance(st, 'c_ex').receivableMinor, '0');
+
+  // 3. Fason Fire (fire.post -> fire.delete)
+  st = runCmd(st, 'fire.post', { id: 'fir_ex1', partyId: 't_ex', givenKg: '100', unitGram: '250', goodQty: '300', returnedKg: '0', tolerancePct: '5', kgPrice: '200,00' });
+  assert.notEqual(partyOpenBalance(st, 't_ex').receivableMinor, '0');
+  st = runCmd(st, 'fire.delete', { id: 'fir_ex1' });
+  assert.equal(partyOpenBalance(st, 't_ex').receivableMinor, '0');
+  assert.equal(partyStatementRows(st, 't_ex').length, 0);
+
+  // 4. Satınalma Siparişi Teslim + Silme (po.create -> po.receive -> po.delete)
+  st = runCmd(st, 'po.create', { id: 'po_ex1', partyId: 't_ex', productId: 'p_ex', qty: '25', unitPrice: '80,00' });
+  st = runCmd(st, 'po.receive', { id: 'po_ex1' });
+  assert.equal(productTotalQty(st, 'p_ex'), '125000', 'Sipariş tesliminde stok artmalı');
+  assert.equal(partyOpenBalance(st, 't_ex').payableMinor, '200000', 'Sipariş tesliminde tedarikçi borcu yazılmalı');
+  st = runCmd(st, 'po.delete', { id: 'po_ex1' });
+  assert.equal(productTotalQty(st, 'p_ex'), '100000', 'Sipariş silinince teslim edilen stok geri düşmeli');
+  assert.equal(partyOpenBalance(st, 't_ex').payableMinor, '0', 'Sipariş silinince tedarikçi borcu geri alınmalı');
+  assert.equal(partyStatementRows(st, 't_ex').length, 0);
 });

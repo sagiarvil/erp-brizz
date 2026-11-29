@@ -348,34 +348,58 @@ function defaultProdRows() {
   ];
 }
 
+const CARD_MONEY_FIELDS = ['costPrice', 'usdPrice', 'eurPrice', 'retailPrice', 'b2bPrice', 'ecomPrice', 'fasonPrice'];
+const CARD_STR_SPEC = [
+  ['stockType', 'MALZEME', 30], ['batchCode', '', 50], ['groupName', '', 60], ['season', '', 40],
+  ['cat4', '', 40], ['cat5', '', 40], ['brand', '', 50], ['attributeCode', '', 50],
+  ['buyVatRate', '', 10], ['vatRate', '', 10], ['oivRate', '0', 10], ['pointsPct', '0', 10],
+  ['optionDays', '0', 10], ['posDeptCode', '', 24], ['scalePlu', '', 24], ['origin', '', 40],
+  ['specialPrice3', '0,00', 24], ['specialPrice4', '0,00', 24], ['specialPrice5', '0,00', 24],
+  ['minSalePrice', '0,00', 24], ['intWholesalePrice', '0,00', 24], ['currency', 'TRY', 10],
+  ['buyCurrency', 'TRY', 10], ['vatIncluded', 'H', 6], ['salesPricePolicy', '(0)Kart Satış fiyatı', 48],
+  ['buyPricePolicy', '(1)Kart Alış fiyatı', 48], ['priceMultiplierPct', '0', 12],
+  ['posPriceChangeable', 'EVET', 24], ['fifoCost', '0,00', 24], ['movingAvgCost', '0,00', 24],
+  ['avgCost', '0,00', 24], ['prodCost', '0,00', 24], ['usdRate', '36,50', 16], ['eurRate', '39,80', 16],
+  ['buyDiscountPct', '0', 12], ['sellDiscountPct', '0', 12], ['b2bDiscountPct', '8', 12],
+  ['minOrderQty', '20', 16], ['leadDays', '7', 12], ['salesStatus', 'AKTİF', 20], ['flowPeriod', 'aylar', 16],
+  ['barcodeChoice', 'main', 20], ['labelTemplate', 'ASKI_YIKAMA_80MM', 40], ['labelPrintQty', '1', 10],
+  ['copyCount', '1', 10], ['printDepot', 'depo', 20], ['unit1Name', 'PAKET', 24], ['unit1Factor', '8', 12],
+  ['unit1Barcode', '', 40], ['unit2Name', 'KOLİ', 24], ['unit2Factor', '40', 12], ['unit2Barcode', '', 40],
+  ['accBuy', '150.01.001', 32], ['accSell', '600.01.001', 32], ['accReturn', '610.01.001', 32],
+  ['accSalesDisc', '611.01.001', 32], ['accCost', '710.01.001', 32], ['accExport', '601.01.001', 32],
+  ['maxStock', '500', 20], ['abcCode', 'A', 10], ['fabricGsm', '190', 20], ['netWeightGr', '165', 20],
+  ['packQty', '40', 20], ['desi', '12', 20], ['widthCm', '32', 16], ['lengthCm', '44', 16],
+  ['depthCm', '2', 16], ['weightKg', '0,165', 16], ['colorCode', 'RNK-01', 24], ['warrantyMonths', '0', 12],
+  ['extraProdCost', '0,00', 20], ['procureDays', '5', 12], ['prodStatus', 'ÜRETİMDE', 30],
+  ['cpaCode', '14.14.30', 30], ['otvCode', '', 30], ['specialCode1', 'BRZ-OZEL-1', 40], ['specialCode2', '', 40],
+  ['shelfCode', 'A-Blok Raf-01', 40], ['bilgi20VirtualQty', '0', 16], ['ecomEnabled', 'EVET', 12],
+  ['ecomTitle', '', 140], ['ecomCategory', 'Çocuk Giyim > Üst & Takım', 90], ['lastSyncedAt', '', 40],
+  ['cardNote', '', 240], ['defaultBuyerPartyId', '', 60], ['defaultFasonPartyId', '', 60],
+  ['altProductId', '', 60], ['altStockCode', '', 40], ['altNote', '', 120],
+  ['kavalaRule', "1-1-2-2-1-1 (8'li Asorti)", 60], ['lotPrefix', 'LOT-2026', 40], ['rollNo', '', 40],
+  ['dyeLotNo', '', 40], ['cuttingCode', '', 40], ['fabricType', '%100 Pamuk Örme', 80],
+  ['fitType', 'Regular Çocuk Kalıp', 50], ['washCare', '30°C Ters Yıkama · Ağartıcı Kullanılmaz', 120],
+  ['shrinkagePct', '3', 12], ['techSheetNo', '', 50], ['patternFile', '', 80], ['docApproval', 'ONAYLANDI', 30],
+  ['docNote', '', 160], ['supplierPartyId', '', 60], ['supplierName', '', 100], ['supplierSku', '', 50],
+  ['supplierLeadDays', '5', 12], ['batchOutputQty', '', 24], ['totalBatchCost', '0,00', 24],
+  ['fabricUsageGr', '250', 20], ['prodNote', '', 200], ['percentVal', '', 12], ['stockBookId', '', 60],
+  ['parentMagazaProductId', '', 60], ['clonedFromProductId', '', 60]
+];
+
 function normalizeErpCard(raw = {}, prev = {}, sku = 'BRZ-101') {
   const c = { ...prev, ...(raw || {}) };
   const s = (v, fb = '', max = 120) => plainString(String(v ?? fb), max, true);
   const extraBarcodes = Array.isArray(c.extraBarcodes)
     ? c.extraBarcodes.slice(0, 80).map(b => ({
-        size: s(b?.size, 'ADET', 32),
-        color: s(b?.color, '', 40),
-        barcode: s(b?.barcode, '', 40),
-        factor: s(b?.factor, '1', 16),
-        price: s(b?.price, '0,00', 24),
-        kind: s(b?.kind, 'EAN-13', 24),
-        note: s(b?.note, '', 60)
+        size: s(b?.size, 'ADET', 32), color: s(b?.color, '', 40), barcode: s(b?.barcode, '', 40),
+        factor: s(b?.factor, '1', 16), price: s(b?.price, '0,00', 24), kind: s(b?.kind, 'EAN-13', 24), note: s(b?.note, '', 60)
       })).filter(b => b.barcode)
     : (prev.extraBarcodes || []);
   const techSpecs = Array.isArray(c.techSpecs)
-    ? c.techSpecs.slice(0, 50).map(t => ({
-        group: s(t?.group, 'Genel', 40),
-        key: s(t?.key, '', 60),
-        val: s(t?.val, '', 120)
-      })).filter(t => t.key)
+    ? c.techSpecs.slice(0, 50).map(t => ({ group: s(t?.group, 'Genel', 40), key: s(t?.key, '', 60), val: s(t?.val, '', 120) })).filter(t => t.key)
     : (prev.techSpecs || []);
   const altStocks = Array.isArray(c.altStocks)
-    ? c.altStocks.slice(0, 25).map(a => ({
-        productId: s(a?.productId, '', 60),
-        code: s(a?.code, '', 40),
-        name: s(a?.name, '', 120),
-        note: s(a?.note, '', 120)
-      })).filter(a => a.code || a.productId)
+    ? c.altStocks.slice(0, 25).map(a => ({ productId: s(a?.productId, '', 60), code: s(a?.code, '', 40), name: s(a?.name, '', 120), note: s(a?.note, '', 120) })).filter(a => a.code || a.productId)
     : (prev.altStocks || []);
   const colors = Array.isArray(c.colors)
     ? [...new Set(c.colors.slice(0, 30).map(cl => plainString(String(cl), 40, true)).filter(Boolean))]
@@ -387,9 +411,7 @@ function normalizeErpCard(raw = {}, prev = {}, sku = 'BRZ-101') {
         const stage = s(r?.stage, prevProdRows[idx]?.stage || fallbackStage, 40) || fallbackStage;
         const defUnit = stage.toLocaleLowerCase('tr-TR').includes('kumaş') ? 'Kg' : 'Adet';
         return {
-          stage,
-          itemName: s(r?.itemName, '', 120),
-          qty: s(r?.qty, '', 24),
+          stage, itemName: s(r?.itemName, '', 120), qty: s(r?.qty, '', 24),
           unit: s(r?.unit, defUnit, 20) || defUnit,
           unitPrice: r?.unitPrice !== undefined ? s(r.unitPrice, '', 24) : (prevProdRows[idx]?.unitPrice || ''),
           note: s(r?.note, '', 120)
@@ -397,170 +419,24 @@ function normalizeErpCard(raw = {}, prev = {}, sku = 'BRZ-101') {
       })
     : prevProdRows.map(r => ({ ...r }));
 
-  return {
-    // 1. Genel Tanımlar & Kategori Bilgileri
-    stockType: s(c.stockType, prev.stockType || 'MALZEME', 30),
-    batchCode: s(c.batchCode, prev.batchCode || '', 50),
+  const out = {
+    extraBarcodes, techSpecs, altStocks, colors, prodRows,
     groupCode: s(c.groupCode, prev.groupCode || '', 24).toLocaleUpperCase('tr-TR'),
     defaultDepot: STATIONS.includes(String(c.defaultDepot || '').trim()) ? String(c.defaultDepot).trim() : (STATIONS.includes(String(prev.defaultDepot || '').trim()) ? String(prev.defaultDepot).trim() : 'giris'),
-    groupName: s(c.groupName, prev.groupName || '', 60),
-    season: s(c.season, prev.season || '', 40),
-    cat4: s(c.cat4, prev.cat4 || '', 40),
-    cat5: s(c.cat5, prev.cat5 || '', 40),
-    brand: s(c.brand, prev.brand || '', 50),
-    attributeCode: s(c.attributeCode, prev.attributeCode || '', 50),
     unit: s(c.unit, prev.unit || 'ADET', 20).toLocaleUpperCase('tr-TR') || 'ADET',
-    buyVatRate: s(c.buyVatRate, prev.buyVatRate || '', 10),
-    vatRate: s(c.vatRate, prev.vatRate || '', 10),
-    oivRate: s(c.oivRate, prev.oivRate || '0', 10),
-    pointsPct: s(c.pointsPct, prev.pointsPct || '0', 10),
-    optionDays: s(c.optionDays, prev.optionDays || '0', 10),
-    posDeptCode: s(c.posDeptCode, prev.posDeptCode || '', 24),
-    scalePlu: s(c.scalePlu, prev.scalePlu || '', 24),
-    origin: s(c.origin, prev.origin || '', 40),
-    // 2. Fiyat (Stok Kart Fiyatları, Fiyat Politikası, Maliyetler, Özel Fiyat 1-6, E-Ticaret, Döviz)
-    costPriceMinor: c.costPrice !== undefined ? parseMoneyAllowZero(c.costPrice) : (prev.costPriceMinor || '0'),
-    usdPriceMinor: c.usdPrice !== undefined ? parseMoneyAllowZero(c.usdPrice) : (prev.usdPriceMinor || '0'),
-    eurPriceMinor: c.eurPrice !== undefined ? parseMoneyAllowZero(c.eurPrice) : (prev.eurPriceMinor || '0'),
-    retailPriceMinor: c.retailPrice !== undefined ? parseMoneyAllowZero(c.retailPrice) : (prev.retailPriceMinor || '0'),
-    b2bPriceMinor: c.b2bPrice !== undefined ? parseMoneyAllowZero(c.b2bPrice) : (prev.b2bPriceMinor || '0'),
-    ecomPriceMinor: c.ecomPrice !== undefined ? parseMoneyAllowZero(c.ecomPrice) : (prev.ecomPriceMinor || '0'),
-    fasonPriceMinor: c.fasonPrice !== undefined ? parseMoneyAllowZero(c.fasonPrice) : (prev.fasonPriceMinor || '0'),
-    specialPrice3: s(c.specialPrice3, prev.specialPrice3 || '0,00', 24),
-    specialPrice4: s(c.specialPrice4, prev.specialPrice4 || '0,00', 24),
-    specialPrice5: s(c.specialPrice5, prev.specialPrice5 || '0,00', 24),
-    minSalePrice: s(c.minSalePrice, prev.minSalePrice || '0,00', 24),
-    intWholesalePrice: s(c.intWholesalePrice, prev.intWholesalePrice || '0,00', 24),
-    currency: s(c.currency, prev.currency || 'TRY', 10),
-    buyCurrency: s(c.buyCurrency, prev.buyCurrency || 'TRY', 10),
-    vatIncluded: s(c.vatIncluded, prev.vatIncluded || 'H', 6),
-    salesPricePolicy: s(c.salesPricePolicy, prev.salesPricePolicy || '(0)Kart Satış fiyatı', 48),
-    buyPricePolicy: s(c.buyPricePolicy, prev.buyPricePolicy || '(1)Kart Alış fiyatı', 48),
-    priceMultiplierPct: s(c.priceMultiplierPct, prev.priceMultiplierPct || '0', 12),
-    posPriceChangeable: s(c.posPriceChangeable, prev.posPriceChangeable || 'EVET', 24),
-    fifoCost: s(c.fifoCost, prev.fifoCost || '0,00', 24),
-    movingAvgCost: s(c.movingAvgCost, prev.movingAvgCost || '0,00', 24),
-    avgCost: s(c.avgCost, prev.avgCost || '0,00', 24),
-    prodCost: s(c.prodCost, prev.prodCost || '0,00', 24),
-    usdRate: s(c.usdRate, prev.usdRate || '36,50', 16),
-    eurRate: s(c.eurRate, prev.eurRate || '39,80', 16),
-    // 3. Alış / Satış
-    buyDiscountPct: s(c.buyDiscountPct, prev.buyDiscountPct || '0', 12),
-    sellDiscountPct: s(c.sellDiscountPct, prev.sellDiscountPct || '0', 12),
-    b2bDiscountPct: s(c.b2bDiscountPct, prev.b2bDiscountPct || '8', 12),
-    minOrderQty: s(c.minOrderQty, prev.minOrderQty || '20', 16),
-    leadDays: s(c.leadDays, prev.leadDays || '7', 12),
-    salesStatus: s(c.salesStatus, prev.salesStatus || 'AKTİF', 20),
-    flowPeriod: s(c.flowPeriod, prev.flowPeriod || 'aylar', 16),
-    // 5-6. Barkod Basımı & Barkodlar
-    barcodeChoice: s(c.barcodeChoice, prev.barcodeChoice || 'main', 20),
-    labelTemplate: s(c.labelTemplate, prev.labelTemplate || 'ASKI_YIKAMA_80MM', 40),
-    labelPrintQty: s(c.labelPrintQty, prev.labelPrintQty || '1', 10),
-    copyCount: s(c.copyCount, prev.copyCount || '1', 10),
-    printDepot: s(c.printDepot, prev.printDepot || 'depo', 20),
     mainBarcode: s(c.mainBarcode, prev.mainBarcode || makeDefaultBarcode(sku), 40),
-    unit1Name: s(c.unit1Name, prev.unit1Name || 'PAKET', 24),
-    unit1Factor: s(c.unit1Factor, prev.unit1Factor || '8', 12),
-    unit1Barcode: s(c.unit1Barcode, prev.unit1Barcode || '', 40),
-    unit2Name: s(c.unit2Name, prev.unit2Name || 'KOLİ', 24),
-    unit2Factor: s(c.unit2Factor, prev.unit2Factor || '40', 12),
-    unit2Barcode: s(c.unit2Barcode, prev.unit2Barcode || '', 40),
-    extraBarcodes,
-    // 7. Muhasebe Kodları
-    accBuy: s(c.accBuy, prev.accBuy || '150.01.001', 32),
-    accSell: s(c.accSell, prev.accSell || '600.01.001', 32),
-    accReturn: s(c.accReturn, prev.accReturn || '610.01.001', 32),
-    accSalesDisc: s(c.accSalesDisc, prev.accSalesDisc || '611.01.001', 32),
-    accCost: s(c.accCost, prev.accCost || '710.01.001', 32),
-    accExport: s(c.accExport, prev.accExport || '601.01.001', 32),
-    // 8. Değerler (Seviyeler & Fiziksel)
-    maxStock: s(c.maxStock, prev.maxStock || '500', 20),
-    abcCode: s(c.abcCode, prev.abcCode || 'A', 10),
-    fabricGsm: s(c.fabricGsm, prev.fabricGsm || '190', 20),
-    netWeightGr: s(c.netWeightGr, prev.netWeightGr || '165', 20),
-    packQty: s(c.packQty, prev.packQty || '40', 20),
-    desi: s(c.desi, prev.desi || '12', 20),
-    // 9. Diğer & E-Ticaret & Pazaryeri Alanları (Ölçüler + Bilgi 1-10 + Bilgi 20 Sanal Envanter)
-    widthCm: s(c.widthCm, prev.widthCm || '32', 16),
-    lengthCm: s(c.lengthCm, prev.lengthCm || '44', 16),
-    depthCm: s(c.depthCm, prev.depthCm || '2', 16),
-    weightKg: s(c.weightKg, prev.weightKg || '0,165', 16),
-    colorCode: s(c.colorCode, prev.colorCode || 'RNK-01', 24),
-    warrantyMonths: s(c.warrantyMonths, prev.warrantyMonths || '0', 12),
-    extraProdCost: s(c.extraProdCost, prev.extraProdCost || '0,00', 20),
-    procureDays: s(c.procureDays, prev.procureDays || '5', 12),
-    prodStatus: s(c.prodStatus, prev.prodStatus || 'ÜRETİMDE', 30),
-    info1: s(c.info1, prev.info1 || '', 60),
-    info2: s(c.info2, prev.info2 || '', 60),
-    info3: s(c.info3, prev.info3 || '', 60),
-    info4: s(c.info4, prev.info4 || '', 60),
-    info5: s(c.info5, prev.info5 || '', 60),
-    info6: s(c.info6, prev.info6 || '', 60),
-    info7: s(c.info7, prev.info7 || '', 60),
-    info8: s(c.info8, prev.info8 || '', 60),
-    info9: s(c.info9, prev.info9 || '', 60),
-    info10: s(c.info10, prev.info10 || '', 60),
-    cpaCode: s(c.cpaCode, prev.cpaCode || '14.14.30', 30),
-    otvCode: s(c.otvCode, prev.otvCode || '', 30),
-    specialCode1: s(c.specialCode1, prev.specialCode1 || 'BRZ-OZEL-1', 40),
-    specialCode2: s(c.specialCode2, prev.specialCode2 || '', 40),
-    shelfCode: s(c.shelfCode, prev.shelfCode || 'A-Blok Raf-01', 40),
-    bilgi20VirtualQty: s(c.bilgi20VirtualQty, prev.bilgi20VirtualQty || '0', 16),
-    ecomEnabled: s(c.ecomEnabled, prev.ecomEnabled || 'EVET', 12),
-    ecomTitle: s(c.ecomTitle, prev.ecomTitle || '', 140),
-    ecomCategory: s(c.ecomCategory, prev.ecomCategory || 'Çocuk Giyim > Üst & Takım', 90),
-    lastSyncedAt: s(c.lastSyncedAt, prev.lastSyncedAt || '', 40),
-    cardNote: s(c.cardNote, prev.cardNote || '', 240),
-    // 10. Alıcılar / Satıcılar
-    defaultBuyerPartyId: s(c.defaultBuyerPartyId, prev.defaultBuyerPartyId || '', 60),
-    defaultFasonPartyId: s(c.defaultFasonPartyId, prev.defaultFasonPartyId || '', 60),
-    // 11. Alternatif Stok
-    altProductId: s(c.altProductId, prev.altProductId || '', 60),
-    altStockCode: s(c.altStockCode, prev.altStockCode || '', 40),
-    altNote: s(c.altNote, prev.altNote || '', 120),
-    altStocks,
-    // 12. Renk / Beden / Kavala (Tali Stok & Asorti Bayrakları)
+    percentDir: s(c.percentDir, prev.percentDir || '+', 2) || '+',
     usesColor: c.usesColor !== undefined ? Boolean(c.usesColor) : (prev.usesColor ?? true),
     usesSize: c.usesSize !== undefined ? Boolean(c.usesSize) : (prev.usesSize ?? true),
     usesKavala: c.usesKavala !== undefined ? Boolean(c.usesKavala) : (prev.usesKavala ?? true),
-    colors,
-    kavalaRule: s(c.kavalaRule, prev.kavalaRule || '1-1-2-2-1-1 (8\'li Asorti)', 60),
-    // 13. Seri/Lot Bilgisi
-    lotPrefix: s(c.lotPrefix, prev.lotPrefix || 'LOT-2026', 40),
-    rollNo: s(c.rollNo, prev.rollNo || '', 40),
-    dyeLotNo: s(c.dyeLotNo, prev.dyeLotNo || '', 40),
-    cuttingCode: s(c.cuttingCode, prev.cuttingCode || '', 40),
-    // 14. Teknik Özellikler + Excel 2 Sütun Özellik Tablosu
-    fabricType: s(c.fabricType, prev.fabricType || '%100 Pamuk Örme', 80),
-    fitType: s(c.fitType, prev.fitType || 'Regular Çocuk Kalıp', 50),
-    washCare: s(c.washCare, prev.washCare || '30°C Ters Yıkama · Ağartıcı Kullanılmaz', 120),
-    shrinkagePct: s(c.shrinkagePct, prev.shrinkagePct || '3', 12),
-    techSpecs,
-    // 16. Doküman Takibi
-    techSheetNo: s(c.techSheetNo, prev.techSheetNo || '', 50),
-    patternFile: s(c.patternFile, prev.patternFile || '', 80),
-    docApproval: s(c.docApproval, prev.docApproval || 'ONAYLANDI', 30),
-    docNote: s(c.docNote, prev.docNote || '', 160),
-    // 17. Tedarikçiler
-    supplierPartyId: s(c.supplierPartyId, prev.supplierPartyId || '', 60),
-    supplierName: s(c.supplierName, prev.supplierName || '', 100),
-    supplierSku: s(c.supplierSku, prev.supplierSku || '', 50),
-    supplierLeadDays: s(c.supplierLeadDays, prev.supplierLeadDays || '5', 12),
-    // 18. Üretim (Kumaş -> Kesim -> Baskı -> Dikim -> Ütü Açık Satırlar)
-    prodRows,
-    batchOutputQty: s(c.batchOutputQty, prev.batchOutputQty || '', 24),
-    totalBatchCost: s(c.totalBatchCost, prev.totalBatchCost || '0,00', 24),
-    fabricUsageGr: s(c.fabricUsageGr, prev.fabricUsageGr || '250', 20),
-    prodNote: s(c.prodNote, prev.prodNote || '', 200),
-    percentDir: s(c.percentDir, prev.percentDir || '+', 2) || '+',
-    percentVal: s(c.percentVal, prev.percentVal || '', 12),
     stockScope: ['magaza', 'imalat'].includes(String(c.stockScope ?? prev.stockScope ?? '').trim())
       ? String(c.stockScope ?? prev.stockScope).trim()
-      : '',
-    stockBookId: s(c.stockBookId, prev.stockBookId || '', 60),
-    parentMagazaProductId: s(c.parentMagazaProductId, prev.parentMagazaProductId || '', 60),
-    clonedFromProductId: s(c.clonedFromProductId, prev.clonedFromProductId || '', 60)
+      : ''
   };
+  for (const [k, fb, max] of CARD_STR_SPEC) out[k] = s(c[k], prev[k] || fb, max);
+  for (let i = 1; i <= 10; i++) out[`info${i}`] = s(c[`info${i}`], prev[`info${i}`] || '', 60);
+  for (const k of CARD_MONEY_FIELDS) out[`${k}Minor`] = c[k] !== undefined ? parseMoneyAllowZero(c[k]) : (prev[`${k}Minor`] || '0');
+  return out;
 }
 
 function calcBomTotals(materials, operations) {
@@ -1592,7 +1468,7 @@ function partyStatementRows(st, partyId, daysFilter = 0) {
       events.push({
         at: p.at,
         docNo: p.id.slice(-8).toUpperCase(),
-        desc: 'Tahsilat Makbuzu (Kasa Giriş)',
+        desc: p.note ? `Tahsilat: ${p.note}` : 'Tahsilat Makbuzu (Kasa Giriş)',
         debitMinor: '0',
         creditMinor: p.amountMinor,
         rawId: p.id,
@@ -1602,7 +1478,7 @@ function partyStatementRows(st, partyId, daysFilter = 0) {
       events.push({
         at: p.at,
         docNo: p.id.slice(-8).toUpperCase(),
-        desc: 'Fason İşçilik Ödemesi (Kasa Çıkış)',
+        desc: p.note ? `Ödeme: ${p.note}` : 'Fason İşçilik Ödemesi (Kasa Çıkış)',
         debitMinor: p.amountMinor,
         creditMinor: '0',
         rawId: p.id,
@@ -1646,24 +1522,19 @@ function validateEnvelope(cmd) {
   assert(cmd.data && typeof cmd.data === 'object' && !Array.isArray(cmd.data), 'PAYLOAD', 'İşlem verisi geçersiz.');
 }
 
+function adjustBankCard(next, bankName, bankCardId, deltaMinor) {
+  let bCard = (next.bankCards || []).find(b => b.name === bankName || (bankCardId && b.id === bankCardId));
+  if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
+  if (bCard) bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(deltaMinor)).toString();
+}
+
 function purgeDocsAndPayments(next, docIds) {
   const idSet = new Set(docIds);
   if (!idSet.size) return;
   const payIds = new Set(next.allocations.filter(a => idSet.has(a.docId)).map(a => a.paymentId));
-  next.payments.filter(p => idSet.has(p.docId)).forEach(p => payIds.add(p.id));
-  const purgedPayments = (next.payments || []).filter(p => payIds.has(p.id));
-  for (const py of purgedPayments) {
-    if (py.method === 'BANK') {
-      let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-      if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-      if (bCard) {
-        if (py.side === 'receivable') {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-        } else {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-        }
-      }
-    }
+  next.payments.filter(p => idSet.has(p.docId) || (String(p.id || '').startsWith('pay_inv_') && idSet.has(String(p.id).slice(8)))).forEach(p => payIds.add(p.id));
+  for (const py of (next.payments || []).filter(p => payIds.has(p.id))) {
+    if (py.method === 'BANK') adjustBankCard(next, py.bankName, '', py.side === 'receivable' ? -BigInt(py.amountMinor) : BigInt(py.amountMinor));
   }
   next.allocations = next.allocations.filter(a => !idSet.has(a.docId) && !payIds.has(a.paymentId));
   next.cashMovements = next.cashMovements.filter(c => !payIds.has(c.paymentId));
@@ -2726,21 +2597,13 @@ function _executeInner(st, cmd) {
       next.payableMovements.push({ id: `apv_${cmd.id}`, docId: route.id, partyId: route.partyId, amountMinor: (-BigInt(route.totalFeeMinor)).toString(), kind: 'route-fee-void', at: cmd.at });
     }
   } else if (cmd.type === 'route.delete') {
-    const r = need(next, 'routes', d.routeId);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === r.id);
-    const payIds = new Set([
-      ...(next.payments || []).filter(p => p.docId === r.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    if (payIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !payIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !payIds.has(a.paymentId) && a.docId !== r.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !payIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== r.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== r.id);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== r.id);
+    const r = need(next, 'routes', d.routeId || d.id);
+    purgeDocsAndPayments(next, [r.id]);
     next.routes = next.routes.filter(x => x.id !== r.id);
+  } else if (cmd.type === 'fire.delete') {
+    const f = need(next, 'fireChecks', d.id);
+    purgeDocsAndPayments(next, [f.id]);
+    next.fireChecks = (next.fireChecks || []).filter(x => x.id !== f.id);
   } else if (cmd.type === 'fire.post') {
     assert(uniqueId(d.id), 'ID', 'Fire mutabakat kimliği geçersiz.');
     const party = need(next, 'parties', d.partyId);
@@ -2912,35 +2775,8 @@ function _executeInner(st, cmd) {
       next.payableMovements.push({ id: `apv_${cmd.id}`, docId: dsp.id, partyId: dsp.partyId, amountMinor: (-BigInt(dsp.amountMinor)).toString(), kind: 'dispatch-ap-void', at: cmd.at });
     }
   } else if (cmd.type === 'dispatch.delete') {
-    const dsp = need(next, 'dispatches', d.dispatchId);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === dsp.id);
-    const payIds = new Set([
-      ...(next.payments || []).filter(p => p.docId === dsp.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    const relatedPayments = (next.payments || []).filter(p => payIds.has(p.id));
-    for (const py of relatedPayments) {
-      if (py.method === 'BANK') {
-        let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-        if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-        if (bCard) {
-          if (py.side === 'receivable') {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-          } else {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-          }
-        }
-      }
-    }
-    if (payIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !payIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !payIds.has(a.paymentId) && a.docId !== dsp.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !payIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== dsp.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== dsp.id);
-    next.receivableMovements = next.receivableMovements.filter(r => r.docId !== dsp.id);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== dsp.id);
+    const dsp = need(next, 'dispatches', d.dispatchId || d.id);
+    purgeDocsAndPayments(next, [dsp.id]);
     next.dispatches = next.dispatches.filter(x => x.id !== dsp.id);
   } else if (cmd.type === 'ecom.saveChannel') {
     const ch = need(next, 'ecomChannels', d.id);
@@ -3201,19 +3037,38 @@ function _executeInner(st, cmd) {
         { accountCode: (paymentMethod === 'BANK' || paymentMethod === 'CARD') ? '102' : '100', debitMinor: '0', creditMinor: amountMinor }
       ]
     });
+  } else if (cmd.type === 'payment.update') {
+    const py = need(next, 'payments', d.id);
+    const amountMinor = parseMoney(d.amount);
+    if (py.docId) {
+      const openNow = BigInt(py.side === 'payable' ? docPayableOutstanding(next, py.docId) : docReceivableOutstanding(next, py.docId));
+      const maxAllowed = openNow + BigInt(py.amountMinor || '0');
+      assert(BigInt(amountMinor) <= maxAllowed, 'OVERPAY', `Yeni tutar belgenin açık bakiyesini (${formatMoney(maxAllowed.toString())}) aşamaz.`);
+    }
+    if (py.method === 'BANK') adjustBankCard(next, py.bankName, '', py.side === 'receivable' ? -BigInt(py.amountMinor || '0') : BigInt(py.amountMinor || '0'));
+    const nextMethod = plainString(String(d.method || py.method || 'CASH'), 30);
+    if (d.bankName !== undefined) py.bankName = plainString(String(d.bankName || ''), 80, true);
+    if (d.note !== undefined) py.note = plainString(String(d.note || ''), 160, true);
+    py.amountMinor = amountMinor;
+    py.method = nextMethod;
+    if (nextMethod === 'BANK') adjustBankCard(next, py.bankName, d.bankCardId, py.side === 'receivable' ? BigInt(amountMinor) : -BigInt(amountMinor));
+    (next.allocations || []).filter(a => a.paymentId === py.id).forEach(a => { a.amountMinor = amountMinor; });
+    (next.cashMovements || []).filter(c => c.paymentId === py.id).forEach(c => { c.amountMinor = py.side === 'payable' ? (-BigInt(amountMinor)).toString() : amountMinor; c.method = nextMethod; });
+    if ((next.tdhpJournal || []).some(v => v.docId === py.id)) {
+      removeTdhpVouchersByDocIds(next, new Set([py.id]));
+      const cashAcc = (nextMethod === 'BANK' || nextMethod === 'CARD') ? '102' : '100';
+      postTdhpVoucher(next, {
+        id: `yev_payu_${cmd.id}`, date: cmd.at, docId: py.id,
+        sourceType: py.side === 'payable' ? 'TEDİYE' : 'TAHSILAT',
+        description: `${py.side === 'payable' ? 'Ödeme' : 'Tahsilat'} [${nextMethod}]: ${py.note || py.docId}`,
+        lines: py.side === 'payable'
+          ? [{ accountCode: '320', debitMinor: amountMinor, creditMinor: '0' }, { accountCode: cashAcc, debitMinor: '0', creditMinor: amountMinor }]
+          : [{ accountCode: cashAcc, debitMinor: amountMinor, creditMinor: '0' }, { accountCode: '120', debitMinor: '0', creditMinor: amountMinor }]
+      });
+    }
   } else if (cmd.type === 'payment.delete') {
     const py = need(next, 'payments', d.id);
-    if (py.method === 'BANK') {
-      let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-      if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-      if (bCard) {
-        if (py.side === 'receivable') {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-        } else {
-          bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-        }
-      }
-    }
+    if (py.method === 'BANK') adjustBankCard(next, py.bankName, '', py.side === 'receivable' ? -BigInt(py.amountMinor) : BigInt(py.amountMinor));
     next.allocations = next.allocations.filter(a => a.paymentId !== py.id);
     next.cashMovements = next.cashMovements.filter(c => c.paymentId !== py.id);
     next.payments = next.payments.filter(x => x.id !== py.id);
@@ -4166,39 +4021,10 @@ function _executeInner(st, cmd) {
     if (d.accPosted !== undefined) inv.accPosted = Boolean(d.accPosted);
   } else if (cmd.type === 'invoice.delete') {
     const inv = need(next, 'invoices', d.id);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === inv.id);
-    const autoPayIds = new Set([
-      `pay_inv_${inv.id}`,
-      ...(next.payments || []).filter(p => p.docId === inv.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    const relatedPayments = (next.payments || []).filter(p => autoPayIds.has(p.id));
-    for (const py of relatedPayments) {
-      if (py.method === 'BANK') {
-        let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-        if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-        if (bCard) {
-          if (py.side === 'receivable') {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-          } else {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-          }
-        }
-      }
-    }
-    if (autoPayIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !autoPayIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !autoPayIds.has(a.paymentId) && a.docId !== inv.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !autoPayIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== inv.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== inv.id);
+    purgeDocsAndPayments(next, [inv.id]);
     next.lots = next.lots.filter(l => l.id !== `lot_inv_${inv.id}` && !l.id.startsWith(`lot_auto_${inv.id}`) && !String(l.note || '').includes(`#${inv.invNo}`));
-    next.receivableMovements = next.receivableMovements.filter(r => r.docId !== inv.id);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== inv.id);
     next.workOrders = (next.workOrders || []).filter(w => w.id !== `wo_inv_${inv.id}`);
     next.invoices = next.invoices.filter(x => x.id !== inv.id);
-    removeTdhpVouchersByDocIds(next, new Set([inv.id, ...autoPayIds]));
   } else if (cmd.type === 'crm.saveNote') {
     assert(uniqueId(d.id), 'ID', 'Görüşme kimliği geçersiz.');
     const party = need(next, 'parties', d.partyId);
@@ -4687,35 +4513,13 @@ function _executeInner(st, cmd) {
     }
   } else if (cmd.type === 'mrp.workOrderDelete') {
     const wo = need(next, 'workOrders', d.id);
-    const relatedAllocations = (next.allocations || []).filter(a => a.docId === wo.id);
-    const payIds = new Set([
-      ...(next.payments || []).filter(p => p.docId === wo.id).map(p => p.id),
-      ...relatedAllocations.map(a => a.paymentId)
-    ]);
-    const relatedPayments = (next.payments || []).filter(p => payIds.has(p.id));
-    for (const py of relatedPayments) {
-      if (py.method === 'BANK') {
-        let bCard = (next.bankCards || []).find(b => b.name === py.bankName);
-        if (!bCard && next.bankCards && next.bankCards.length > 0) bCard = next.bankCards[0];
-        if (bCard) {
-          if (py.side === 'receivable') {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') - BigInt(py.amountMinor)).toString();
-          } else {
-            bCard.amountMinor = (BigInt(bCard.amountMinor || '0') + BigInt(py.amountMinor)).toString();
-          }
-        }
-      }
-    }
-    if (payIds.size > 0) {
-      next.payments = (next.payments || []).filter(p => !payIds.has(p.id));
-      next.allocations = (next.allocations || []).filter(a => !payIds.has(a.paymentId) && a.docId !== wo.id);
-      next.cashMovements = (next.cashMovements || []).filter(c => !payIds.has(c.paymentId));
-    }
-    next.allocations = (next.allocations || []).filter(a => a.docId !== wo.id);
-    next.stockMovements = next.stockMovements.filter(m => m.source !== wo.id);
+    purgeDocsAndPayments(next, [wo.id]);
     next.lots = next.lots.filter(l => l.lotNo !== wo.woNo);
-    next.payableMovements = next.payableMovements.filter(p => p.docId !== wo.id);
     next.workOrders = next.workOrders.filter(x => x.id !== wo.id);
+  } else if (cmd.type === 'mrp.quarantineDelete') {
+    const qr = need(next, 'quarantineItems', d.id);
+    purgeDocsAndPayments(next, [qr.id]);
+    next.quarantineItems = (next.quarantineItems || []).filter(x => x.id !== qr.id);
   } else if (cmd.type === 'mrp.quarantineResolve') {
     const qr = need(next, 'quarantineItems', d.id);
     assert(qr.status === 'KARANTINADA', 'QRN_STATUS', 'Bu karantina kaydı zaten sonuçlandırılmış.');
@@ -4799,6 +4603,10 @@ function _executeInner(st, cmd) {
       note: plainString(String(d.note || ''), 160, true),
       at: cmd.at
     });
+  } else if (cmd.type === 'po.delete') {
+    const po = need(next, 'purchaseOrders', d.id);
+    purgeDocsAndPayments(next, [po.id]);
+    next.purchaseOrders = (next.purchaseOrders || []).filter(x => x.id !== po.id);
   } else if (cmd.type === 'po.receive') {
     const po = need(next, 'purchaseOrders', d.id);
     const remMills = BigInt(po.qtyMills) - BigInt(po.receivedQtyMills || '0');
@@ -5161,6 +4969,9 @@ function _executeInner(st, cmd) {
       'task.delete': 'tasks',
       'user.delete': 'erpUsers',
       'mrp.workOrderDelete': 'workOrders',
+      'mrp.quarantineDelete': 'quarantineItems',
+      'fire.delete': 'fireChecks',
+      'po.delete': 'purchaseOrders',
       'card.delete': String(d?.collection || 'cards')
     };
     const delCol = colMap[cmd.type] || cmd.type.split('.')[0];
@@ -5266,7 +5077,8 @@ const ERP_DESTRUCTIVE_COMMANDS = new Set([
   'product.delete', 'lot.delete', 'lot.void', 'bom.delete', 'party.delete',
   'route.delete', 'route.void', 'dispatch.delete', 'dispatch.void',
   'payment.delete', 'cash.delete', 'invoice.delete', 'cheque.delete',
-  'quote.delete', 'crm.deleteNote', 'mrp.workOrderDelete', 'mrp.removeDef',
+  'quote.delete', 'crm.deleteNote', 'mrp.workOrderDelete', 'mrp.quarantineDelete', 'mrp.removeDef',
+  'fire.delete', 'po.delete',
   'defs.removeGeneral', 'card.delete', 'alarm.delete', 'task.delete',
   'stock.mergeCards', 'stockBook.delete', 'user.delete'
 ]);
@@ -5279,7 +5091,7 @@ const ERP_ROLE_ALLOWED_PREFIXES = {
   MUHASEBE: [
     'product.create', 'product.update', 'product.duplicate', 'product.togglePassive', 'stock.entry', 'stockBook.',
     'party.', 'dispatch.', 'invoice.', 'payment.', 'cash.', 'cheque.', 'tdhp.',
-    'loan.', 'quote.', 'crm.', 'card.', 'po.', 'fire.post', 'fason.',
+    'loan.', 'quote.', 'crm.', 'card.', 'po.', 'fire.', 'fason.',
     'stock.excelPriceImport', 'stock.quickBulkUpdate', 'ecom.',
     'alarm.done', 'alarm.snooze', 'task.toggle', 'meta.markBackup'
   ],
@@ -5895,6 +5707,7 @@ export {
   productEntryTotalQty,
   productExitTotalQty,
   partyOpenBalance,
+  partyStatementRows,
   getPartyActivityMetrics,
   sizeReservedQty,
   productReservedQty,
