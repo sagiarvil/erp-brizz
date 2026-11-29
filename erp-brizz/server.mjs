@@ -814,7 +814,10 @@ export function createBrizzServer(options = {}) {
     }
     const rawHtml = fs.readFileSync(indexPath, 'utf8');
     const bootstrapScript = `<script id="bk-p2-bootstrap">globalThis.__HH_P2_SQLITE_ACTIVE__=true;globalThis.__HH_P2_STATE_URL__="/api/state";globalThis.__HH_P2_CMD_URL__="/api/command";globalThis.__HH_P2_EVENTS_URL__="/api/events";</script>`;
-    const fullHtml = rawHtml.replace('<script>\n/* MODULE core.mjs */', `${bootstrapScript}\n  <script>\n/* MODULE core.mjs */`);
+    const catchupScript = `<script id="bk-p2-catchup">(function(){let inFlight=false;async function syncNow(reconnect){if(inFlight||typeof isOnlineAuthActive!=='function'||!isOnlineAuthActive()||typeof ui==='undefined'||!ui.ready)return;inFlight=true;try{const fresh=await readDatabase();if(fresh&&Number(fresh.revision??-1)!==Number(ui.state?.revision??-1)){ui.state=fresh;if(typeof isUserTypingInContent==='function'&&isUserTypingInContent()){_pendingCloudUiRefresh=true;updateTopChrome();}else{_pendingCloudUiRefresh=false;render();}}else if(typeof updateTopChrome==='function'){updateTopChrome();}if(reconnect&&typeof isP2Active==='function'&&isP2Active()&&(typeof _p2EventSource==='undefined'||!_p2EventSource||_p2EventSource.readyState===2)){startRealtimeSync();}}catch(_e){}finally{inFlight=false;}}if(typeof window!=='undefined'){window.addEventListener('online',()=>{void syncNow(true);});window.addEventListener('pageshow',()=>{void syncNow(true);});window.addEventListener('focus',()=>{void syncNow(true);});window.setInterval(()=>{if(typeof document!=='undefined'&&document.visibilityState==='visible'&&typeof ui!=='undefined'&&ui.ready&&!ui.sseConnected){void syncNow(true);}},15000);}if(typeof document!=='undefined'){document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){void syncNow(true);}});}})();</script>`;
+    const fullHtml = rawHtml
+      .replace('<script>\n/* MODULE core.mjs */', `${bootstrapScript}\n  <script>\n/* MODULE core.mjs */`)
+      .replace('</body>', `${catchupScript}\n</body>`);
     const htmlBuf = Buffer.from(fullHtml, 'utf8');
     const gzipBuf = zlib.gzipSync(htmlBuf, { level: 6 });
     const etag = `"bk-${sha256Hex(htmlBuf).slice(0, 20)}"`;
