@@ -22,9 +22,10 @@ test('SW-01: Karmaşık eski menü yığını yok (<550 KB), 5 sade ana ekran ve
   assert.equal(html.includes('erp-flow-back-btn'), false);
 
   // Tam 4 ana hızlı sekme + klasik menü çubuğu (Kartlar / İşlemler / Raporlar / Ayarlar / Hizmetler / Çıkış) + mobil ☰ Menü
-  for (const tab of ['fatura', 'cari', 'stok', 'kasa', 'mobil_menu']) {
+  for (const tab of ['ozet', 'fatura', 'cari', 'stok', 'kasa', 'mobil_menu']) {
     assert.ok(html.includes(`data-tab="${tab}"`), `Ana sekme "${tab}" tanımlı olmalı`);
   }
+  assert.ok(html.includes("tab:'ozet'") && html.includes('renderOzetDashboardView'), 'Açılış grafiği/dashboard (ozet) tanımlı ve varsayılan olmalı');
   assert.ok(html.includes('id="classicMenuBar"'), 'Klasik E-Yaz üst menü çubuğu (#classicMenuBar) mevcut olmalı');
   for (const menu of ['kartlar', 'islemler', 'raporlar', 'ayarlar', 'hizmetler']) {
     assert.ok(html.includes(`data-menu="${menu}"`), `Üst menü grubu "${menu}" tanımlı olmalı`);

@@ -1,8 +1,8 @@
 {
   "project_id": "ERP-BRIZZ",
   "project_name": "ERP-Brizz — Sade Cari, Fatura, Stok & Tekstil Üretim Yönetim Sistemi",
-  "version": "10.14.29",
-  "build_date": "2026-11-28",
+  "version": "10.14.30",
+  "build_date": "2026-11-29",
   "live_url": "https://erp-brizz.web.app",
   "firebase_project": "erp-proje-51aa1",
   "profile": "DUAL-LIVE-CLOUD-FIRESTORE-SHARDED-AND-SQLITE-WAL-SSE",
