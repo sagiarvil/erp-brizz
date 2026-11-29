@@ -1,0 +1,86 @@
+name: Deploy ERP Brizz to Contabo
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-contabo-erp-brizz
+  cancel-in-progress: false
+
+jobs:
+  verify-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax & unit tests
+        working-directory: erp-brizz
+        run: |
+          npm run check
+          npm run test:local
+
+      - name: Prepare SSH credentials
+        env:
+          CONTABO_SSH_KEY: ${{ secrets.CONTABO_SSH_KEY }}
+          CONTABO_KNOWN_HOSTS: ${{ secrets.CONTABO_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$CONTABO_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$CONTABO_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/deploy_key ~/.ssh/known_hosts
+
+      - name: Sync application to Contabo
+        env:
+          CONTABO_HOST: ${{ secrets.CONTABO_HOST }}
+          CONTABO_USER: ${{ secrets.CONTABO_USER }}
+          CONTABO_APP_DIR: ${{ secrets.CONTABO_APP_DIR }}
+        run: |
+          rsync -rltDz --no-perms --no-owner --no-group --omit-dir-times --delete \
+            --exclude=.git/ \
+            --exclude=.github/ \
+            --exclude=node_modules/ \
+            --exclude=data/ \
+            --exclude=backups/ \
+            --exclude='*.sqlite*' \
+            --exclude='*.hhbak' \
+            --exclude='GIRIS_BILGILERI*.txt' \
+            --exclude='*.local.txt' \
+            --exclude='.env*' \
+            --exclude=DEPLOY_TO_CONTABO.sh \
+            --exclude=.DS_Store \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=~/.ssh/known_hosts" \
+            erp-brizz/ \
+            "${CONTABO_USER}@${CONTABO_HOST}:${CONTABO_APP_DIR%/}/"
+
+      - name: Restart service and verify health
+        env:
+          CONTABO_HOST: ${{ secrets.CONTABO_HOST }}
+          CONTABO_USER: ${{ secrets.CONTABO_USER }}
+          CONTABO_SERVICE: ${{ secrets.CONTABO_SERVICE }}
+          APP_HEALTH_URL: ${{ secrets.APP_HEALTH_URL }}
+        run: |
+          if [[ ! "$CONTABO_SERVICE" =~ ^[a-z0-9-]+$ ]]; then
+            echo "Invalid service name format" >&2
+            exit 1
+          fi
+          ssh -i ~/.ssh/deploy_key \
+            -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile=~/.ssh/known_hosts \
+            "${CONTABO_USER}@${CONTABO_HOST}" \
+            "sudo /bin/systemctl restart '${CONTABO_SERVICE}' && sleep 2 && sudo /bin/systemctl is-active --quiet '${CONTABO_SERVICE}'"
+          curl -fsS --retry 5 --retry-delay 2 --retry-connrefused "${APP_HEALTH_URL}"
+          echo ""
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts
